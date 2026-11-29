@@ -277,9 +277,63 @@ function addBeatlesMuseum(parent: THREE.Group, width: number, front: number, sid
   faceSign(parent, '27', 'MATHEW STREET', -width * 0.39, 3.05, front - side * 1.3, 0.72, 0.48, side, '#805747', '#d7c6a8', '#9d8767');
 }
 
+
+function addWallOfFame(parent: THREE.Group, width: number, front: number, side: number) {
+  // The Cavern Wall of Fame is a brick memorial wall with many individual
+  // musician plaques; it is not a conventional shopfront or a blank sign.
+  panel(parent, 0, 3.35, front - side * 0.94, width - 0.35, 5.8, 0.18, '#754b3b');
+  panel(parent, 0, 6.12, front - side * 1.08, width - 0.7, 0.62, 0.12, '#272725');
+  faceSign(parent, 'CAVERN WALL', 'OF FAME · LIVERPOOL', 0, 6.12, front - side * 1.17, width - 0.9, 0.48, side, '#242522', '#e7d6b5', '#b89b68');
+  const plaqueMaterial = material('#a58a5d', 0.48, 0.72);
+  for (let row = 0; row < 4; row++) {
+    for (let col = 0; col < 5; col++) {
+      const plaque = new THREE.Mesh(new THREE.BoxGeometry(1.34, 0.48, 0.075), plaqueMaterial);
+      plaque.position.set((col - 2) * 1.48, 4.85 - row * 1.05, front - side * 1.20);
+      parent.add(plaque);
+      const engravedLine = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.025, 0.025), material('#51412e', 0.9, 0.25));
+      engravedLine.position.set(plaque.position.x, plaque.position.y, plaque.position.z - side * 0.052);
+      parent.add(engravedLine);
+    }
+  }
+  // A low stone course anchors the wall directly to the pavement.
+  panel(parent, 0, 0.18, front - side * 0.98, width - 0.2, 0.32, 0.34, '#4a4038');
+}
+
+function addGrapes(parent: THREE.Group, width: number, front: number, side: number) {
+  // The Grapes is a compact traditional pub: dark green fascia, timber framing,
+  // small-paned windows and a recessed central doorway.
+  panel(parent, 0, 4.18, front - side * 1.02, width - 0.45, 0.92, 0.26, '#233f32');
+  faceSign(parent, 'THE GRAPES', 'A LIVERPOOL PUB', 0, 4.18, front - side * 1.18, width - 0.62, 0.68, side, '#254532', '#efe3c8', '#c8a86d');
+  for (const x of [-width * 0.31, width * 0.31]) {
+    addWindow(parent, x, 2.0, front - side * 1.02, width * 0.25, 2.7, side, true);
+    panel(parent, x, 2.0, front - side * 1.24, 0.10, 2.8, 0.16, '#302820');
+    panel(parent, x - width * 0.125, 2.0, front - side * 1.24, 0.08, 2.8, 0.16, '#302820');
+    panel(parent, x + width * 0.125, 2.0, front - side * 1.24, 0.08, 2.8, 0.16, '#302820');
+  }
+  panel(parent, 0, 1.7, front - side * 1.28, 1.45, 2.65, 0.16, '#171b19');
+  panel(parent, 0.57, 1.7, front - side * 1.38, 0.055, 2.4, 0.06, '#c5a36b');
+  for (const x of [-width * 0.46, width * 0.46]) {
+    panel(parent, x, 2.35, front - side * 0.96, 0.16, 4.3, 0.2, '#302820');
+  }
+}
+
+function addCavernRestaurant(parent: THREE.Group, width: number, front: number, side: number) {
+  // Restaurant frontage: broad dark glazed bays, stone surrounds and a restrained sign.
+  for (const x of [-width * 0.3, width * 0.3]) {
+    addWindow(parent, x, 2.25, front - side * 1.0, width * 0.28, 3.2, side, true);
+  }
+  panel(parent, 0, 4.42, front - side * 1.05, width - 0.5, 0.72, 0.25, '#5a2824');
+  faceSign(parent, 'CAVERN', 'RESTAURANT', 0, 4.42, front - side * 1.18, width - 0.7, 0.52, side, '#5a2824', '#f0dfbd', '#d0b27a');
+  panel(parent, 0, 1.65, front - side * 1.22, 1.35, 2.55, 0.16, '#171b1b');
+}
+
 export function applyReferenceFacade(parent: THREE.Group, spec: FacadeSpec, front: number) {
   switch (spec.id) {
     case 'cavern': addArchedCavern(parent, spec.width, front, spec.side); break;
+    case 'hard-days-night-shop': addHardDaysNightShop(parent, spec.width, front, spec.side); break;
+    case 'wall-of-fame': addWallOfFame(parent, spec.width, front, spec.side); break;
+    case 'grapes': addGrapes(parent, spec.width, front, spec.side); break;
+    case 'cavern-restaurant': addCavernRestaurant(parent, spec.width, front, spec.side); break;
     case 'sgt-peppers': addSgtPeppers(parent, spec.width, front, spec.side); break;
     case 'beatles-gift-shop-entry':
     case 'beatles-gift-shop-corner':
