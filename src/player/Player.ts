@@ -6,6 +6,9 @@ type MoveKey = 'forward' | 'back' | 'left' | 'right';
 export class Player {
   group = new THREE.Group();
   private body: THREE.Mesh;
+  private arms: THREE.Group[] = [];
+  private legs: THREE.Group[] = [];
+  private walkPhase = 0;
   private keys = new Set<string>();
   private enabled = false;
   private cameraYaw = 0;
@@ -51,9 +54,36 @@ export class Player {
     cap.position.y = 1.91;
     this.group.add(cap);
 
-    const legs = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.52, 0.3), trousers);
-    legs.position.set(0, 0.28, 0);
-    this.group.add(legs);
+    // Separate articulated limbs: the previous single trouser block hid the
+    // legs' silhouette and the character had no arms at all.
+    for (const side of [-1, 1]) {
+      const leg = new THREE.Group();
+      leg.position.set(side * 0.145, 0.68, 0);
+      const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.105, 0.38, 4, 8), trousers);
+      thigh.position.y = -0.22;
+      thigh.castShadow = true;
+      leg.add(thigh);
+      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.105, 0.34), new THREE.MeshStandardMaterial({ color: '#242321', roughness: 0.92 }));
+      shoe.position.set(0, -0.47, -0.075);
+      shoe.castShadow = true;
+      leg.add(shoe);
+      this.legs.push(leg);
+      this.group.add(leg);
+
+      const arm = new THREE.Group();
+      arm.position.set(side * 0.36, 1.27, 0);
+      const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.43, 4, 8), jacket);
+      sleeve.position.y = -0.24;
+      sleeve.rotation.z = -side * 0.10;
+      sleeve.castShadow = true;
+      arm.add(sleeve);
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), skin);
+      hand.position.set(0, -0.49, -0.015);
+      hand.castShadow = true;
+      arm.add(hand);
+      this.arms.push(arm);
+      this.group.add(arm);
+    }
 
     this.group.position.set(0, 0, 0);
     this.group.rotation.y = 0;
@@ -247,7 +277,18 @@ export class Player {
       // Face the direction of travel while the camera remains independently controllable.
       const heading = Math.atan2(worldX, -worldZ);
       this.group.rotation.y = heading;
-      this.body.position.y = 0.92 + Math.sin(performance.now() * 0.012) * (isRunning ? 0.035 : 0.018);
+      this.walkPhase += dt * (isRunning ? 11.5 : 7.2);
+      const stride = Math.sin(this.walkPhase) * (isRunning ? 0.62 : 0.42);
+      this.legs[0].rotation.x = stride;
+      this.legs[1].rotation.x = -stride;
+      this.arms[0].rotation.x = -stride * 0.72;
+      this.arms[1].rotation.x = stride * 0.72;
+      this.body.position.y = 0.92 + Math.abs(Math.sin(this.walkPhase * 2)) * (isRunning ? 0.045 : 0.022);
+    } else {
+      this.legs[0].rotation.x *= 0.78;
+      this.legs[1].rotation.x *= 0.78;
+      this.arms[0].rotation.x *= 0.78;
+      this.arms[1].rotation.x *= 0.78;
     }
 
     this.group.position.x = THREE.MathUtils.clamp(this.group.position.x, -5650, 5650);

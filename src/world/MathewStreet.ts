@@ -680,6 +680,90 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
     ));
   });
 
+  // Small one-storey infill properties close the gaps between named venues.
+  // They read as ordinary Liverpool shop/service premises, not as extensions
+  // of the neighbouring landmark facades.
+  for (const side of [-1, 1] as const) {
+    const row = venueData.filter(v => v.side === side).sort((a, b) => a.x - b.x);
+    for (let i = 0; i < row.length - 1; i++) {
+      const left = row[i];
+      const right = row[i + 1];
+      const leftEdge = left.x + left.width / 2 + 0.22;
+      const rightEdge = right.x - right.width / 2 - 0.22;
+      const gapWidth = rightEdge - leftEdge;
+      if (gapWidth < 1.8) continue;
+
+      const width = gapWidth;
+      const height = 5.6;
+      const depth = 9.2;
+      const centreX = (leftEdge + rightEdge) / 2;
+      const frontZ = -side * (depth / 2);
+      const infill = new THREE.Group();
+      infill.name = 'One-storey infill building between ' + left.name + ' and ' + right.name;
+      infill.position.set(origin.x + centreX, 0, origin.z + side * 11.2);
+
+      const brickTone = [left.brick, right.brick, '#795b4b', '#8b7664'][i % 4];
+      const shell = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), brickMaterial(brickTone));
+      shell.position.y = height / 2;
+      shell.castShadow = true;
+      shell.receiveShadow = true;
+      infill.add(shell);
+
+      // Recessed dark shopfront with a permanently closed door/window.
+      const openingWidth = Math.min(width - 0.5, Math.max(0.85, width * 0.68));
+      const openingHeight = 3.45;
+      const opening = new THREE.Mesh(
+        new THREE.BoxGeometry(openingWidth, openingHeight, 0.10),
+        mat('#202b2d', 0.88)
+      );
+      opening.position.set(0, 1.95, frontZ - side * 0.085);
+      infill.add(opening);
+
+      const glass = new THREE.Mesh(
+        new THREE.BoxGeometry(Math.max(0.35, openingWidth - 0.18), 2.35, 0.055),
+        new THREE.MeshStandardMaterial({ color: '#34494c', roughness: 0.3, metalness: 0.12, emissive: '#101c20', emissiveIntensity: 0.12 })
+      );
+      glass.position.set(0, 2.15, frontZ - side * 0.15);
+      infill.add(glass);
+
+      const doorWidth = Math.min(0.95, openingWidth * 0.34);
+      const door = new THREE.Mesh(new THREE.BoxGeometry(doorWidth, 2.65, 0.08), mat('#34302b'));
+      door.position.set(-openingWidth * 0.28, 1.48, frontZ - side * 0.205);
+      infill.add(door);
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), mat('#b99b61', 0.35, 0.65));
+      knob.position.set(-openingWidth * 0.28 + doorWidth * 0.34, 1.42, frontZ - side * 0.26);
+      infill.add(knob);
+
+      // A plain closed upper window or a framed gig poster, selected per gap.
+      if (i % 2 === 0 && width > 3.2) {
+        const poster = makePoster('Live music', 'Mathew Street', '#8a3d32');
+        poster.scale.set(Math.min(1.0, width * 0.24), 1.35, 1);
+        poster.position.set(openingWidth * 0.32, 3.15, frontZ - side * 0.23);
+        if (side > 0) poster.rotation.y = Math.PI;
+        infill.add(poster);
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(1.12, 1.48, 0.08), mat('#2b2925'));
+        frame.position.set(poster.position.x, poster.position.y, frontZ - side * 0.20);
+        infill.add(frame);
+      } else {
+        const upperWindow = new THREE.Mesh(new THREE.BoxGeometry(Math.min(1.7, width * 0.48), 1.15, 0.09), mat('#ded5c4'));
+        upperWindow.position.set(0, 4.55, frontZ - side * 0.11);
+        infill.add(upperWindow);
+        const upperGlass = new THREE.Mesh(new THREE.BoxGeometry(Math.min(1.42, width * 0.4), 0.88, 0.045), mat('#53686a', 0.32, 0.08));
+        upperGlass.position.set(0, 4.55, frontZ - side * 0.17);
+        infill.add(upperGlass);
+      }
+
+      const lintel = new THREE.Mesh(new THREE.BoxGeometry(width + 0.08, 0.22, depth + 0.08), mat('#493d34'));
+      lintel.position.y = height + 0.11;
+      infill.add(lintel);
+      area.add(infill);
+      colliders.push(new THREE.Box3(
+        new THREE.Vector3(infill.position.x - width / 2, 0, infill.position.z - depth / 2),
+        new THREE.Vector3(infill.position.x + width / 2, height + 0.2, infill.position.z + depth / 2)
+      ));
+    }
+  }
+
   const interactables: THREE.Object3D[] = [];
   const venueColliders: THREE.Box3[] = [];
   for (const venue of venueData) {
