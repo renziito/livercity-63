@@ -6,63 +6,53 @@ type Walker = {
   arms: THREE.Group[];
   legs: THREE.Group[];
   x: number;
-  direction: 1 | -1;
-  lane: number;
+  z: number;
+  vx: number;
+  vz: number;
   speed: number;
   phase: number;
+  turnIn: number;
 };
 
 /**
  * Lightweight pedestrian ambience for Mathew Street.
- * Walkers stay on the two narrow pavements and reverse direction at the street ends.
+ * Walkers roam freely across the full cobbled carriageway with loose, unscripted paths.
  */
 export class MathewStreetNPCs {
   readonly group = new THREE.Group();
   private walkers: Walker[] = [];
+  private originX = 0;
+  private originZ = 0;
 
   constructor() {
     this.group.name = 'Mathew Street pedestrian traffic';
     const origin = geoToWorld({ lat: 53.40635, lon: -2.98725 });
-    const configs = [
-      { x: -58.0, lane: -1, direction: 1, speed: 0.72, color: '#6d3430' },
-      { x: -53.7, lane: 1, direction: 1, speed: 1.10, color: '#334b58' },
-      { x: -49.4, lane: -1, direction: -1, speed: 0.99, color: '#8b6840' },
-      { x: -45.1, lane: 1, direction: -1, speed: 0.89, color: '#465c45' },
-      { x: -40.8, lane: -1, direction: 1, speed: 0.78, color: '#5a435f' },
-      { x: -36.5, lane: 1, direction: 1, speed: 1.16, color: '#8b4c37' },
-      { x: -32.2, lane: -1, direction: -1, speed: 1.05, color: '#b1a18a' },
-      { x: -27.9, lane: 1, direction: -1, speed: 0.94, color: '#354f4b' },
-      { x: -23.6, lane: -1, direction: 1, speed: 0.83, color: '#8a3f35' },
-      { x: -19.3, lane: 1, direction: 1, speed: 0.72, color: '#52627a' },
-      { x: -15.0, lane: -1, direction: -1, speed: 1.10, color: '#756047' },
-      { x: -10.7, lane: 1, direction: -1, speed: 0.99, color: '#41413c' },
-      { x: -6.4, lane: -1, direction: 1, speed: 0.89, color: '#7d5344' },
-      { x: -2.1, lane: 1, direction: 1, speed: 0.78, color: '#3f5a68' },
-      { x: 2.1, lane: -1, direction: -1, speed: 1.16, color: '#6d3430' },
-      { x: 6.4, lane: 1, direction: -1, speed: 1.05, color: '#334b58' },
-      { x: 10.7, lane: -1, direction: 1, speed: 0.94, color: '#8b6840' },
-      { x: 15.0, lane: 1, direction: 1, speed: 0.83, color: '#465c45' },
-      { x: 19.3, lane: -1, direction: -1, speed: 0.72, color: '#5a435f' },
-      { x: 23.6, lane: 1, direction: -1, speed: 1.10, color: '#8b4c37' },
-      { x: 27.9, lane: -1, direction: 1, speed: 0.99, color: '#b1a18a' },
-      { x: 32.2, lane: 1, direction: 1, speed: 0.89, color: '#354f4b' },
-      { x: 36.5, lane: -1, direction: -1, speed: 0.78, color: '#8a3f35' },
-      { x: 40.8, lane: 1, direction: -1, speed: 1.16, color: '#52627a' },
-      { x: 45.1, lane: -1, direction: 1, speed: 1.05, color: '#756047' },
-      { x: 49.4, lane: 1, direction: 1, speed: 0.94, color: '#41413c' },
-      { x: 53.7, lane: -1, direction: -1, speed: 0.83, color: '#7d5344' },
-      { x: 58.0, lane: 1, direction: -1, speed: 0.72, color: '#3f5a68' }
-    ] as const;
+    this.originX = origin.x;
+    this.originZ = origin.z;
+    const palette = ['#6d3430','#334b58','#8b6840','#465c45','#5a435f','#8b4c37','#b1a18a','#354f4b','#52627a','#756047','#41413c','#7d5344'];
+    const random = (seed: number) => {
+      const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+      return value - Math.floor(value);
+    };
+    const configs = Array.from({ length: 36 }, (_, index) => ({
+      x: -61 + random(index + 1) * 122,
+      z: -5.35 + random(index + 71) * 10.7,
+      angle: random(index + 141) * Math.PI * 2,
+      speed: 0.62 + random(index + 211) * 0.72,
+      color: palette[index % palette.length]
+    }));
 
     configs.forEach((config, index) => {
       const walker = this.createWalker(config.color, index);
       walker.x = config.x;
-      walker.lane = config.lane;
-      walker.direction = config.direction;
+      walker.z = config.z;
+      walker.vx = Math.sin(config.angle);
+      walker.vz = -Math.cos(config.angle);
       walker.speed = config.speed;
       walker.phase = index * 1.7;
-      walker.group.position.set(origin.x + config.x, 0, origin.z + config.lane * 4.12);
-      walker.group.rotation.y = config.direction > 0 ? -Math.PI / 2 : Math.PI / 2;
+      walker.turnIn = 0.4 + random(index + 301) * 2.8;
+      walker.group.position.set(origin.x + walker.x, 0, origin.z + walker.z);
+      walker.group.rotation.y = config.angle;
       this.walkers.push(walker);
       this.group.add(walker.group);
     });
@@ -119,21 +109,38 @@ export class MathewStreetNPCs {
       root.add(leg);
     }
 
-    return { group: root, arms, legs, x: 0, direction: 1, lane: 1, speed: 1, phase: 0 };
+    return { group: root, arms, legs, x: 0, z: 0, vx: 0, vz: -1, speed: 1, phase: 0, turnIn: 1 };
   }
 
   update(dt: number) {
     for (const walker of this.walkers) {
-      walker.x += walker.direction * walker.speed * dt;
-      if (walker.x > 61) {
-        walker.x = 61;
-        walker.direction = -1;
-      } else if (walker.x < -61) {
-        walker.x = -61;
-        walker.direction = 1;
+      walker.turnIn -= dt;
+      if (walker.turnIn <= 0) {
+        // Frequent small steering changes make the crowd feel unchoreographed.
+        const turn = (Math.random() - 0.5) * 1.9;
+        const cos = Math.cos(turn), sin = Math.sin(turn);
+        const nextX = walker.vx * cos - walker.vz * sin;
+        const nextZ = walker.vx * sin + walker.vz * cos;
+        walker.vx = nextX;
+        walker.vz = nextZ;
+        walker.turnIn = 0.8 + Math.random() * 3.4;
+        if (Math.random() < 0.16) walker.speed = 0.58 + Math.random() * 0.82;
       }
-      walker.group.position.x += walker.direction * walker.speed * dt;
-      walker.group.rotation.y = walker.direction > 0 ? -Math.PI / 2 : Math.PI / 2;
+
+      // Softly steer back before the building line; there are no sidewalk lanes.
+      if (walker.z > 5.45) walker.vz = -Math.abs(walker.vz) - 0.12;
+      if (walker.z < -5.45) walker.vz = Math.abs(walker.vz) + 0.12;
+      if (walker.x > 63) walker.vx = -Math.abs(walker.vx) - 0.18;
+      if (walker.x < -63) walker.vx = Math.abs(walker.vx) + 0.18;
+      const magnitude = Math.hypot(walker.vx, walker.vz) || 1;
+      walker.vx /= magnitude;
+      walker.vz /= magnitude;
+      walker.x += walker.vx * walker.speed * dt;
+      walker.z += walker.vz * walker.speed * dt;
+      walker.group.position.x = this.originX + walker.x;
+      walker.group.position.z = this.originZ + walker.z;
+      walker.group.rotation.y = Math.atan2(walker.vx, -walker.vz);
+
       walker.phase += dt * walker.speed * 6.4;
       const stride = Math.sin(walker.phase) * 0.48;
       walker.legs[0].rotation.x = stride;

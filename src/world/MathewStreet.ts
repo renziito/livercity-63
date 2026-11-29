@@ -464,85 +464,115 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
   const origin = new THREE.Vector3(originPoint.x, 0, originPoint.z);
   area.position.set(0, 0, 0);
 
-  // A narrow pedestrian passage with a cobbled centre and raised stone edges.
+  // Mathew Street is one continuous pedestrian carriageway: no raised kerbs,
+  // no pavements and no separate sidewalk strips.
   const cobble = createCobbleTexture();
-  cobble.repeat.set(8, 2);
-  const pavingMaterial = new THREE.MeshStandardMaterial({ color: '#ffffff', map: cobble, bumpMap: cobble, bumpScale: 0.18, roughness: 0.88, metalness: 0.035 });
-  const paving = new THREE.Mesh(new THREE.PlaneGeometry(140, 10.4), pavingMaterial);
+  cobble.repeat.set(10, 3.4);
+  const pavingMaterial = new THREE.MeshStandardMaterial({
+    color: '#ffffff', map: cobble, bumpMap: cobble, bumpScale: 0.16,
+    roughness: 0.86, metalness: 0.025
+  });
+  const paving = new THREE.Mesh(new THREE.PlaneGeometry(140, 13.2), pavingMaterial);
   paving.rotation.x = -Math.PI / 2;
   paving.position.set(origin.x, 0, origin.z);
   paving.receiveShadow = true;
+  paving.name = 'Mathew Street · full-width pedestrian cobbles';
   area.add(paving);
-  const centreTexture = createCobbleTexture();
-  centreTexture.repeat.set(10, 2.5);
-  const centre = new THREE.Mesh(new THREE.PlaneGeometry(136, 6.2), new THREE.MeshStandardMaterial({ color: '#ffffff', map: centreTexture, bumpMap: centreTexture, bumpScale: 0.2, roughness: 0.78, metalness: 0.04 }));
-  centre.rotation.x = -Math.PI / 2;
-  centre.position.set(origin.x, 0.025, origin.z);
-  centre.receiveShadow = true;
-  area.add(centre);
 
-  // Kerbs, drainage strips and subtle paving joints.
-  for (const side of [-1, 1]) {
-    const kerb = new THREE.Mesh(new THREE.BoxGeometry(140, 0.18, 0.34), mat('#a69d8d', 0.94));
-    kerb.position.set(origin.x, 0.09, origin.z + side * 3.25);
-    area.add(kerb);
-    const footpath = new THREE.Mesh(new THREE.PlaneGeometry(140, 1.65), new THREE.MeshStandardMaterial({ color: '#b6ad9c', roughness: 0.94, bumpMap: cobble, bumpScale: 0.045 }));
-    footpath.rotation.x = -Math.PI / 2;
-    footpath.position.set(origin.x, 0.035, origin.z + side * 4.12);
-    area.add(footpath);
-    for (let x = -66; x <= 66; x += 4) {
-      const joint = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.025, 1.6), mat('#888276'));
-      joint.position.set(origin.x + x, 0.055, origin.z + side * 5.75);
-      area.add(joint);
+  // Build separate Victorian properties instead of one enormous wall. Each venue
+  // owns its own masonry volume, roofline, upper windows and street frontage.
+  venueData.forEach((venue) => {
+    const property = new THREE.Group();
+    property.name = venue.name + ' · individual Victorian building';
+    property.position.set(origin.x + venue.x, 0, origin.z + venue.side * 11.2);
+    const width = venue.width + 0.65;
+    const depth = 9.2;
+    const height = venue.id === 'remeniss' ? 18.4
+      : venue.id === 'flanagans-apple' ? 16.2
+      : venue.id === 'beatles-museum' ? 15.8
+      : venue.height;
+
+    const addMass = (y: number, h: number, color: string, useBrick = true) => {
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(width, h, depth),
+        useBrick ? brickMaterial(color) : mat(color, 0.94)
+      );
+      mesh.position.set(0, y + h / 2, 0);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      property.add(mesh);
+    };
+
+    if (venue.id === 'flanagans-apple') {
+      // The real pub has a grey painted ground floor, a white upper shop-floor
+      // band and red brick above; these are structural storeys, not face stickers.
+      addMass(0, 5.9, '#777873', false);
+      addMass(5.9, 5.0, '#e3dfd2', false);
+      addMass(10.9, height - 10.9, '#81503d');
+    } else {
+      addMass(0, height, venue.brick);
     }
-  }
 
-  // Continuous Victorian building envelopes on BOTH sides of the street.
-  // Every named shopfront is a ground-floor treatment attached to this shared block:
-  // this prevents isolated facade panels and the visible empty gaps between buildings.
-  for (const side of [-1, 1] as const) {
-    const shell = new THREE.Mesh(
-      new THREE.BoxGeometry(138.4, 16.2, 9.2),
-      brickMaterial('#805744')
-    );
-    shell.position.set(origin.x, 8.1, origin.z + side * 11.2);
-    shell.castShadow = true;
-    shell.receiveShadow = true;
-    shell.name = side > 0 ? 'Continuous north-side Victorian building block' : 'Continuous south-side Victorian building block';
-    area.add(shell);
-    colliders.push(new THREE.Box3(
-      new THREE.Vector3(origin.x - 69.4, 0, origin.z + side * 11.2 - 4.6),
-      new THREE.Vector3(origin.x + 69.4, 16.2, origin.z + side * 11.2 + 4.6)
-    ));
+    const streetFace = -venue.side * (depth / 2);
+    const upperRows = venue.id === 'remeniss' ? [7.2, 11.0, 14.65]
+      : venue.id === 'flanagans-apple' ? [13.45]
+      : venue.id === 'beatles-museum' ? [7.5, 11.55]
+      : height > 14 ? [7.2, 11.2, 14.35] : [7.1, 11.0];
 
-    // Repeated upper-floor sash windows continue through the unbranded portions of the block.
-    const facadeZ = origin.z + side * 6.58;
-    const windowMat = new THREE.MeshStandardMaterial({
-      color: '#aab8b1', roughness: 0.22, metalness: 0.12,
-      emissive: '#4b5149', emissiveIntensity: 0.08
-    });
-    for (let x = -65; x <= 65; x += 6.5) {
-      for (const y of [7.2, 11.1, 14.25]) {
-        const frame = new THREE.Mesh(new THREE.BoxGeometry(1.85, 2.35, 0.22), mat('#342f2b'));
-        frame.position.set(origin.x + x, y, facadeZ);
-        area.add(frame);
-        const glass = new THREE.Mesh(new THREE.BoxGeometry(1.55, 2.05, 0.08), windowMat);
-        glass.position.set(origin.x + x, y, facadeZ - side * 0.14);
-        area.add(glass);
-        const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.075, 2.05, 0.1), mat('#d4c5aa'));
-        mullion.position.set(origin.x + x, y, facadeZ - side * 0.2);
-        area.add(mullion);
-        const crossbar = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.075, 0.1), mat('#d4c5aa'));
-        crossbar.position.set(origin.x + x, y, facadeZ - side * 0.2);
-        area.add(crossbar);
+    upperRows.filter(y => y + 1.2 < height).forEach((y, row) => {
+      const columns = venue.id === 'remeniss' ? 4 : venue.width > 11 ? 3 : 2;
+      for (let col = 0; col < columns; col++) {
+        const x = (col - (columns - 1) / 2) * (width / (columns + 0.35));
+        const winW = venue.id === 'remeniss' ? 1.42 : venue.id === 'beatles-museum' ? 1.55 : 1.7;
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(winW + 0.22, 2.15, 0.18), mat('#ded7c8', 0.88));
+        frame.position.set(x, y, streetFace - venue.side * 0.035);
+        frame.castShadow = true;
+        property.add(frame);
+        const glass = new THREE.Mesh(new THREE.BoxGeometry(winW, 1.92, 0.08), new THREE.MeshStandardMaterial({
+          color: row % 2 ? '#647b7c' : '#82918a', roughness: 0.24, metalness: 0.16,
+          emissive: '#283b3b', emissiveIntensity: 0.08
+        }));
+        glass.position.set(x, y, streetFace - venue.side * 0.14);
+        property.add(glass);
+        for (const dx of [-winW * 0.25, winW * 0.25]) {
+          const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.055, 1.9, 0.07), mat('#e4ded0'));
+          mullion.position.set(x + dx, y, streetFace - venue.side * 0.2);
+          property.add(mullion);
+        }
+        const crossbar = new THREE.Mesh(new THREE.BoxGeometry(winW, 0.06, 0.07), mat('#e4ded0'));
+        crossbar.position.set(x, y, streetFace - venue.side * 0.2);
+        property.add(crossbar);
+        const lintel = new THREE.Mesh(new THREE.BoxGeometry(winW + 0.5, 0.22, 0.42), mat('#c8bda8'));
+        lintel.position.set(x, y + 1.25, streetFace - venue.side * 0.12);
+        property.add(lintel);
       }
-    }
-    // Shared ground-floor masonry plinth closes any hairline seams between shopfronts.
-    const plinth = new THREE.Mesh(new THREE.BoxGeometry(138.4, 0.52, 0.32), mat('#423a34'));
-    plinth.position.set(origin.x, 0.26, facadeZ - side * 0.08);
-    area.add(plinth);
-  }
+    });
 
+    // Individual cornices and roof edges create a readable skyline between properties.
+    const cornice = new THREE.Mesh(new THREE.BoxGeometry(width + 0.5, 0.34, depth + 0.45), mat('#493b32'));
+    cornice.position.set(0, height + 0.17, 0);
+    cornice.castShadow = true;
+    property.add(cornice);
+    const parapet = new THREE.Mesh(new THREE.BoxGeometry(width + 0.15, 0.5, depth + 0.12), brickMaterial(venue.brick));
+    parapet.position.set(0, height + 0.55, 0);
+    property.add(parapet);
+
+    // Remeniss is the broad multi-storey corner block visible in the reference,
+    // with a softened corner rather than the same flat roofline as every shop.
+    if (venue.id === 'remeniss') {
+      const corner = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.35, height, 18, 1), brickMaterial(venue.brick));
+      corner.position.set(width / 2 - 0.65, height / 2, -venue.side * (depth / 2 - 0.45));
+      corner.castShadow = true;
+      corner.receiveShadow = true;
+      property.add(corner);
+    }
+
+    area.add(property);
+    colliders.push(new THREE.Box3(
+      new THREE.Vector3(property.position.x - width / 2, 0, property.position.z - depth / 2),
+      new THREE.Vector3(property.position.x + width / 2, height + 1, property.position.z + depth / 2)
+    ));
+  });
 
   const interactables: THREE.Object3D[] = [];
   const venueColliders: THREE.Box3[] = [];
@@ -591,13 +621,7 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
     ));
   }
 
-  // Low invisible side barriers prevent leaving the passage through gaps between façades.
-  for (const side of [-1, 1]) {
-    colliders.push(new THREE.Box3(
-      new THREE.Vector3(origin.x - 70, 0, origin.z + side * 5.35 - 0.2),
-      new THREE.Vector3(origin.x + 70, 8, origin.z + side * 5.35 + 0.2)
-    ));
-  }
+  // The open street has no invisible sidewalk/curb collision strips.
 
   // A cast-iron street-name blade marks the entrance, like a real Liverpool passage.
   const streetName = makeSign('MATHEW STREET', 'CAVERN QUARTER · LIVERPOOL', 6.8);
@@ -620,11 +644,7 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
   // The player enters from North John Street and walks into Mathew Street.
   const spawnPosition = new THREE.Vector3(origin.x - 65, 0, origin.z);
   const walkableSegments: WalkableSegment[] = [{
-    ax: origin.x - 68, az: origin.z, bx: origin.x + 68, bz: origin.z, halfWidth: 3.0
-  }, {
-    ax: origin.x - 68, az: origin.z - 4.12, bx: origin.x + 68, bz: origin.z - 4.12, halfWidth: 0.78
-  }, {
-    ax: origin.x - 68, az: origin.z + 4.12, bx: origin.x + 68, bz: origin.z + 4.12, halfWidth: 0.78
+    ax: origin.x - 68, az: origin.z, bx: origin.x + 68, bz: origin.z, halfWidth: 6.0
   }];
 
   parent.add(area);
