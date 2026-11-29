@@ -481,10 +481,10 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
 
   // Build separate Victorian properties instead of one enormous wall. Each venue
   // owns its own masonry volume, roofline, upper windows and street frontage.
-  venueData.forEach((venue, index) => {
+  venueData.forEach((venue) => {
     const property = new THREE.Group();
     property.name = venue.name + ' · individual Victorian building';
-    property.position.set(origin.x + venue.x, 0, origin.z + venue.side * (11.2 + (index % 3) * 0.22));
+    property.position.set(origin.x + venue.x, 0, origin.z + venue.side * 11.2);
     const width = venue.width + 0.65;
     const depth = 9.2;
     const height = venue.id === 'remeniss' ? 18.4
