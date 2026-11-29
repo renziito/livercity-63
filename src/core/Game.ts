@@ -5,6 +5,7 @@ import { Player } from '../player/Player';
 import { MissionManager } from '../missions/MissionManager';
 import { UI } from '../ui/UI';
 import { LIVERPOOL_LOCATIONS } from '../data/locations';
+import { MathewStreetNPCs } from '../world/MathewStreetNPCs';
 
 export class Game {
   scene = new THREE.Scene();
@@ -17,6 +18,7 @@ export class Game {
   interactables: THREE.Object3D[] = [];
   started = false;
   private city: ReturnType<typeof buildCity>;
+  private pedestrians: MathewStreetNPCs;
 
   private resize = () => {
     const width = window.visualViewport?.width ?? window.innerWidth;
@@ -59,6 +61,8 @@ export class Game {
     const city = buildCity();
     this.city = city;
     this.scene.add(city.group);
+    this.pedestrians = new MathewStreetNPCs();
+    this.scene.add(this.pedestrians.group);
     this.interactables = city.interactables;
     const startButton = document.getElementById('start-button') as HTMLButtonElement | null;
     if (startButton) startButton.disabled = true;
@@ -142,6 +146,7 @@ export class Game {
   private animate = () => {
     requestAnimationFrame(this.animate);
     const dt = Math.min(this.clock.getDelta(), 0.05);
+    this.pedestrians.update(dt);
     if (this.started) {
       this.player.update(dt);
       const target = this.player.nearest(this.interactables, 3.2);
