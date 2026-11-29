@@ -135,6 +135,35 @@ function addBeatlesShop(parent: THREE.Group, width: number, front: number, side:
   }
 }
 
+function addHardDaysNightShop(parent: THREE.Group, width: number, front: number, side: number) {
+  // The reference shows a richly decorated shopfront with three coloured columns,
+  // stone plinths/capitals, Beatles display windows and a recessed arched entrance.
+  const columnX = [-width * 0.34, 0, width * 0.34];
+  const colors = ['#2d7770', '#a52c69', '#4c8ca4'];
+  for (let i = 0; i < columnX.length; i++) {
+    const x = columnX[i];
+    const column = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.23, 3.75, 12), material(colors[i], 0.62));
+    column.position.set(x, 2.0, front - side * 0.72);
+    column.castShadow = true;
+    parent.add(column);
+    panel(parent, x, 0.18, front - side * 0.76, 0.72, 0.32, 0.72, '#5a5146');
+    panel(parent, x, 4.02, front - side * 0.76, 0.72, 0.28, 0.72, '#c6b89d');
+    const capital = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.22, 0.9), material('#c8b99b'));
+    capital.position.set(x, 4.17, front - side * 0.76);
+    parent.add(capital);
+  }
+  addWindow(parent, -width * 0.34, 2.05, front - side * 1.02, Math.max(1.4, width * 0.22), 2.8, side, true);
+  addWindow(parent, width * 0.34, 2.05, front - side * 1.02, Math.max(1.4, width * 0.22), 2.8, side, true);
+  // Recessed arched central doorway.
+  const arch = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.12, 8, 24, Math.PI), material('#d2c4a8'));
+  arch.position.set(0, 2.55, front - side * 1.05);
+  arch.rotation.z = Math.PI;
+  if (side > 0) arch.rotation.y = Math.PI;
+  parent.add(arch);
+  panel(parent, 0, 1.18, front - side * 0.92, 1.62, 2.2, 0.16, '#171b1b');
+  faceSign(parent, 'HARD DAYS NIGHT', 'THE BEATLES SHOP', 0, 4.78, front - side * 1.0, Math.min(width - 0.5, 7.8), 0.82, side, '#293b3c', '#f0dfbd', '#d2b47c');
+}
+
 function addCavernPub(parent: THREE.Group, front: number, side: number) {
   panel(parent, 0, 2.0, front - side * 0.75, 8.8, 3.8, 0.42, '#101314');
   panel(parent, 0, 2.0, front - side * 1.02, 3.0, 3.2, 0.08, '#070a0a');
