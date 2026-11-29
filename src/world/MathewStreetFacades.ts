@@ -186,25 +186,25 @@ function addFlaresWall(parent: THREE.Group, width: number, front: number, side: 
   panel(parent, -width * 0.31, 5.9, front - side * 1.18, width * 0.72, 1.05, 0.3, '#e9e7df');
   faceSign(parent, 'FESTIVAL', 'FOOD & DRINK', -width * 0.31, 5.9, front - side * 1.35, width * 0.68, 0.84, side, '#e9e7df', '#a52d3a', '#222222');
   // Central dark masonry pier carries the actual Liverpool's Wall of Fame.
-  panel(parent, width * 0.22, 3.55, front - side * 0.82, width * 0.22, 7.0, 0.62, '#202526');
-  panel(parent, width * 0.22, 5.8, front - side * 1.18, width * 0.2, 2.0, 0.12, '#182022');
+  panel(parent, width * 0.22, 3.55, front - side * 0.82, width * 0.17, 7.0, 0.62, '#202526');
+  panel(parent, width * 0.17, 5.8, front - side * 1.18, width * 0.2, 2.0, 0.12, '#182022');
   faceSign(parent, "LIVERPOOL'S", 'WALL OF FAME', width * 0.22, 6.05, front - side * 1.3, width * 0.19, 1.05, side, '#182022', '#e5d1a0', '#a9894e');
   // Gold commemorative discs in four narrow columns, individually mounted on the pier.
   for (let row = 0; row < 8; row++) {
     for (let col = 0; col < 4; col++) {
       const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.075, 28), new THREE.MeshStandardMaterial({ color: '#b99a5e', metalness: 0.82, roughness: 0.28 }));
       disc.rotation.x = Math.PI / 2;
-      disc.position.set(width * 0.22 + (col - 1.5) * 0.43, 5.0 - row * 0.57, front - side * 1.3);
+      disc.position.set(width * 0.085 + (col - 1.5) * 0.38, 5.0 - row * 0.57, front - side * 1.3);
       parent.add(disc);
       const boss = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.08, 16), material('#e2c27c', 0.35, 0.72));
       boss.rotation.x = Math.PI / 2; boss.position.copy(disc.position); boss.position.z -= side * 0.055; parent.add(boss);
     }
   }
   // Right bay: glass entrance with a red OPEN neon and a projecting grey canopy.
-  panel(parent, width * 0.55, 2.75, front - side * 0.72, width * 0.3, 5.0, 0.42, '#1d2425');
-  addWindow(parent, width * 0.55, 2.45, front - side * 1.02, width * 0.27, 4.35, side, true);
-  panel(parent, width * 0.55, 5.35, front - side * 1.28, width * 0.32, 0.85, 1.05, '#77817d');
-  addNeon(parent, 'OPEN', width * 0.55, 4.0, front - side * 1.36, side, '#ff3154');
+  panel(parent, width * 0.34, 2.75, front - side * 0.72, width * 0.26, 5.0, 0.42, '#1d2425');
+  addWindow(parent, width * 0.34, 2.45, front - side * 1.02, width * 0.24, 4.35, side, true);
+  panel(parent, width * 0.34, 5.35, front - side * 1.28, width * 0.28, 0.85, 1.05, '#77817d');
+  addNeon(parent, 'OPEN', width * 0.34, 4.0, front - side * 1.36, side, '#ff3154');
   // Restaurant menu board and rope queue details at pedestrian level.
   panel(parent, -width * 0.31, 1.35, front - side * 1.24, 1.55, 1.55, 0.12, '#8d3d31');
   faceSign(parent, 'MENU', 'FOOD & DRINK', -width * 0.31, 1.35, front - side * 1.34, 1.38, 1.35, side, '#1c4c3d', '#f4e8d0', '#c8a35d');
