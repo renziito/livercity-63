@@ -398,6 +398,76 @@ function buildFacade(parent: THREE.Group, v: Venue, _colliders: THREE.Box3[], or
   return trigger;
 }
 
+type FacadeOpening = { x: number; y: number; width: number; height: number };
+
+function addMasonryWallWithOpenings(parent: THREE.Group, width: number, height: number, yBase: number, streetFace: number, side: -1 | 1, color: string, openings: FacadeOpening[], useBrick: boolean) {
+  const shape = new THREE.Shape();
+  shape.moveTo(-width / 2, 0);
+  shape.lineTo(width / 2, 0);
+  shape.lineTo(width / 2, height);
+  shape.lineTo(-width / 2, height);
+  shape.closePath();
+  for (const opening of openings) {
+    const left = opening.x - opening.width / 2;
+    const right = opening.x + opening.width / 2;
+    const bottom = opening.y - opening.height / 2;
+    const top = opening.y + opening.height / 2;
+    if (right <= -width / 2 || left >= width / 2 || top <= 0 || bottom >= height) continue;
+    const hole = new THREE.Path();
+    hole.moveTo(left, bottom);
+    hole.lineTo(left, top);
+    hole.lineTo(right, top);
+    hole.lineTo(right, bottom);
+    hole.closePath();
+    shape.holes.push(hole);
+  }
+  const wallMaterial = useBrick ? brickMaterial(color) : mat(color, 0.94);
+  wallMaterial.side = THREE.DoubleSide;
+  const wall = new THREE.Mesh(new THREE.ShapeGeometry(shape), wallMaterial);
+  wall.position.set(0, yBase, streetFace - side * 0.025);
+  wall.castShadow = true;
+  wall.receiveShadow = true;
+  parent.add(wall);
+}
+
+function lowerFacadeOpenings(venue: Venue): FacadeOpening[] {
+  const w = venue.width;
+  const opening = (x: number, y: number, width: number, height: number) => ({ x, y, width, height });
+  if (venue.id === 'beatles-museum') return [
+    opening(w * 0.28, 1.72, 1.9, 3.25),
+    opening(-w * 0.3, 4.25, 1.9, 3.25),
+    opening(-w * 0.03, 4.25, 1.9, 3.25)
+  ];
+  if (venue.id === 'cavern') return [
+    opening(0, 2.8, 5.2, 4.8),
+    opening(-w * 0.34, 2.1, Math.max(1.4, w * 0.22), 3.1)
+  ];
+  if (venue.id === 'cavern-pub') return [opening(0, 2.0, 3.2, 3.5)];
+  if (venue.id === 'flanagans-apple' || venue.id === 'remeniss') {
+    const offset = venue.id === 'flanagans-apple' ? 0.29 : 0.34;
+    return [
+      opening(0, 1.8, 1.9, 3.4),
+      opening(-w * offset, 2.45, w * 0.29, 3.55),
+      opening(w * offset, 2.45, w * 0.29, 3.55)
+    ];
+  }
+  if (venue.id === 'hard-days-night-shop' || venue.id.startsWith('beatles-gift-shop')) return [
+    opening(0, 1.8, 1.9, 3.4),
+    opening(-w * 0.34, 2.05, Math.max(1.4, w * 0.22), 3.0),
+    opening(w * 0.34, 2.05, Math.max(1.4, w * 0.22), 3.0)
+  ];
+  if (venue.id === 'sgt-peppers') return [
+    opening(0, 1.8, 1.9, 3.4),
+    opening(-w * 0.34, 2.1, 1.65, 3.0),
+    opening(w * 0.34, 2.1, 1.65, 3.0)
+  ];
+  return [
+    opening(0, 1.8, 1.9, 3.4),
+    opening(-w * 0.3, 2.25, 2.4, 3.3),
+    opening(w * 0.3, 2.25, 2.4, 3.3)
+  ];
+}
+
 function addStreetLamp(parent: THREE.Group, x: number, z: number) {
   const group = new THREE.Group();
   group.position.set(x, 0, z);
@@ -493,10 +563,11 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
       : venue.height;
 
     const addMass = (y: number, h: number, color: string, useBrick = true) => {
-      const mesh = new THREE.Mesh(
-        new THREE.BoxGeometry(width, h, depth),
-        useBrick ? brickMaterial(color) : mat(color, 0.94)
-      );
+      const wallMaterial = useBrick ? brickMaterial(color) : mat(color, 0.94);
+      const hiddenStreetFace = new THREE.MeshStandardMaterial({ transparent: true, opacity: 0, depthWrite: false });
+      const faces = [wallMaterial, wallMaterial, wallMaterial, wallMaterial, wallMaterial, wallMaterial];
+      faces[venue.side > 0 ? 5 : 4] = hiddenStreetFace;
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, h, depth), faces);
       mesh.position.set(0, y + h / 2, 0);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
@@ -518,6 +589,41 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
       : venue.id === 'flanagans-apple' ? [13.45]
       : venue.id === 'beatles-museum' ? [7.5, 11.55]
       : height > 14 ? [7.2, 11.2, 14.35] : [7.1, 11.0];
+
+    // Replace the shell's street-facing ground-floor skin with masonry that has
+    // genuine door/window apertures. Storefront details now sit in those openings.
+    const upperOpenings: FacadeOpening[] = [];
+    upperRows.filter(y => y + 1.2 < height).forEach(y => {
+      const columns = venue.id === 'remeniss' ? 4 : venue.width > 11 ? 3 : 2;
+      for (let col = 0; col < columns; col++) {
+        const x = (col - (columns - 1) / 2) * (width / (columns + 0.35));
+        const winW = venue.id === 'remeniss' ? 1.42 : venue.id === 'beatles-museum' ? 1.55 : 1.7;
+        upperOpenings.push({ x, y: y - 6.0, width: winW + 0.28, height: 2.05 });
+      }
+    });
+    const lowerColor = venue.id === 'flanagans-apple' ? '#777873' : venue.brick;
+    addMasonryWallWithOpenings(property, width, 6.0, 0, streetFace, venue.side, lowerColor, lowerFacadeOpenings(venue), venue.id !== 'flanagans-apple');
+    if (venue.id === 'flanagans-apple') {
+      // Flanagan's reference has a grey pub frontage, a white middle storey,
+      // then the original red-brick upper building.
+      const whiteWindows: FacadeOpening[] = [
+        { x: -venue.width * 0.25, y: 3.12, width: 2.5, height: 2.8 },
+        { x: venue.width * 0.25, y: 3.12, width: 2.5, height: 2.8 }
+      ];
+      addMasonryWallWithOpenings(property, width, 4.9, 6.0, streetFace, venue.side, '#e3dfd2', whiteWindows, false);
+      if (height > 10.9) {
+        const brickRows = upperOpenings.map(opening => ({ ...opening, y: opening.y - 4.9 }));
+        addMasonryWallWithOpenings(property, width, height - 10.9, 10.9, streetFace, venue.side, venue.brick, brickRows, true);
+      }
+    } else if (height > 6.0) {
+      addMasonryWallWithOpenings(property, width, height - 6.0, 6.0, streetFace, venue.side, venue.brick, upperOpenings, true);
+    }
+    const interior = new THREE.Mesh(
+      new THREE.PlaneGeometry(width - 0.3, height - 0.3),
+      new THREE.MeshStandardMaterial({ color: '#171b1b', roughness: 1, side: THREE.DoubleSide })
+    );
+    interior.position.set(0, height / 2, streetFace + venue.side * 0.34);
+    property.add(interior);
 
     upperRows.filter(y => y + 1.2 < height).forEach((y, row) => {
       const columns = venue.id === 'remeniss' ? 4 : venue.width > 11 ? 3 : 2;
