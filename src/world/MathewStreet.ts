@@ -394,7 +394,7 @@ function buildFacade(parent: THREE.Group, v: Venue, colliders: THREE.Box3[], ori
   // Upper-floor windows, lintels and stone details.
   const floors = Math.max(1, Math.floor((v.height - 4.8) / 3.5));
   for (let floor = 0; floor < floors; floor++) {
-    const y = 5.5 + floor * 3.35;
+    const y = 7.35 + floor * 3.35;
     for (const x of [-v.width * 0.29, 0, v.width * 0.29]) {
       box(building, x, y, front, 1.65, 2.05, 0.16, '#293c40');
       box(building, x, y, front - v.side * 0.11, 1.32, 1.72, 0.07, '#ffffff', new THREE.MeshStandardMaterial({ color: '#ffffff', map: windowTexture, roughness: 0.22, metalness: 0.14 }));
@@ -418,12 +418,12 @@ function buildFacade(parent: THREE.Group, v: Venue, colliders: THREE.Box3[], ori
 
   const sign = makeSign(v.sign, v.subtitle, Math.min(v.width - 1.2, 8.4));
   // Raised pub/shop fascia: the sign sits clearly above the timber support beam.
-  const signBeam = box(building, 0, 4.72, front - v.side * 0.42, Math.min(v.width - 0.6, 9.2), 0.18, 0.42, '#3a3028');
+  const signBeam = box(building, 0, 4.45, front - v.side * 0.42, Math.min(v.width - 0.6, 9.2), 0.18, 0.42, '#3a3028');
   signBeam.castShadow = true;
   for (const bracketX of [-Math.min(v.width * 0.34, 3.2), Math.min(v.width * 0.34, 3.2)]) {
-    box(building, bracketX, 4.98, front - v.side * 0.42, 0.16, 0.55, 0.18, '#3a3028');
+    box(building, bracketX, 4.76, front - v.side * 0.42, 0.16, 0.55, 0.18, '#3a3028');
   }
-  sign.position.set(0, 5.38, front - v.side * 0.48);
+  sign.position.set(0, 5.82, front - v.side * 0.48);
   if (v.side > 0) sign.rotation.y = Math.PI;
   building.add(sign);
   for (const x of [-v.width * 0.34, v.width * 0.34]) {
@@ -593,7 +593,7 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
   colliders.push(...venueColliders);
 
   // Historic street furniture and the recognisable Lennon statue.
-  colliders.push(addLennonStatue(area, origin.x - 34, origin.z + 0.2));
+  colliders.push(addLennonStatue(area, origin.x - 34, origin.z + 5.45));
   addStreetLamp(area, origin.x - 42, origin.z - 5.5);
   addStreetLamp(area, origin.x - 4, origin.z + 5.5);
   addStreetLamp(area, origin.x + 36, origin.z - 5.5);
@@ -657,7 +657,7 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
     area.add(note);
   }
 
-  // The start is at the Rainford Gardens end, looking down the passage toward the Cavern Quarter.
+  // The player enters from North John Street and walks into Mathew Street.
   const spawnPosition = new THREE.Vector3(origin.x - 65, 0, origin.z);
   const walkableSegments: WalkableSegment[] = [{
     ax: origin.x - 68, az: origin.z, bx: origin.x + 68, bz: origin.z, halfWidth: 5.8
