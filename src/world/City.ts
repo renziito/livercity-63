@@ -698,7 +698,7 @@ export function buildCity() {
     'cavern', 'cavern-pub', 'erics', 'flanagans-apple', 'beatles-museum',
     'beatles-shop', 'grapes', 'flares', 'hard-days-night-shop', 'sgt-peppers',
     'beatles-gift-shop-entry', 'beatles-gift-shop-corner', 'beatles-gift-shop-end',
-    'remeniss'
+    'remeniss', 'wall-of-fame', 'cavern-restaurant', 'cavern-walks', 'white-star-pub'
   ]);
   LIVERPOOL_LOCATIONS.forEach((location, index) => {
     if (mathewVenueIds.has(location.id)) return;
