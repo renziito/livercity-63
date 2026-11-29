@@ -71,8 +71,8 @@ export class MathewStreetNPCs {
       '#b1a18a', '#354f4b', '#52627a', '#756047', '#41413c', '#7d5344',
       '#a6a09a', '#263a48', '#8b6b59', '#58635b'
     ];
-    const groupCount = 15;
-    const groupSizes = Array.from({ length: groupCount }, (_, i) => i < 9 ? 4 : 3);
+    const groupCount = 7;
+    const groupSizes = Array.from({ length: groupCount }, (_, i) => i < 4 ? 4 : 3);
     let walkerIndex = 0;
 
     groupSizes.forEach((size, groupIndex) => {
@@ -102,7 +102,7 @@ export class MathewStreetNPCs {
     });
 
     // A few independent walkers add counter-flow and avoid a perfectly choreographed crowd.
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 5; i++) {
       const walker = this.createWalker(palette[(walkerIndex + i) % palette.length], walkerIndex + i);
       walker.groupOffsetX = 0;
       walker.groupOffsetZ = 0;
