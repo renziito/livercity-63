@@ -97,12 +97,14 @@ export class Game {
         return;
       }
       this.player.setWalkableSegments(journey.walkableSegments);
+      this.pedestrians.moveToZone(journey.position, destinationId === 'cavern' ? 18 : 15);
       this.player.setSpawnPosition(journey.position, journey.heading ?? 0);
       this.ui.closeTravel();
       this.ui.notify('LLEGASTE A ' + journey.destination.label.toUpperCase() + ' · EXPLORA ESTA ZONA');
     });
     window.addEventListener('livercity-return-station', () => {
       this.player.setWalkableSegments(this.city.walkableSegments);
+      this.pedestrians.moveToZone(this.city.spawnPosition, 14);
       this.player.setSpawnPosition(this.city.spawnPosition);
       this.ui.closeTravel();
       this.ui.notify('LIME STREET STATION · TAQUILLA');
@@ -149,7 +151,7 @@ export class Game {
     this.pedestrians.update(dt);
     if (this.started) {
       this.player.update(dt, this.pedestrians.getCollisionCircles());
-      const target = this.player.nearest(this.interactables, 3.2);
+      const target = this.player.nearest(this.interactables, 4.8);
       this.ui.setInteraction(target ? (target.userData.prompt as string || 'INTERACT') : '');
       this.ui.updateMap(this.player.getPosition(), this.missions.target, this.missions.stage);
       this.ui.refresh();
