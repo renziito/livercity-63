@@ -6,6 +6,133 @@ import type { WalkableSegment } from './navigation';
 const mat = (color: string, roughness = 0.82, metalness = 0) =>
   new THREE.MeshStandardMaterial({ color, roughness, metalness });
 
+
+function canvasTexture(draw: (ctx: CanvasRenderingContext2D, size: number) => void, size = 1024) {
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas 2D context unavailable for Mathew Street textures');
+  draw(ctx, size);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.anisotropy = 8;
+  return texture;
+}
+
+function createBrickTexture(base: string) {
+  return canvasTexture((ctx, size) => {
+    ctx.fillStyle = '#b8a99a';
+    ctx.fillRect(0, 0, size, size);
+    const brickH = 42, brickW = 104, gap = 5;
+    let row = 0;
+    for (let y = -brickH; y < size + brickH; y += brickH + gap, row++) {
+      const offset = row % 2 ? -brickW / 2 : 0;
+      for (let x = offset - brickW; x < size + brickW; x += brickW + gap) {
+        const shade = 0.78 + Math.random() * 0.38;
+        const r = parseInt(base.slice(1, 3), 16);
+        const g = parseInt(base.slice(3, 5), 16);
+        const b = parseInt(base.slice(5, 7), 16);
+        const tint = (v: number) => Math.max(0, Math.min(255, Math.round(v * shade)));
+        ctx.fillStyle = `rgb(${tint(r)},${tint(g)},${tint(b)})`;
+        ctx.fillRect(x, y, brickW, brickH);
+        ctx.fillStyle = 'rgba(255,220,190,.12)';
+        ctx.fillRect(x + 3, y + 3, brickW - 6, 2);
+        ctx.fillStyle = 'rgba(25,18,15,.2)';
+        ctx.fillRect(x + 2, y + brickH - 3, brickW - 4, 2);
+        // Subtle aged brick pores and worn patches.
+        for (let n = 0; n < 24; n++) {
+          ctx.fillStyle = n % 2 ? 'rgba(35,24,20,.10)' : 'rgba(240,205,175,.10)';
+          ctx.fillRect(x + Math.random() * brickW, y + Math.random() * brickH, 1 + Math.random() * 4, 1 + Math.random() * 2);
+        }
+      }
+    }
+    // Fine soot streaks and weathering soften the repeated pattern.
+    for (let i = 0; i < 36; i++) {
+      const x = Math.random() * size;
+      const w = 2 + Math.random() * 13;
+      const grad = ctx.createLinearGradient(x, 0, x + w, 0);
+      grad.addColorStop(0, 'rgba(25,22,20,0)');
+      grad.addColorStop(.5, 'rgba(25,22,20,.10)');
+      grad.addColorStop(1, 'rgba(25,22,20,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, Math.random() * size, w, 80 + Math.random() * 260);
+    }
+  });
+}
+
+function createCobbleTexture() {
+  return canvasTexture((ctx, size) => {
+    ctx.fillStyle = '#514f4b';
+    ctx.fillRect(0, 0, size, size);
+    const stoneW = 86, stoneH = 54, gap = 7;
+    let row = 0;
+    for (let y = -stoneH; y < size + stoneH; y += stoneH + gap, row++) {
+      const offset = row % 2 ? -stoneW / 2 : 0;
+      for (let x = offset - stoneW; x < size + stoneW; x += stoneW + gap) {
+        const tone = 76 + Math.floor(Math.random() * 40);
+        ctx.fillStyle = `rgb(${tone},${tone - 2},${tone - 7})`;
+        ctx.beginPath();
+        ctx.roundRect(x + 2, y + 2, stoneW - 3, stoneH - 3, 8);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(20,20,19,.55)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(225,215,195,.10)';
+        ctx.fillRect(x + 8, y + 7, stoneW - 20, 2);
+        for (let n = 0; n < 9; n++) {
+          ctx.fillStyle = 'rgba(25,24,22,.13)';
+          ctx.fillRect(x + Math.random() * stoneW, y + Math.random() * stoneH, 2 + Math.random() * 8, 1 + Math.random() * 3);
+        }
+      }
+    }
+    // Occasional damp patches create the sheen of a frequently rained-on street.
+    for (let i = 0; i < 24; i++) {
+      ctx.fillStyle = 'rgba(155,170,171,.055)';
+      ctx.beginPath();
+      ctx.ellipse(Math.random() * size, Math.random() * size, 15 + Math.random() * 65, 5 + Math.random() * 20, Math.random(), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+}
+
+function createWindowTexture() {
+  return canvasTexture((ctx, size) => {
+    const gradient = ctx.createLinearGradient(0, 0, size, size);
+    gradient.addColorStop(0, '#30464c');
+    gradient.addColorStop(.36, '#71817d');
+    gradient.addColorStop(.55, '#263b43');
+    gradient.addColorStop(1, '#172b32');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = 'rgba(239,224,192,.16)';
+    ctx.beginPath();
+    ctx.moveTo(0, size * .08); ctx.lineTo(size * .25, 0); ctx.lineTo(size * .62, size); ctx.lineTo(size * .38, size);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.10)';
+    ctx.fillRect(size * .72, 0, size * .035, size);
+    ctx.fillStyle = 'rgba(20,25,27,.25)';
+    ctx.fillRect(0, size * .76, size, size * .24);
+  });
+}
+
+const windowTexture = createWindowTexture();
+const brickTextures = new Map<string, THREE.CanvasTexture>();
+function brickMaterial(color: string) {
+  let texture = brickTextures.get(color);
+  if (!texture) {
+    texture = createBrickTexture(color);
+    brickTextures.set(color, texture);
+  }
+  texture.repeat.set(2.5, 3.8);
+  return new THREE.MeshStandardMaterial({
+    color: '#ffffff', map: texture, bumpMap: texture, bumpScale: 0.11,
+    roughness: 0.96, metalness: 0.015
+  });
+}
+
 function box(parent: THREE.Group, x: number, y: number, z: number, w: number, h: number, d: number, color: string, material?: THREE.Material) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material ?? mat(color));
   mesh.position.set(x, y, z);
@@ -148,7 +275,7 @@ function buildFacade(parent: THREE.Group, v: Venue, colliders: THREE.Box3[], ori
   const front = -v.side * 4.8;
   const depth = 9.2;
   const wallZ = v.side * 0.2;
-  const body = box(building, 0, v.height / 2, wallZ, v.width, v.height, depth, v.brick);
+  const body = box(building, 0, v.height / 2, wallZ, v.width, v.height, depth, v.brick, brickMaterial(v.brick));
   body.name = v.name + ' masonry';
   box(building, 0, v.height - 0.22, wallZ, v.width + 0.5, 0.42, depth + 0.5, '#403a34');
   box(building, 0, 3.65, front, v.width - 0.8, 0.28, 0.28, '#d0b58a');
@@ -156,15 +283,11 @@ function buildFacade(parent: THREE.Group, v: Venue, colliders: THREE.Box3[], ori
 
   // Ground-floor shopfront: recessed dark entrance, glazed display windows and timber framing.
   box(building, 0, 1.75, front - v.side * 0.12, v.width - 2.4, 3.0, 0.18, '#26383a');
-  box(building, 0, 1.75, front - v.side * 0.24, 1.35, 2.7, 0.08, '#a7b8ad', new THREE.MeshStandardMaterial({
-    color: '#a7b8ad', roughness: 0.22, metalness: 0.08, transparent: true, opacity: 0.68
+  box(building, 0, 1.75, front - v.side * 0.24, 1.35, 2.7, 0.08, '#ffffff', new THREE.MeshStandardMaterial({
+    color: '#ffffff', map: windowTexture, roughness: 0.2, metalness: 0.18, emissive: '#8a7659', emissiveMap: windowTexture, emissiveIntensity: 0.16
   }));
-  box(building, -v.width * 0.29, 1.75, front - v.side * 0.24, 1.8, 2.7, 0.08, '#a7b8ad', new THREE.MeshStandardMaterial({
-    color: '#a7b8ad', roughness: 0.22, metalness: 0.08, transparent: true, opacity: 0.68
-  }));
-  box(building, v.width * 0.29, 1.75, front - v.side * 0.24, 1.8, 2.7, 0.08, '#a7b8ad', new THREE.MeshStandardMaterial({
-    color: '#a7b8ad', roughness: 0.22, metalness: 0.08, transparent: true, opacity: 0.68
-  }));
+  box(building, -v.width * 0.29, 1.75, front - v.side * 0.24, 1.8, 2.7, 0.08, '#ffffff', new THREE.MeshStandardMaterial({ color: '#ffffff', map: windowTexture, roughness: 0.2, metalness: 0.18, emissive: '#8a7659', emissiveMap: windowTexture, emissiveIntensity: 0.16 }));
+  box(building, v.width * 0.29, 1.75, front - v.side * 0.24, 1.8, 2.7, 0.08, '#ffffff', new THREE.MeshStandardMaterial({ color: '#ffffff', map: windowTexture, roughness: 0.2, metalness: 0.18, emissive: '#8a7659', emissiveMap: windowTexture, emissiveIntensity: 0.16 }));
   box(building, 0, 1.75, front - v.side * 0.34, 0.13, 3.0, 0.16, '#b78b58');
   box(building, -v.width * 0.18, 1.75, front - v.side * 0.34, 0.13, 3.0, 0.16, '#b78b58');
   box(building, v.width * 0.18, 1.75, front - v.side * 0.34, 0.13, 3.0, 0.16, '#b78b58');
@@ -175,9 +298,7 @@ function buildFacade(parent: THREE.Group, v: Venue, colliders: THREE.Box3[], ori
     const y = 5.5 + floor * 3.35;
     for (const x of [-v.width * 0.29, 0, v.width * 0.29]) {
       box(building, x, y, front, 1.65, 2.05, 0.16, '#293c40');
-      box(building, x, y, front - v.side * 0.11, 1.32, 1.72, 0.07, '#91a9a7', new THREE.MeshStandardMaterial({
-        color: '#91a9a7', roughness: 0.28, metalness: 0.12
-      }));
+      box(building, x, y, front - v.side * 0.11, 1.32, 1.72, 0.07, '#ffffff', new THREE.MeshStandardMaterial({ color: '#ffffff', map: windowTexture, roughness: 0.22, metalness: 0.14 }));
       box(building, x, y - 1.13, front - v.side * 0.16, 1.9, 0.16, 0.28, '#c4ad89');
       box(building, x, y + 1.13, front - v.side * 0.16, 1.9, 0.16, 0.28, '#c4ad89');
     }
@@ -291,12 +412,17 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
   area.position.set(0, 0, 0);
 
   // A narrow pedestrian passage with a cobbled centre and raised stone edges.
-  const paving = new THREE.Mesh(new THREE.PlaneGeometry(108, 18), mat('#77736b', 0.96));
+  const cobble = createCobbleTexture();
+  cobble.repeat.set(8, 2);
+  const pavingMaterial = new THREE.MeshStandardMaterial({ color: '#ffffff', map: cobble, bumpMap: cobble, bumpScale: 0.18, roughness: 0.88, metalness: 0.035 });
+  const paving = new THREE.Mesh(new THREE.PlaneGeometry(108, 18), pavingMaterial);
   paving.rotation.x = -Math.PI / 2;
   paving.position.set(origin.x, 0, origin.z);
   paving.receiveShadow = true;
   area.add(paving);
-  const centre = new THREE.Mesh(new THREE.PlaneGeometry(104, 11.8), mat('#565653', 0.98));
+  const centreTexture = createCobbleTexture();
+  centreTexture.repeat.set(10, 2.5);
+  const centre = new THREE.Mesh(new THREE.PlaneGeometry(104, 11.8), new THREE.MeshStandardMaterial({ color: '#ffffff', map: centreTexture, bumpMap: centreTexture, bumpScale: 0.2, roughness: 0.78, metalness: 0.04 }));
   centre.rotation.x = -Math.PI / 2;
   centre.position.set(origin.x, 0.025, origin.z);
   centre.receiveShadow = true;
@@ -304,10 +430,10 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
 
   // Kerbs, drainage strips and subtle paving joints.
   for (const side of [-1, 1]) {
-    const kerb = new THREE.Mesh(new THREE.BoxGeometry(108, 0.18, 0.34), mat('#b2a895'));
+    const kerb = new THREE.Mesh(new THREE.BoxGeometry(108, 0.18, 0.34), mat('#a69d8d', 0.94));
     kerb.position.set(origin.x, 0.09, origin.z + side * 6.05);
     area.add(kerb);
-    const footpath = new THREE.Mesh(new THREE.PlaneGeometry(108, 2.2), mat('#aaa394'));
+    const footpath = new THREE.Mesh(new THREE.PlaneGeometry(108, 2.2), new THREE.MeshStandardMaterial({ color: '#b6ad9c', roughness: 0.94, bumpMap: cobble, bumpScale: 0.045 }));
     footpath.rotation.x = -Math.PI / 2;
     footpath.position.set(origin.x, 0.035, origin.z + side * 7.15);
     area.add(footpath);
