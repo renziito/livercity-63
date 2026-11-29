@@ -206,6 +206,13 @@ function addFlanagansApple(parent: THREE.Group, width: number, front: number, si
   head.scale.set(0.82, 1.18, 0.78); head.position.y = 0.25; bust.add(head);
   bust.position.set(width * 0.39, 4.0, front - side * 1.36); parent.add(bust);
   faceSign(parent, 'LIVERPOOL', 'WALL OF FAME', width * 0.39, 3.15, front - side * 1.35, 0.98, 0.42, side, '#777873', '#d3c7a7', '#9a8b6c');
+  // The floor above the pub is painted off-white, with tall divided sash windows.
+  panel(parent, 0, 9.15, front - side * 0.72, width - 0.25, 3.15, 0.42, '#e3dfd2');
+  for (const x of [-width * 0.25, width * 0.25]) {
+    addWindow(parent, x, 9.12, front - side * 1.0, 2.05, 2.55, side, false);
+    panel(parent, x, 10.52, front - side * 1.14, 2.25, 0.18, 0.24, '#d0c8b7');
+    panel(parent, x, 7.72, front - side * 1.14, 2.28, 0.18, 0.24, '#c6bca9');
+  }
   for (const x of [-width * 0.43, width * 0.43]) {
     const lamp = panel(parent, x, 6.35, front - side * 1.05, 0.18, 0.12, 0.65, '#242827');
     lamp.rotation.x = -0.22;
