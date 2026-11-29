@@ -93,7 +93,7 @@ export class Game {
         return;
       }
       this.player.setWalkableSegments(journey.walkableSegments);
-      this.player.setSpawnPosition(journey.position);
+      this.player.setSpawnPosition(journey.position, journey.heading ?? 0);
       this.ui.closeTravel();
       this.ui.notify('LLEGASTE A ' + journey.destination.label.toUpperCase() + ' · EXPLORA ESTA ZONA');
     });
@@ -133,7 +133,7 @@ export class Game {
       this.ui.notify('¡OBJETIVO CUMPLIDO! · REGRESA CON JACK');
     }
 
-    const location = LIVERPOOL_LOCATIONS.find((place) => place.id === id);
+    const location = target.userData.location ?? LIVERPOOL_LOCATIONS.find((place) => place.id === id);
     if (location) {
       this.ui.openLocation(location.id);
     }
