@@ -25,7 +25,7 @@ export type LocationInfo = {
 };
 
 const mathewGeo = (x: number, side: number) => ({
-  lat: 53.40635 - (side * 8.6) / 111000,
+  lat: 53.40635 + (side * 8.6) / 111000,
   lon: -2.98725 + x / 66470
 });
 
