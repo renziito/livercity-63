@@ -141,7 +141,7 @@ const rawLocations = [
   {
     id: 'beatles-gift-shop-end', name: "Beatles Gift Shop", shortName: "BEATLES GIFT SHOP",
     address: "Mathew Street, Liverpool L2 6RE, Reino Unido",
-    ...mathewGeo(53, 1),
+    ...mathewGeo(49, 1),
     description: "Tienda de recuerdos que marca el tramo final del recorrido.",
     historicalNote: "Comercio temático representado en el layout de Mathew Street.",
     prompt: 'EXPLORAR', color: '#9a684d', streetViewHeading: 270, streetViewPitch: 0,
@@ -150,7 +150,7 @@ const rawLocations = [
   {
     id: 'beatles-museum', name: "Liverpool Beatles Museum", shortName: "BEATLES MUSEUM",
     address: "23 Mathew Street, Liverpool L2 6RE, Reino Unido",
-    ...mathewGeo(66, 1),
+    ...mathewGeo(62, 1),
     description: "Museo con la colección de memorabilia de The Beatles reunida por Roag Best, medio hermano de Pete Best.",
     historicalNote: "El museo se encuentra en el número 23 de Mathew Street y presenta instrumentos, fotografías y objetos de distintas etapas de la banda.",
     prompt: 'EXPLORAR', color: '#795044', streetViewHeading: 270, streetViewPitch: 0,
