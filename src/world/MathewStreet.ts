@@ -261,7 +261,7 @@ const venueData: Venue[] = [
     x: -58, side: 1, width: 11, height: 15, brick: '#8b6048', sign: 'HARD DAYS NIGHT', subtitle: 'Beatles gift shop'
   },
   {
-    id: 'wall-of-fame', name: "The Wall of Fame", shortName: 'WALL OF FAME',
+    id: 'wall-of-fame', name: "Liverpool Wall of Fame", shortName: 'LIVERPOOL WALL OF FAME',
     address: 'Mathew Street, Liverpool L2 6RE, Reino Unido',
     description: 'Muro conmemorativo dedicado a artistas y músicos vinculados con Liverpool.',
     historicalNote: 'El plano turístico lo sitúa inmediatamente después de la estatua de John Lennon y antes del Cavern Pub.',
@@ -836,7 +836,7 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
 
 
   // Historic street furniture and the recognisable Lennon statue.
-  colliders.push(addLennonStatue(area, origin.x - 42, origin.z - 6.05));
+  colliders.push(addLennonStatue(area, origin.x - 32.1, origin.z - 6.05));
   addStreetLamp(area, origin.x - 42, origin.z + 5.5);
   addStreetLamp(area, origin.x - 4, origin.z + 5.5);
   addStreetLamp(area, origin.x + 36, origin.z - 5.5);
