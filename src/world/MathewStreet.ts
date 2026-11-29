@@ -265,21 +265,21 @@ const venueData: Venue[] = [
     address: 'Mathew Street, Liverpool L2 6RE, Reino Unido',
     description: 'Muro conmemorativo dedicado a artistas y músicos vinculados con Liverpool.',
     historicalNote: 'El plano turístico lo sitúa inmediatamente después de la estatua de John Lennon y antes del Cavern Pub.',
-    x: -42, side: 1, width: 9, height: 14, brick: '#805744', sign: 'WALL OF FAME', subtitle: 'Liverpool music legends'
+    x: -42, side: -1, width: 9, height: 14, brick: '#805744', sign: 'WALL OF FAME', subtitle: 'Liverpool music legends'
   },
   {
     id: 'cavern-pub', name: 'The Cavern Pub', shortName: 'CAVERN PUB',
     address: '5 Mathew Street, Liverpool L2 6RE, Reino Unido',
     description: 'Pub del Cavern Quarter con música en directo y recuerdos de la escena musical de Liverpool.',
     historicalNote: 'El mapa sitúa el Cavern Pub después del Wall of Fame.',
-    x: -29, side: 1, width: 11, height: 14, brick: '#8b6048', sign: 'CAVERN PUB', subtitle: 'Food · Drinks · Live music'
+    x: -29, side: -1, width: 11, height: 14, brick: '#8b6048', sign: 'CAVERN PUB', subtitle: 'Food · Drinks · Live music'
   },
   {
     id: 'cavern-restaurant', name: 'The Cavern Restaurant', shortName: 'CAVERN RESTAURANT',
     address: 'Mathew Street, Liverpool L2 6RE, Reino Unido',
     description: 'Restaurante del Cavern Quarter, junto al tramo histórico de los locales Beatles.',
     historicalNote: 'Aparece en el plano turístico entre Cavern Pub y Liverpool Beatles Museum.',
-    x: -15, side: 1, width: 11, height: 13, brick: '#765047', sign: 'CAVERN', subtitle: 'RESTAURANT'
+    x: -15, side: -1, width: 11, height: 13, brick: '#765047', sign: 'CAVERN', subtitle: 'RESTAURANT'
   },
   {
     id: 'beatles-museum', name: 'Liverpool Beatles Museum', shortName: 'BEATLES MUSEUM',
@@ -287,14 +287,14 @@ const venueData: Venue[] = [
     description: 'Museo con la colección de memorabilia de The Beatles reunida por Roag Best, medio hermano de Pete Best.',
     historicalNote: 'El museo se encuentra en el número 23 de Mathew Street y presenta instrumentos, fotografías y objetos de distintas etapas de la banda.',
     website: 'https://www.liverpoolbeatlesmuseum.com/',
-    x: -1, side: 1, width: 12, height: 15, brick: '#795044', sign: 'BEATLES MUSEUM', subtitle: 'The Roag Best collection'
+    x: -1, side: -1, width: 12, height: 15, brick: '#795044', sign: 'BEATLES MUSEUM', subtitle: 'The Roag Best collection'
   },
   {
     id: 'cavern-walks', name: 'Cavern Walks', shortName: 'CAVERN WALKS',
     address: 'Mathew Street, Liverpool L2 6RE, Reino Unido',
     description: 'Galería comercial peatonal del Cavern Quarter.',
     historicalNote: 'El plano turístico la ubica al final del lado norte de la manzana.',
-    x: 14, side: 1, width: 12, height: 14, brick: '#8a604b', sign: 'CAVERN WALKS', subtitle: 'Shopping arcade'
+    x: 14, side: -1, width: 12, height: 14, brick: '#8a604b', sign: 'CAVERN WALKS', subtitle: 'Shopping arcade'
   },
   // South-side frontage follows the map's opposite row from west to east.
   {
@@ -303,42 +303,42 @@ const venueData: Venue[] = [
     description: 'El legendario club donde The Beatles actuaron cientos de veces durante sus primeros años.',
     historicalNote: 'El club actual fue reconstruido cerca del emplazamiento original, demolido en 1973.',
     website: 'https://www.cavernclub.com/',
-    x: -31, side: -1, width: 13, height: 15, brick: '#874b3d', sign: 'THE CAVERN', subtitle: 'Live music · Since 1957'
+    x: -31, side: 1, width: 13, height: 15, brick: '#874b3d', sign: 'THE CAVERN', subtitle: 'Live music · Since 1957'
   },
   {
     id: 'grapes', name: 'The Grapes', shortName: 'THE GRAPES',
     address: '25 Mathew Street, Liverpool L2 6RE, Reino Unido',
     description: 'Pub histórico frecuentado por The Beatles antes y después de sus actuaciones en el Cavern Club.',
     historicalNote: 'El plano turístico lo sitúa enfrente del tramo del Cavern Club.',
-    x: -13, side: -1, width: 11, height: 13, brick: '#87523d', sign: 'THE GRAPES', subtitle: 'A Liverpool pub'
+    x: -13, side: 1, width: 11, height: 13, brick: '#87523d', sign: 'THE GRAPES', subtitle: 'A Liverpool pub'
   },
   {
     id: 'beatles-gift-shop-end', name: 'Beatles Gift Shop', shortName: 'BEATLES GIFT SHOP',
     address: 'Mathew Street, Liverpool L2 6RE, Reino Unido',
     description: 'Tienda de recuerdos Beatles en la acera opuesta al Cavern Club.',
     historicalNote: 'El mapa la sitúa después del pub The Grapes y de la estatua de Eleanor Rigby.',
-    x: 5, side: -1, width: 11, height: 12, brick: '#9a684d', sign: 'BEATLES GIFTS', subtitle: 'Souvenirs · Liverpool'
+    x: 5, side: 1, width: 11, height: 12, brick: '#9a684d', sign: 'BEATLES GIFTS', subtitle: 'Souvenirs · Liverpool'
   },
   {
     id: 'white-star-pub', name: 'The White Star Pub', shortName: 'WHITE STAR PUB',
     address: 'Mathew Street, Liverpool L2 6RE, Reino Unido',
     description: 'Pub histórico del Cavern Quarter, al este de la Beatles Gift Shop.',
     historicalNote: 'El plano turístico lo ubica después de la Beatles Gift Shop.',
-    x: 22, side: -1, width: 12, height: 14, brick: '#765047', sign: 'WHITE STAR', subtitle: 'PUB · LIVERPOOL'
+    x: 22, side: 1, width: 12, height: 14, brick: '#765047', sign: 'WHITE STAR', subtitle: 'PUB · LIVERPOOL'
   },
   {
     id: 'flanagans-apple', name: "Flanagan's Apple", shortName: "FLANAGAN'S APPLE",
     address: '18 Mathew Street, Liverpool L2 6RE, Reino Unido',
     description: 'Pub irlandés muy conocido del Cavern Quarter, con fachada gris, contraventanas oscuras y ventanales.',
     historicalNote: 'La fachada de referencia muestra el rótulo FLANAGAN’S sobre la planta baja gris y ventanas altas.',
-    x: 40, side: 1, width: 13, height: 15, brick: '#81503d', sign: "FLANAGAN'S APPLE", subtitle: 'Irish bar · Liverpool'
+    x: 40, side: -1, width: 13, height: 15, brick: '#81503d', sign: "FLANAGAN'S APPLE", subtitle: 'Irish bar · Liverpool'
   },
   {
     id: 'remeniss', name: "Remeniss 90's Bar", shortName: "REMENISS 90'S",
     address: '20 Mathew Street, Liverpool L2 6RE, Reino Unido',
     description: "Bar de música de los años 90 en una amplia fachada victoriana de ladrillo en Mathew Street.",
     historicalNote: "La fachada de referencia muestra un edificio de ladrillo de varias plantas, ventanales repetidos y entrada central.",
-    x: 57, side: -1, width: 16, height: 16, brick: '#754b3c', sign: "REMENISS", subtitle: "90'S BAR"
+    x: 57, side: 1, width: 16, height: 16, brick: '#754b3c', sign: "REMENISS", subtitle: "90'S BAR"
   }
 ];
 
@@ -549,14 +549,14 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
   const cobble = createCobbleTexture();
   cobble.repeat.set(8, 2);
   const pavingMaterial = new THREE.MeshStandardMaterial({ color: '#ffffff', map: cobble, bumpMap: cobble, bumpScale: 0.18, roughness: 0.88, metalness: 0.035 });
-  const paving = new THREE.Mesh(new THREE.PlaneGeometry(140, 18), pavingMaterial);
+  const paving = new THREE.Mesh(new THREE.PlaneGeometry(140, 14.4), pavingMaterial);
   paving.rotation.x = -Math.PI / 2;
   paving.position.set(origin.x, 0, origin.z);
   paving.receiveShadow = true;
   area.add(paving);
   const centreTexture = createCobbleTexture();
   centreTexture.repeat.set(10, 2.5);
-  const centre = new THREE.Mesh(new THREE.PlaneGeometry(136, 11.8), new THREE.MeshStandardMaterial({ color: '#ffffff', map: centreTexture, bumpMap: centreTexture, bumpScale: 0.2, roughness: 0.78, metalness: 0.04 }));
+  const centre = new THREE.Mesh(new THREE.PlaneGeometry(136, 9.4), new THREE.MeshStandardMaterial({ color: '#ffffff', map: centreTexture, bumpMap: centreTexture, bumpScale: 0.2, roughness: 0.78, metalness: 0.04 }));
   centre.rotation.x = -Math.PI / 2;
   centre.position.set(origin.x, 0.025, origin.z);
   centre.receiveShadow = true;
@@ -565,15 +565,15 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
   // Kerbs, drainage strips and subtle paving joints.
   for (const side of [-1, 1]) {
     const kerb = new THREE.Mesh(new THREE.BoxGeometry(140, 0.18, 0.34), mat('#a69d8d', 0.94));
-    kerb.position.set(origin.x, 0.09, origin.z + side * 6.05);
+    kerb.position.set(origin.x, 0.09, origin.z + side * 4.7);
     area.add(kerb);
-    const footpath = new THREE.Mesh(new THREE.PlaneGeometry(140, 2.2), new THREE.MeshStandardMaterial({ color: '#b6ad9c', roughness: 0.94, bumpMap: cobble, bumpScale: 0.045 }));
+    const footpath = new THREE.Mesh(new THREE.PlaneGeometry(140, 2.1), new THREE.MeshStandardMaterial({ color: '#b6ad9c', roughness: 0.94, bumpMap: cobble, bumpScale: 0.045 }));
     footpath.rotation.x = -Math.PI / 2;
-    footpath.position.set(origin.x, 0.035, origin.z + side * 7.15);
+    footpath.position.set(origin.x, 0.035, origin.z + side * 5.75);
     area.add(footpath);
     for (let x = -66; x <= 66; x += 4) {
       const joint = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.025, 2.05), mat('#888276'));
-      joint.position.set(origin.x + x, 0.055, origin.z + side * 7.15);
+      joint.position.set(origin.x + x, 0.055, origin.z + side * 5.75);
       area.add(joint);
     }
   }
@@ -634,7 +634,7 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
 
 
   // Historic street furniture and the recognisable Lennon statue.
-  colliders.push(addLennonStatue(area, origin.x - 49, origin.z + 5.45));
+  colliders.push(addLennonStatue(area, origin.x - 49, origin.z - 5.45));
   addStreetLamp(area, origin.x - 42, origin.z + 5.5);
   addStreetLamp(area, origin.x - 4, origin.z + 5.5);
   addStreetLamp(area, origin.x + 36, origin.z - 5.5);
@@ -701,11 +701,11 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
   // The player enters from North John Street and walks into Mathew Street.
   const spawnPosition = new THREE.Vector3(origin.x - 65, 0, origin.z);
   const walkableSegments: WalkableSegment[] = [{
-    ax: origin.x - 68, az: origin.z, bx: origin.x + 68, bz: origin.z, halfWidth: 5.8
+    ax: origin.x - 68, az: origin.z, bx: origin.x + 68, bz: origin.z, halfWidth: 4.35
   }, {
-    ax: origin.x - 68, az: origin.z - 3.8, bx: origin.x + 68, bz: origin.z - 3.8, halfWidth: 2.0
+    ax: origin.x - 68, az: origin.z - 5.75, bx: origin.x + 68, bz: origin.z - 5.75, halfWidth: 1.0
   }, {
-    ax: origin.x - 68, az: origin.z + 3.8, bx: origin.x + 68, bz: origin.z + 3.8, halfWidth: 2.0
+    ax: origin.x - 68, az: origin.z + 5.75, bx: origin.x + 68, bz: origin.z + 5.75, halfWidth: 1.0
   }];
 
   parent.add(area);
