@@ -24,12 +24,34 @@ export class MathewStreetNPCs {
     this.group.name = 'Mathew Street pedestrian traffic';
     const origin = geoToWorld({ lat: 53.40635, lon: -2.98725 });
     const configs = [
-      { x: -48, lane: -1, direction: 1, speed: 1.05, color: '#6d3430' },
-      { x: -31, lane: 1, direction: -1, speed: 0.82, color: '#334b58' },
-      { x: -10, lane: -1, direction: -1, speed: 0.95, color: '#8b6840' },
-      { x: 8, lane: 1, direction: 1, speed: 1.12, color: '#465c45' },
-      { x: 28, lane: -1, direction: 1, speed: 0.88, color: '#5a435f' },
-      { x: 48, lane: 1, direction: -1, speed: 1.0, color: '#8b4c37' }
+      { x: -58.0, lane: -1, direction: 1, speed: 0.72, color: '#6d3430' },
+      { x: -53.7, lane: 1, direction: 1, speed: 1.10, color: '#334b58' },
+      { x: -49.4, lane: -1, direction: -1, speed: 0.99, color: '#8b6840' },
+      { x: -45.1, lane: 1, direction: -1, speed: 0.89, color: '#465c45' },
+      { x: -40.8, lane: -1, direction: 1, speed: 0.78, color: '#5a435f' },
+      { x: -36.5, lane: 1, direction: 1, speed: 1.16, color: '#8b4c37' },
+      { x: -32.2, lane: -1, direction: -1, speed: 1.05, color: '#b1a18a' },
+      { x: -27.9, lane: 1, direction: -1, speed: 0.94, color: '#354f4b' },
+      { x: -23.6, lane: -1, direction: 1, speed: 0.83, color: '#8a3f35' },
+      { x: -19.3, lane: 1, direction: 1, speed: 0.72, color: '#52627a' },
+      { x: -15.0, lane: -1, direction: -1, speed: 1.10, color: '#756047' },
+      { x: -10.7, lane: 1, direction: -1, speed: 0.99, color: '#41413c' },
+      { x: -6.4, lane: -1, direction: 1, speed: 0.89, color: '#7d5344' },
+      { x: -2.1, lane: 1, direction: 1, speed: 0.78, color: '#3f5a68' },
+      { x: 2.1, lane: -1, direction: -1, speed: 1.16, color: '#6d3430' },
+      { x: 6.4, lane: 1, direction: -1, speed: 1.05, color: '#334b58' },
+      { x: 10.7, lane: -1, direction: 1, speed: 0.94, color: '#8b6840' },
+      { x: 15.0, lane: 1, direction: 1, speed: 0.83, color: '#465c45' },
+      { x: 19.3, lane: -1, direction: -1, speed: 0.72, color: '#5a435f' },
+      { x: 23.6, lane: 1, direction: -1, speed: 1.10, color: '#8b4c37' },
+      { x: 27.9, lane: -1, direction: 1, speed: 0.99, color: '#b1a18a' },
+      { x: 32.2, lane: 1, direction: 1, speed: 0.89, color: '#354f4b' },
+      { x: 36.5, lane: -1, direction: -1, speed: 0.78, color: '#8a3f35' },
+      { x: 40.8, lane: 1, direction: -1, speed: 1.16, color: '#52627a' },
+      { x: 45.1, lane: -1, direction: 1, speed: 1.05, color: '#756047' },
+      { x: 49.4, lane: 1, direction: 1, speed: 0.94, color: '#41413c' },
+      { x: 53.7, lane: -1, direction: -1, speed: 0.83, color: '#7d5344' },
+      { x: 58.0, lane: 1, direction: -1, speed: 0.72, color: '#3f5a68' }
     ] as const;
 
     configs.forEach((config, index) => {
@@ -39,7 +61,7 @@ export class MathewStreetNPCs {
       walker.direction = config.direction;
       walker.speed = config.speed;
       walker.phase = index * 1.7;
-      walker.group.position.set(origin.x + config.x, 0, origin.z + config.lane * 5.72);
+      walker.group.position.set(origin.x + config.x, 0, origin.z + config.lane * 4.12);
       walker.group.rotation.y = config.direction > 0 ? -Math.PI / 2 : Math.PI / 2;
       this.walkers.push(walker);
       this.group.add(walker.group);
@@ -103,11 +125,11 @@ export class MathewStreetNPCs {
   update(dt: number) {
     for (const walker of this.walkers) {
       walker.x += walker.direction * walker.speed * dt;
-      if (walker.x > 62) {
-        walker.x = 62;
+      if (walker.x > 61) {
+        walker.x = 61;
         walker.direction = -1;
-      } else if (walker.x < -62) {
-        walker.x = -62;
+      } else if (walker.x < -61) {
+        walker.x = -61;
         walker.direction = 1;
       }
       walker.group.position.x += walker.direction * walker.speed * dt;
