@@ -578,13 +578,6 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
     }
   }
 
-  const interactables: THREE.Object3D[] = [];
-  const venueColliders: THREE.Box3[] = [];
-  for (const venue of venueData) {
-    interactables.push(buildFacade(area, venue, venueColliders, origin));
-  }
-  colliders.push(...venueColliders);
-
   // Continuous Victorian building envelopes on BOTH sides of the street.
   // Every named shopfront is a ground-floor treatment attached to this shared block:
   // this prevents isolated facade panels and the visible empty gaps between buildings.
@@ -630,6 +623,15 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
     plinth.position.set(origin.x, 0.26, facadeZ - side * 0.08);
     area.add(plinth);
   }
+
+
+  const interactables: THREE.Object3D[] = [];
+  const venueColliders: THREE.Box3[] = [];
+  for (const venue of venueData) {
+    interactables.push(buildFacade(area, venue, venueColliders, origin));
+  }
+  colliders.push(...venueColliders);
+
 
   // Historic street furniture and the recognisable Lennon statue.
   colliders.push(addLennonStatue(area, origin.x - 49, origin.z + 5.45));
