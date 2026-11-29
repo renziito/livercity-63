@@ -595,7 +595,7 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
     color: '#ffffff', map: cobble, bumpMap: cobble, bumpScale: 0.16,
     roughness: 0.86, metalness: 0.025
   });
-  const paving = new THREE.Mesh(new THREE.PlaneGeometry(140, 11.6), pavingMaterial);
+  const paving = new THREE.Mesh(new THREE.PlaneGeometry(140, 6.0), pavingMaterial);
   paving.rotation.x = -Math.PI / 2;
   paving.position.set(origin.x, 0, origin.z);
   paving.receiveShadow = true;
@@ -607,7 +607,7 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
   venueData.forEach((venue) => {
     const property = new THREE.Group();
     property.name = venue.name + ' · individual Victorian building';
-    property.position.set(origin.x + venue.x, 0, origin.z + venue.side * 10.4);
+    property.position.set(origin.x + venue.x, 0, origin.z + venue.side * 7.8);
     const width = venue.width + 0.65;
     const depth = 9.2;
     const height = venue.id === 'remeniss' ? 18.4
@@ -765,7 +765,7 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
       const before = gap.previous?.name ?? 'street boundary';
       const after = gap.next?.name ?? 'street boundary';
       infill.name = 'Seam-free one-storey infill · ' + before + ' / ' + after;
-      infill.position.set(origin.x + centreX, 0, origin.z + side * 11.2);
+      infill.position.set(origin.x + centreX, 0, origin.z + side * 8.6);
 
       const brickTone = gap.previous?.brick ?? gap.next?.brick ?? '#805744';
       const shell = new THREE.Mesh(
@@ -846,9 +846,9 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
 
   // Historic street furniture and the recognisable Lennon statue.
   colliders.push(addLennonStatue(area, origin.x - 32.1, origin.z - 5.25));
-  addStreetLamp(area, origin.x - 42, origin.z + 4.8);
-  addStreetLamp(area, origin.x - 4, origin.z + 5.5);
-  addStreetLamp(area, origin.x + 36, origin.z - 4.8);
+  addStreetLamp(area, origin.x - 42, origin.z + 2.35);
+  addStreetLamp(area, origin.x - 4, origin.z + 2.35);
+  addStreetLamp(area, origin.x + 36, origin.z - 2.35);
 
   // Hanging strings of warm bulbs make the passage read as a compact music quarter at night.
   for (const x of [-30, -5, 20]) {
@@ -860,7 +860,7 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
       const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), new THREE.MeshStandardMaterial({
         color: '#ffe0a1', emissive: '#ffb75d', emissiveIntensity: 1.7
       }));
-      bulb.position.set(origin.x + x, 9.35, origin.z + z * 0.84);
+      bulb.position.set(origin.x + x, 9.35, origin.z + z * 0.38);
       area.add(bulb);
       if ((Math.abs(x) + Math.abs(z)) % 2 === 0) {
         const light = new THREE.PointLight('#ffc77d', 1.4, 5, 2);
@@ -872,7 +872,7 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
 
   // End walls mark the limits of this first playable street-sized district.
   for (const x of [-70, 70]) {
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(0.7, 7, 15), mat('#554b43'));
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(0.7, 7, 9.8), mat('#554b43'));
     wall.position.set(origin.x + x, 3.5, origin.z);
     wall.castShadow = true;
     wall.receiveShadow = true;
@@ -906,7 +906,7 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
   // The player enters from North John Street and walks into Mathew Street.
   const spawnPosition = new THREE.Vector3(origin.x - 65, 0, origin.z);
   const walkableSegments: WalkableSegment[] = [{
-    ax: origin.x - 68, az: origin.z, bx: origin.x + 68, bz: origin.z, halfWidth: 5.1
+    ax: origin.x - 68, az: origin.z, bx: origin.x + 68, bz: origin.z, halfWidth: 3.0
   }];
 
   parent.add(area);
