@@ -31,13 +31,129 @@ const mathewGeo = (x: number, side: number) => ({
 
 const rawLocations = [
   {
-    id: 'cavern', name: 'The Cavern Club', shortName: 'CAVERN',
-    address: '10 Mathew Street, Liverpool L2 6RE, Reino Unido',
-    lat: 53.40627, lon: -2.98790,
-    description: 'Un sótano convertido en uno de los escenarios más importantes de la historia del rock. Aquí The Beatles tocaron cientos de veces entre 1961 y 1963.',
-    historicalNote: 'El local actual ocupa el mismo emplazamiento del club original. El edificio fue reconstruido después de que el Cavern original fuera demolido en los años setenta.',
-    prompt: 'EXPLORAR', color: '#9b5948', streetViewHeading: 35, streetViewPitch: 0,
-    website: 'https://www.cavernclub.com/',
+    id: 'hard-days-night-shop', name: "Hard Days Night Shop", shortName: "HARD DAYS NIGHT SHOP",
+    address: "1 Mathew Street, Liverpool L2 6RR, Reino Unido",
+    ...mathewGeo(-51, -1),
+    description: "Tienda de recuerdos y productos Beatles junto al acceso desde North John Street.",
+    historicalNote: "Está junto al Hard Days Night Hotel, en la esquina de entrada a Mathew Street.",
+    prompt: 'EXPLORAR', color: '#8b6048', streetViewHeading: 90, streetViewPitch: 0,
+    gallery: []
+  },
+  {
+    id: 'sgt-peppers', name: "Sgt Peppers", shortName: "SGT PEPPERS",
+    address: "Mathew Street, Liverpool L2 6RE, Reino Unido",
+    ...mathewGeo(-36, -1),
+    description: "Bar musical de temática Beatles, situado en el tramo de entrada de Mathew Street.",
+    historicalNote: "Sgt Peppers aparece en los mapas de establecimientos del Cavern Quarter.",
+    prompt: 'EXPLORAR', color: '#75473b', streetViewHeading: 90, streetViewPitch: 0,
+    gallery: []
+  },
+  {
+    id: 'cavern', name: "The Cavern Club", shortName: "CAVERN CLUB",
+    address: "10 Mathew Street, Liverpool L2 6RE, Reino Unido",
+    ...mathewGeo(-21, -1),
+    description: "El legendario club donde The Beatles actuaron cientos de veces durante sus primeros años.",
+    historicalNote: "El club actual fue reconstruido cerca del emplazamiento original, demolido en 1973.",
+    prompt: 'EXPLORAR', color: '#874b3d', streetViewHeading: 90, streetViewPitch: 0,
+    gallery: []
+  },
+  {
+    id: 'beatles-gift-shop-entry', name: "Beatles Gift Shop", shortName: "BEATLES GIFT SHOP",
+    address: "Mathew Street, Liverpool L2 6RE, Reino Unido",
+    ...mathewGeo(-6, -1),
+    description: "Tienda de recuerdos Beatles en el siguiente tramo de la acera.",
+    historicalNote: "Representa los comercios de recuerdos del recorrido turístico de Mathew Street.",
+    prompt: 'EXPLORAR', color: '#9a684d', streetViewHeading: 90, streetViewPitch: 0,
+    gallery: []
+  },
+  {
+    id: 'flares', name: "Flares", shortName: "FLARES",
+    address: "Mathew Street, Liverpool L2 6RE, Reino Unido",
+    ...mathewGeo(9, -1),
+    description: "Pub y local nocturno del Cavern Quarter.",
+    historicalNote: "Flares aparece junto al Cavern Club en los mapas de Mathew Street.",
+    prompt: 'EXPLORAR', color: '#765047', streetViewHeading: 90, streetViewPitch: 0,
+    gallery: []
+  },
+  {
+    id: 'grapes', name: "The Grapes", shortName: "THE GRAPES",
+    address: "25 Mathew Street, Liverpool L2 6RE, Reino Unido",
+    ...mathewGeo(25, -1),
+    description: "Pub histórico frecuentado por The Beatles antes y después de sus actuaciones en el Cavern Club.",
+    historicalNote: "The Grapes es uno de los pubs históricos más conocidos de Mathew Street.",
+    prompt: 'EXPLORAR', color: '#87523d', streetViewHeading: 90, streetViewPitch: 0,
+    gallery: []
+  },
+  {
+    id: 'beatles-gift-shop-corner', name: "Beatles Gift Shop", shortName: "BEATLES GIFT SHOP",
+    address: "Mathew Street, Liverpool L2 6RE, Reino Unido",
+    ...mathewGeo(-51, 1),
+    description: "Tienda de recuerdos en la acera opuesta, frente al comienzo del recorrido.",
+    historicalNote: "Punto comercial de referencia para el recorrido peatonal de Mathew Street.",
+    prompt: 'EXPLORAR', color: '#9a684d', streetViewHeading: 270, streetViewPitch: 0,
+    gallery: []
+  },
+  {
+    id: 'cavern-pub', name: "The Cavern Pub", shortName: "CAVERN PUB",
+    address: "5 Mathew Street, Liverpool L2 6RE, Reino Unido",
+    ...mathewGeo(-20, 1),
+    description: "Pub hermano del Cavern Club, con música en directo y recuerdos de la escena musical de Liverpool.",
+    historicalNote: "Está en la misma calle y forma parte del núcleo histórico del Cavern Quarter.",
+    prompt: 'EXPLORAR', color: '#8b6048', streetViewHeading: 270, streetViewPitch: 0,
+    gallery: []
+  },
+  {
+    id: 'flanagans-apple', name: "Flanagan's Apple", shortName: "FLANAGAN'S APPLE",
+    address: "18 Mathew Street, Liverpool L2 6RE, Reino Unido",
+    ...mathewGeo(-5, 1),
+    description: "Pub irlandés muy conocido del Cavern Quarter.",
+    historicalNote: "El local ocupa uno de los números comerciales más reconocibles de Mathew Street.",
+    prompt: 'EXPLORAR', color: '#81503d', streetViewHeading: 270, streetViewPitch: 0,
+    gallery: []
+  },
+  {
+    id: 'white-star', name: "The White Star", shortName: "WHITE STAR",
+    address: "Mathew Street, Liverpool L2 6RE, Reino Unido",
+    ...mathewGeo(10, 1),
+    description: "Pub histórico del Cavern Quarter, conocido por su relación con la escena musical de Liverpool.",
+    historicalNote: "El White Star figura entre los pubs señalados en los mapas históricos de Mathew Street.",
+    prompt: 'EXPLORAR', color: '#795044', streetViewHeading: 270, streetViewPitch: 0,
+    gallery: []
+  },
+  {
+    id: 'hardys', name: "Hardy's", shortName: "HARDY'S",
+    address: "22 Mathew Street, Liverpool L2 6RE, Reino Unido",
+    ...mathewGeo(25, 1),
+    description: "Pub situado en el tramo central de Mathew Street.",
+    historicalNote: "Hardy's aparece identificado como pub en los directorios de Mathew Street.",
+    prompt: 'EXPLORAR', color: '#74483d', streetViewHeading: 270, streetViewPitch: 0,
+    gallery: []
+  },
+  {
+    id: 'glass-onion', name: "The Glass Onion", shortName: "GLASS ONION",
+    address: "Mathew Street, Liverpool L2 6RE, Reino Unido",
+    ...mathewGeo(39, 1),
+    description: "Pub Beatles-themed del Cavern Quarter.",
+    historicalNote: "El Glass Onion aparece en el plano histórico de establecimientos de Mathew Street.",
+    prompt: 'EXPLORAR', color: '#315341', streetViewHeading: 270, streetViewPitch: 0,
+    gallery: []
+  },
+  {
+    id: 'beatles-gift-shop-end', name: "Beatles Gift Shop", shortName: "BEATLES GIFT SHOP",
+    address: "Mathew Street, Liverpool L2 6RE, Reino Unido",
+    ...mathewGeo(53, 1),
+    description: "Tienda de recuerdos que marca el tramo final del recorrido.",
+    historicalNote: "Comercio temático representado en el layout de Mathew Street.",
+    prompt: 'EXPLORAR', color: '#9a684d', streetViewHeading: 270, streetViewPitch: 0,
+    gallery: []
+  },
+  {
+    id: 'beatles-museum', name: "Liverpool Beatles Museum", shortName: "BEATLES MUSEUM",
+    address: "23 Mathew Street, Liverpool L2 6RE, Reino Unido",
+    ...mathewGeo(66, 1),
+    description: "Museo con la colección de memorabilia de The Beatles reunida por Roag Best, medio hermano de Pete Best.",
+    historicalNote: "El museo se encuentra en el número 23 de Mathew Street y presenta instrumentos, fotografías y objetos de distintas etapas de la banda.",
+    prompt: 'EXPLORAR', color: '#795044', streetViewHeading: 270, streetViewPitch: 0,
     gallery: []
   },
   {
@@ -163,63 +279,7 @@ const rawLocations = [
     prompt: 'EXPLORAR', color: '#947a65', streetViewHeading: 210, streetViewPitch: 0,
     gallery: []
   },
-  {
-    id: 'cavern-pub', name: 'The Cavern Pub', shortName: 'CAVERN PUB',
-    address: '5 Mathew Street, Liverpool L2 6RE, Reino Unido',
-    ...mathewGeo(-28, 1),
-    description: 'El pub hermano del Cavern Club, con música en directo y recuerdos de la escena musical de Liverpool.',
-    historicalNote: 'Está situado frente al Cavern Club y forma parte del circuito musical del Cavern Quarter.',
-    prompt: 'EXPLORAR', color: '#8b6048', streetViewHeading: 90, streetViewPitch: 0, gallery: []
-  },
-  {
-    id: 'erics', name: "Eric's", shortName: "ERIC'S",
-    address: '9 Mathew Street, Liverpool L2 6RE, Reino Unido',
-    ...mathewGeo(-8, -1),
-    description: 'El legendario club punk de Liverpool, asociado a la explosión musical de finales de los años setenta.',
-    historicalNote: "Eric's funcionó entre 1976 y 1980. Por su escenario pasaron artistas como The Clash, The Ramones y Echo & the Bunnymen.",
-    prompt: 'EXPLORAR', color: '#74483d', streetViewHeading: 90, streetViewPitch: 0, gallery: []
-  },
-  {
-    id: 'flanagans-apple', name: "Flanagan's Apple", shortName: "FLANAGAN'S",
-    address: '18 Mathew Street, Liverpool L2 6RE, Reino Unido',
-    ...mathewGeo(5, 1),
-    description: 'Un pub irlandés muy conocido del Cavern Quarter, con fachada tradicional y ambiente animado.',
-    historicalNote: 'El local ocupa uno de los números comerciales de Mathew Street y forma parte de la vida nocturna de la calle.',
-    prompt: 'EXPLORAR', color: '#81503d', streetViewHeading: 90, streetViewPitch: 0, gallery: []
-  },
-  {
-    id: 'beatles-museum', name: 'Liverpool Beatles Museum', shortName: 'BEATLES MUSEUM',
-    address: '23 Mathew Street, Liverpool L2 6RE, Reino Unido',
-    ...mathewGeo(25, -1),
-    description: 'Museo dedicado a la historia de The Beatles, con instrumentos, objetos, fotografías y recuerdos de distintas etapas de su carrera.',
-    historicalNote: 'El museo está ubicado en Mathew Street y reúne una colección privada de memorabilia relacionada con la banda.',
-    prompt: 'EXPLORAR', color: '#795044', streetViewHeading: 90, streetViewPitch: 0,
-    website: 'https://www.liverpoolbeatlesmuseum.com/', gallery: []
-  },
-  {
-    id: 'beatles-shop', name: 'The Beatles Shop', shortName: 'BEATLES SHOP',
-    address: '31 Mathew Street, Liverpool L2 6RE, Reino Unido',
-    ...mathewGeo(26, 1),
-    description: 'Tienda temática dedicada a The Beatles, con recuerdos, artículos musicales y objetos para visitantes.',
-    historicalNote: 'La tienda y la galería forman parte de los comercios turísticos más reconocibles de Mathew Street.',
-    prompt: 'EXPLORAR', color: '#9a684d', streetViewHeading: 90, streetViewPitch: 0, gallery: []
-  },
-  {
-    id: 'grapes', name: 'The Grapes', shortName: 'THE GRAPES',
-    address: '25 Mathew Street, Liverpool L2 6RE, Reino Unido',
-    ...mathewGeo(43, -1),
-    description: 'Un pub histórico frecuentado por The Beatles antes y después de sus actuaciones en el Cavern Club.',
-    historicalNote: 'El Cavern Club no servía alcohol, por lo que los músicos solían reunirse en The Grapes, situado en la misma calle.',
-    prompt: 'EXPLORAR', color: '#87523d', streetViewHeading: 90, streetViewPitch: 0, gallery: []
-  },
-  {
-    id: 'flares', name: 'Flares', shortName: 'FLARES',
-    address: '6 Mathew Street, Liverpool L2 6RE, Reino Unido',
-    ...mathewGeo(43, 1),
-    description: 'Bar musical y local nocturno del entorno inmediato de Mathew Street.',
-    historicalNote: 'El local figura entre los establecimientos comerciales y de ocio de esta pequeña calle.',
-    prompt: 'EXPLORAR', color: '#765047', streetViewHeading: 90, streetViewPitch: 0, gallery: []
-  }
+
 ] as const;
 
 export const LIVERPOOL_LOCATIONS: LocationInfo[] = rawLocations.map((location) => ({
