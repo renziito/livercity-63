@@ -5,6 +5,7 @@ import { LIVERPOOL_LOCATIONS } from '../data/locations';
 import { LIVERPOOL_SATELLITE_URL, WORLD_SIZE, geoToWorld } from '../data/geography';
 import type { WalkableSegment } from './navigation';
 import { LIVERPOOL_TRAVEL_DESTINATIONS, travelDestinationWorld } from '../data/travel';
+import { buildMathewStreet } from './MathewStreet';
 
 type OSMWay = {
   id: number;
@@ -693,9 +694,14 @@ export function buildCity() {
     moveTicketBooth = createTicketBooth(group, spawnPosition.clone().add(new THREE.Vector3(0, 0, -4)), interactables);
   });
 
+  const mathewVenueIds = new Set(['cavern', 'cavern-pub', 'erics', 'flanagans-apple', 'beatles-museum', 'beatles-shop', 'grapes', 'flares']);
   LIVERPOOL_LOCATIONS.forEach((location, index) => {
+    if (mathewVenueIds.has(location.id)) return;
     interactables.push(makeLandmark(group, location, index, colliders));
   });
+
+  const mathewStreet = buildMathewStreet(group, colliders);
+  interactables.push(...mathewStreet.interactables);
 
   const church = LIVERPOOL_LOCATIONS.find(place => place.id === 'st-peters')!;
   const jack = new THREE.Group();
@@ -723,6 +729,14 @@ export function buildCity() {
   const travelTo = (destinationId: string) => {
     const destination = LIVERPOOL_TRAVEL_DESTINATIONS.find(item => item.id === destinationId);
     if (!destination) return null;
+    if (destinationId === 'cavern') {
+      return {
+        position: mathewStreet.spawnPosition.clone(),
+        walkableSegments: mathewStreet.walkableSegments,
+        heading: mathewStreet.heading,
+        destination
+      };
+    }
     const target = travelDestinationWorld(destination);
     const zoneSegments = walkableSegments.filter(segment => {
       const midX = (segment.ax + segment.bx) / 2;

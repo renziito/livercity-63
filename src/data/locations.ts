@@ -24,6 +24,11 @@ export type LocationInfo = {
   website?: string;
 };
 
+const mathewGeo = (x: number, side: number) => ({
+  lat: 53.40635 - (side * 8.6) / 111000,
+  lon: -2.98725 + x / 66470
+});
+
 const rawLocations = [
   {
     id: 'cavern', name: 'The Cavern Club', shortName: 'CAVERN',
@@ -157,6 +162,63 @@ const rawLocations = [
     historicalNote: 'El Casbah abrió en 1959 y conserva espacios y elementos de su historia musical. El acceso se realiza mediante visitas concertadas.',
     prompt: 'EXPLORAR', color: '#947a65', streetViewHeading: 210, streetViewPitch: 0,
     gallery: []
+  },
+  {
+    id: 'cavern-pub', name: 'The Cavern Pub', shortName: 'CAVERN PUB',
+    address: '5 Mathew Street, Liverpool L2 6RE, Reino Unido',
+    ...mathewGeo(-28, 1),
+    description: 'El pub hermano del Cavern Club, con música en directo y recuerdos de la escena musical de Liverpool.',
+    historicalNote: 'Está situado frente al Cavern Club y forma parte del circuito musical del Cavern Quarter.',
+    prompt: 'EXPLORAR', color: '#8b6048', streetViewHeading: 90, streetViewPitch: 0, gallery: []
+  },
+  {
+    id: 'erics', name: "Eric's", shortName: "ERIC'S",
+    address: '9 Mathew Street, Liverpool L2 6RE, Reino Unido',
+    ...mathewGeo(-8, -1),
+    description: 'El legendario club punk de Liverpool, asociado a la explosión musical de finales de los años setenta.',
+    historicalNote: "Eric's funcionó entre 1976 y 1980. Por su escenario pasaron artistas como The Clash, The Ramones y Echo & the Bunnymen.",
+    prompt: 'EXPLORAR', color: '#74483d', streetViewHeading: 90, streetViewPitch: 0, gallery: []
+  },
+  {
+    id: 'flanagans-apple', name: "Flanagan's Apple", shortName: "FLANAGAN'S",
+    address: '18 Mathew Street, Liverpool L2 6RE, Reino Unido',
+    ...mathewGeo(5, 1),
+    description: 'Un pub irlandés muy conocido del Cavern Quarter, con fachada tradicional y ambiente animado.',
+    historicalNote: 'El local ocupa uno de los números comerciales de Mathew Street y forma parte de la vida nocturna de la calle.',
+    prompt: 'EXPLORAR', color: '#81503d', streetViewHeading: 90, streetViewPitch: 0, gallery: []
+  },
+  {
+    id: 'beatles-museum', name: 'Liverpool Beatles Museum', shortName: 'BEATLES MUSEUM',
+    address: '23 Mathew Street, Liverpool L2 6RE, Reino Unido',
+    ...mathewGeo(25, -1),
+    description: 'Museo dedicado a la historia de The Beatles, con instrumentos, objetos, fotografías y recuerdos de distintas etapas de su carrera.',
+    historicalNote: 'El museo está ubicado en Mathew Street y reúne una colección privada de memorabilia relacionada con la banda.',
+    prompt: 'EXPLORAR', color: '#795044', streetViewHeading: 90, streetViewPitch: 0,
+    website: 'https://www.liverpoolbeatlesmuseum.com/', gallery: []
+  },
+  {
+    id: 'beatles-shop', name: 'The Beatles Shop', shortName: 'BEATLES SHOP',
+    address: '31 Mathew Street, Liverpool L2 6RE, Reino Unido',
+    ...mathewGeo(26, 1),
+    description: 'Tienda temática dedicada a The Beatles, con recuerdos, artículos musicales y objetos para visitantes.',
+    historicalNote: 'La tienda y la galería forman parte de los comercios turísticos más reconocibles de Mathew Street.',
+    prompt: 'EXPLORAR', color: '#9a684d', streetViewHeading: 90, streetViewPitch: 0, gallery: []
+  },
+  {
+    id: 'grapes', name: 'The Grapes', shortName: 'THE GRAPES',
+    address: '25 Mathew Street, Liverpool L2 6RE, Reino Unido',
+    ...mathewGeo(43, -1),
+    description: 'Un pub histórico frecuentado por The Beatles antes y después de sus actuaciones en el Cavern Club.',
+    historicalNote: 'El Cavern Club no servía alcohol, por lo que los músicos solían reunirse en The Grapes, situado en la misma calle.',
+    prompt: 'EXPLORAR', color: '#87523d', streetViewHeading: 90, streetViewPitch: 0, gallery: []
+  },
+  {
+    id: 'flares', name: 'Flares', shortName: 'FLARES',
+    address: '6 Mathew Street, Liverpool L2 6RE, Reino Unido',
+    ...mathewGeo(43, 1),
+    description: 'Bar musical y local nocturno del entorno inmediato de Mathew Street.',
+    historicalNote: 'El local figura entre los establecimientos comerciales y de ocio de esta pequeña calle.',
+    prompt: 'EXPLORAR', color: '#765047', streetViewHeading: 90, streetViewPitch: 0, gallery: []
   }
 ] as const;
 

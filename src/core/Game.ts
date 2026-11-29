@@ -39,14 +39,14 @@ export class Game {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.12;
+    this.renderer.toneMappingExposure = 1.02;
 
-    this.scene.background = new THREE.Color('#9fb4b0');
-    this.scene.fog = new THREE.Fog('#9fb4b0', 180, 620);
+    this.scene.background = new THREE.Color('#aab8b5');
+    this.scene.fog = new THREE.Fog('#aab8b5', 145, 430);
     this.camera.position.set(0, 5, 9);
-    this.scene.add(new THREE.HemisphereLight('#fff1d4', '#48545a', 2.1));
+    this.scene.add(new THREE.HemisphereLight('#e6e9df', '#4c4a43', 1.45));
 
-    const sun = new THREE.DirectionalLight('#ffe0ad', 3.1);
+    const sun = new THREE.DirectionalLight('#f7d9ad', 2.45);
     sun.position.set(-18, 30, 14);
     sun.castShadow = window.innerWidth > 700;
     sun.shadow.mapSize.set(1024, 1024);
@@ -93,7 +93,7 @@ export class Game {
         return;
       }
       this.player.setWalkableSegments(journey.walkableSegments);
-      this.player.setSpawnPosition(journey.position);
+      this.player.setSpawnPosition(journey.position, journey.heading ?? 0);
       this.ui.closeTravel();
       this.ui.notify('LLEGASTE A ' + journey.destination.label.toUpperCase() + ' · EXPLORA ESTA ZONA');
     });
@@ -133,9 +133,9 @@ export class Game {
       this.ui.notify('¡OBJETIVO CUMPLIDO! · REGRESA CON JACK');
     }
 
-    const location = LIVERPOOL_LOCATIONS.find((place) => place.id === id);
+    const location = target.userData.location ?? LIVERPOOL_LOCATIONS.find((place) => place.id === id);
     if (location) {
-      this.ui.openLocation(location.id);
+      this.ui.openLocation(location);
     }
   }
 

@@ -1,5 +1,5 @@
 import { gameVariables } from '../data/variables';
-import { LIVERPOOL_LOCATIONS } from '../data/locations';
+import { LIVERPOOL_LOCATIONS, type LocationInfo } from '../data/locations';
 import { LIVERPOOL_TRAVEL_DESTINATIONS } from '../data/travel';
 import { LIVERPOOL_SATELLITE_URL, worldToMapPercent } from '../data/geography';
 import type { MissionManager } from '../missions/MissionManager';
@@ -217,8 +217,10 @@ export class UI {
     window.dispatchEvent(new Event('livercity-location-close'));
   }
 
-  openLocation(locationId: string) {
-    const location = LIVERPOOL_LOCATIONS.find((place) => place.id === locationId);
+  openLocation(locationOrId: string | LocationInfo) {
+    const location = typeof locationOrId === 'string'
+      ? LIVERPOOL_LOCATIONS.find((place) => place.id === locationOrId)
+      : locationOrId;
     if (!location) return;
 
     this.toggleMap(false);
