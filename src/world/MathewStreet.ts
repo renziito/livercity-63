@@ -492,71 +492,80 @@ function addStreetLamp(parent: THREE.Group, x: number, z: number) {
 
 function addLennonStatue(parent: THREE.Group, x: number, z: number) {
   const statue = new THREE.Group();
-  statue.name = 'John Lennon · life-size bronze statue';
-  // The NPC mesh construction leaves a small geometry-origin offset; compensate
-  // so the bronze boots sit exactly on the shared y = 0 street surface.
-  statue.position.set(x, -0.175, z);
-  // One continuous bronze finish: no stone skin, dark hair, pedestal or plinth.
+  statue.name = 'John Lennon · life-size bronze statue in leaning pose';
+  // The real statue leans against the Cavern Wall of Fame, hands in pockets,
+  // with one leg relaxed and crossed in front of the supporting leg.
+  statue.position.set(x, -0.12, z);
   const bronze = new THREE.MeshStandardMaterial({
-    color: '#8b6843', metalness: 0.82, roughness: 0.42
-  });
-  const bronzeDark = new THREE.MeshStandardMaterial({
-    color: '#725332', metalness: 0.86, roughness: 0.48
+    color: '#98764f', metalness: 0.72, roughness: 0.48
   });
 
-  // Match the NPC height (about 1.9 world units) and keep both soles on y = 0.
-  const leftLeg = new THREE.Group();
-  leftLeg.position.set(-0.12, 0.72, 0);
-  const leftTrouser = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.42, 4, 8), bronze);
-  leftTrouser.position.y = -0.25;
-  leftLeg.add(leftTrouser);
-  const leftBoot = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.10, 0.29), bronzeDark);
-  leftBoot.position.set(0, -0.50, -0.055);
-  leftLeg.add(leftBoot);
-  statue.add(leftLeg);
+  // Supporting leg: almost straight, carrying the figure's weight.
+  const supportLeg = new THREE.Group();
+  supportLeg.position.set(-0.12, 0.72, 0.015);
+  const supportTrouser = new THREE.Mesh(new THREE.CapsuleGeometry(0.078, 0.43, 5, 9), bronze);
+  supportTrouser.position.y = -0.245;
+  supportLeg.add(supportTrouser);
+  const supportShoe = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.10, 0.29), bronze);
+  supportShoe.position.set(0, -0.49, -0.06);
+  supportLeg.add(supportShoe);
+  statue.add(supportLeg);
 
-  const rightLeg = new THREE.Group();
-  rightLeg.position.set(0.12, 0.72, 0.035);
-  rightLeg.rotation.x = -0.07;
-  const rightTrouser = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.42, 4, 8), bronze);
-  rightTrouser.position.y = -0.25;
-  rightLeg.add(rightTrouser);
-  const rightBoot = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.10, 0.29), bronzeDark);
-  rightBoot.position.set(0, -0.50, -0.055);
-  rightLeg.add(rightBoot);
-  statue.add(rightLeg);
+  // Relaxed front leg crosses at the ankles and angles out naturally.
+  const crossedLeg = new THREE.Group();
+  crossedLeg.position.set(0.13, 0.72, 0.04);
+  crossedLeg.rotation.z = -0.22;
+  crossedLeg.rotation.x = -0.12;
+  const crossedTrouser = new THREE.Mesh(new THREE.CapsuleGeometry(0.078, 0.43, 5, 9), bronze);
+  crossedTrouser.position.y = -0.245;
+  crossedLeg.add(crossedTrouser);
+  const crossedShoe = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.10, 0.29), bronze);
+  crossedShoe.position.set(0, -0.49, -0.06);
+  crossedLeg.add(crossedShoe);
+  statue.add(crossedLeg);
 
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.56, 5, 9), bronze);
-  torso.position.set(0, 1.08, -0.025);
-  torso.rotation.x = 0.11;
-  torso.rotation.z = -0.045;
+  // The torso tilts back toward the wall instead of standing upright.
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.205, 0.57, 6, 10), bronze);
+  torso.position.set(0, 1.10, 0.075);
+  torso.rotation.x = 0.19;
+  torso.rotation.z = -0.035;
   statue.add(torso);
 
-  // Relaxed arms and hands sculpted in the same bronze, leaning casually.
+  // Both elbows angle outward while the forearms turn inward into the jacket pockets.
   for (const side of [-1, 1]) {
-    const arm = new THREE.Group();
-    arm.position.set(side * 0.27, 1.34, -0.01);
-    arm.rotation.z = side * 0.10;
-    arm.rotation.x = -0.12;
-    const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.39, 4, 8), bronze);
-    sleeve.position.y = -0.23;
-    sleeve.rotation.z = side * -0.12;
-    arm.add(sleeve);
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), bronzeDark);
-    hand.position.set(side * 0.025, -0.48, -0.015);
-    arm.add(hand);
-    statue.add(arm);
+    const upperArm = new THREE.Group();
+    upperArm.position.set(side * 0.245, 1.34, 0.035);
+    upperArm.rotation.z = side * 0.20;
+    upperArm.rotation.x = 0.12;
+    const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.067, 0.30, 5, 9), bronze);
+    sleeve.position.set(side * 0.018, -0.17, 0.005);
+    upperArm.add(sleeve);
+
+    const forearm = new THREE.Group();
+    forearm.position.set(side * 0.07, -0.30, -0.005);
+    forearm.rotation.z = -side * 0.48;
+    forearm.rotation.x = -0.20;
+    const lowerSleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.062, 0.22, 5, 9), bronze);
+    lowerSleeve.position.set(-side * 0.035, -0.13, -0.025);
+    forearm.add(lowerSleeve);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 10), bronze);
+    hand.position.set(-side * 0.065, -0.25, -0.075);
+    forearm.add(hand);
+    upperArm.add(forearm);
+    statue.add(upperArm);
   }
 
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 16, 12), bronze);
-  head.position.set(0, 1.68, -0.045);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.175, 18, 14), bronze);
+  head.position.set(0, 1.70, 0.12);
+  head.rotation.x = 0.10;
   statue.add(head);
-  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.195, 16, 12), bronzeDark);
-  hair.scale.set(1.03, 0.62, 1.02);
-  hair.position.set(0, 1.78, -0.035);
+  // Sculpted swept hair, still the same continuous bronze finish.
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.184, 18, 14), bronze);
+  hair.scale.set(1.08, 0.66, 1.02);
+  hair.position.set(0, 1.80, 0.13);
   statue.add(hair);
 
-  // Face the street; the shoulders lean back toward the Wall of Fame behind him.
+  // Turn the face toward the pedestrian street; local +Z is the wall side.
   statue.rotation.y = Math.PI;
   statue.traverse(object => {
     if (object instanceof THREE.Mesh) {
@@ -586,7 +595,7 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
     color: '#ffffff', map: cobble, bumpMap: cobble, bumpScale: 0.16,
     roughness: 0.86, metalness: 0.025
   });
-  const paving = new THREE.Mesh(new THREE.PlaneGeometry(140, 13.2), pavingMaterial);
+  const paving = new THREE.Mesh(new THREE.PlaneGeometry(140, 11.6), pavingMaterial);
   paving.rotation.x = -Math.PI / 2;
   paving.position.set(origin.x, 0, origin.z);
   paving.receiveShadow = true;
@@ -598,7 +607,7 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
   venueData.forEach((venue) => {
     const property = new THREE.Group();
     property.name = venue.name + ' · individual Victorian building';
-    property.position.set(origin.x + venue.x, 0, origin.z + venue.side * 11.2);
+    property.position.set(origin.x + venue.x, 0, origin.z + venue.side * 10.4);
     const width = venue.width + 0.65;
     const depth = 9.2;
     const height = venue.id === 'remeniss' ? 18.4
@@ -836,10 +845,10 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
 
 
   // Historic street furniture and the recognisable Lennon statue.
-  colliders.push(addLennonStatue(area, origin.x - 32.1, origin.z - 6.05));
-  addStreetLamp(area, origin.x - 42, origin.z + 5.5);
+  colliders.push(addLennonStatue(area, origin.x - 32.1, origin.z - 5.25));
+  addStreetLamp(area, origin.x - 42, origin.z + 4.8);
   addStreetLamp(area, origin.x - 4, origin.z + 5.5);
-  addStreetLamp(area, origin.x + 36, origin.z - 5.5);
+  addStreetLamp(area, origin.x + 36, origin.z - 4.8);
 
   // Hanging strings of warm bulbs make the passage read as a compact music quarter at night.
   for (const x of [-30, -5, 20]) {
@@ -851,7 +860,7 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
       const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), new THREE.MeshStandardMaterial({
         color: '#ffe0a1', emissive: '#ffb75d', emissiveIntensity: 1.7
       }));
-      bulb.position.set(origin.x + x, 9.35, origin.z + z);
+      bulb.position.set(origin.x + x, 9.35, origin.z + z * 0.84);
       area.add(bulb);
       if ((Math.abs(x) + Math.abs(z)) % 2 === 0) {
         const light = new THREE.PointLight('#ffc77d', 1.4, 5, 2);
@@ -863,14 +872,14 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
 
   // End walls mark the limits of this first playable street-sized district.
   for (const x of [-70, 70]) {
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(0.7, 7, 18), mat('#554b43'));
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(0.7, 7, 15), mat('#554b43'));
     wall.position.set(origin.x + x, 3.5, origin.z);
     wall.castShadow = true;
     wall.receiveShadow = true;
     area.add(wall);
     colliders.push(new THREE.Box3(
-      new THREE.Vector3(origin.x + x - 0.35, 0, origin.z - 5.6),
-      new THREE.Vector3(origin.x + x + 0.35, 7, origin.z + 5.6)
+      new THREE.Vector3(origin.x + x - 0.35, 0, origin.z - 5.0),
+      new THREE.Vector3(origin.x + x + 0.35, 7, origin.z + 5.0)
     ));
   }
 
@@ -897,7 +906,7 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
   // The player enters from North John Street and walks into Mathew Street.
   const spawnPosition = new THREE.Vector3(origin.x - 65, 0, origin.z);
   const walkableSegments: WalkableSegment[] = [{
-    ax: origin.x - 68, az: origin.z, bx: origin.x + 68, bz: origin.z, halfWidth: 6.0
+    ax: origin.x - 68, az: origin.z, bx: origin.x + 68, bz: origin.z, halfWidth: 5.1
   }];
 
   parent.add(area);
