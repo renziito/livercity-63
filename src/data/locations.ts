@@ -75,15 +75,7 @@ const rawLocations = [
     prompt: 'EXPLORAR', color: '#765047', streetViewHeading: 90, streetViewPitch: 0,
     gallery: []
   },
-  {
-    id: 'grapes', name: "The Grapes", shortName: "THE GRAPES",
-    address: "25 Mathew Street, Liverpool L2 6RE, Reino Unido",
-    ...mathewGeo(25, -1),
-    description: "Pub histórico frecuentado por The Beatles antes y después de sus actuaciones en el Cavern Club.",
-    historicalNote: "The Grapes es uno de los pubs históricos más conocidos de Mathew Street.",
-    prompt: 'EXPLORAR', color: '#87523d', streetViewHeading: 90, streetViewPitch: 0,
-    gallery: []
-  },
+
   {
     id: 'beatles-gift-shop-corner', name: "Beatles Gift Shop", shortName: "BEATLES GIFT SHOP",
     address: "Mathew Street, Liverpool L2 6RE, Reino Unido",
@@ -111,37 +103,31 @@ const rawLocations = [
     prompt: 'EXPLORAR', color: '#81503d', streetViewHeading: 270, streetViewPitch: 0,
     gallery: []
   },
+
+
+
   {
-    id: 'white-star', name: "The White Star", shortName: "WHITE STAR",
-    address: "Mathew Street, Liverpool L2 6RE, Reino Unido",
+    id: 'grapes', name: "The Grapes", shortName: "THE GRAPES",
+    address: "25 Mathew Street, Liverpool L2 6RE, Reino Unido",
     ...mathewGeo(10, 1),
-    description: "Pub histórico del Cavern Quarter, conocido por su relación con la escena musical de Liverpool.",
-    historicalNote: "El White Star figura entre los pubs señalados en los mapas históricos de Mathew Street.",
-    prompt: 'EXPLORAR', color: '#795044', streetViewHeading: 270, streetViewPitch: 0,
+    description: "Pub histórico frecuentado por The Beatles antes y después de sus actuaciones en el Cavern Club.",
+    historicalNote: "The Grapes es uno de los pubs históricos más conocidos de Mathew Street.",
+    prompt: 'EXPLORAR', color: '#87523d', streetViewHeading: 90, streetViewPitch: 0,
     gallery: []
   },
   {
-    id: 'hardys', name: "Hardy's", shortName: "HARDY'S",
-    address: "22 Mathew Street, Liverpool L2 6RE, Reino Unido",
-    ...mathewGeo(25, 1),
-    description: "Pub situado en el tramo central de Mathew Street.",
-    historicalNote: "Hardy's aparece identificado como pub en los directorios de Mathew Street.",
-    prompt: 'EXPLORAR', color: '#74483d', streetViewHeading: 270, streetViewPitch: 0,
-    gallery: []
-  },
-  {
-    id: 'glass-onion', name: "The Glass Onion", shortName: "GLASS ONION",
+    id: 'remeniss', name: "Remeniss 90's Bar", shortName: "REMENISS 90'S",
     address: "Mathew Street, Liverpool L2 6RE, Reino Unido",
-    ...mathewGeo(39, 1),
-    description: "Pub Beatles-themed del Cavern Quarter.",
-    historicalNote: "El Glass Onion aparece en el plano histórico de establecimientos de Mathew Street.",
+    ...mathewGeo(25, 1),
+    description: "Pub de música y ambiente nocturno en Mathew Street.",
+    historicalNote: "Remeniss 90's Bar aparece en el plano de establecimientos de Mathew Street.",
     prompt: 'EXPLORAR', color: '#315341', streetViewHeading: 270, streetViewPitch: 0,
     gallery: []
   },
   {
     id: 'beatles-gift-shop-end', name: "Beatles Gift Shop", shortName: "BEATLES GIFT SHOP",
     address: "Mathew Street, Liverpool L2 6RE, Reino Unido",
-    ...mathewGeo(49, 1),
+    ...mathewGeo(43, 1),
     description: "Tienda de recuerdos que marca el tramo final del recorrido.",
     historicalNote: "Comercio temático representado en el layout de Mathew Street.",
     prompt: 'EXPLORAR', color: '#9a684d', streetViewHeading: 270, streetViewPitch: 0,
@@ -150,7 +136,7 @@ const rawLocations = [
   {
     id: 'beatles-museum', name: "Liverpool Beatles Museum", shortName: "BEATLES MUSEUM",
     address: "23 Mathew Street, Liverpool L2 6RE, Reino Unido",
-    ...mathewGeo(62, 1),
+    ...mathewGeo(57, 1),
     description: "Museo con la colección de memorabilia de The Beatles reunida por Roag Best, medio hermano de Pete Best.",
     historicalNote: "El museo se encuentra en el número 23 de Mathew Street y presenta instrumentos, fotografías y objetos de distintas etapas de la banda.",
     prompt: 'EXPLORAR', color: '#795044', streetViewHeading: 270, streetViewPitch: 0,
