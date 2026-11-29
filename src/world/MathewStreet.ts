@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { geoToWorld } from '../data/geography';
 import type { LocationInfo } from '../data/locations';
 import type { WalkableSegment } from './navigation';
+import { applyReferenceFacade } from './MathewStreetFacades';
 
 const mat = (color: string, roughness = 0.82, metalness = 0) =>
   new THREE.MeshStandardMaterial({ color, roughness, metalness });
@@ -455,6 +456,9 @@ function buildFacade(parent: THREE.Group, v: Venue, colliders: THREE.Box3[], ori
       building.add(bracket);
     }
   }
+  // Replace the generic frontage with a venue-specific build based on the supplied Liverpool references.
+  applyReferenceFacade(building, v, front);
+
   parent.add(building);
 
   const minZ = Math.min(building.position.z - depth / 2, building.position.z + depth / 2);
