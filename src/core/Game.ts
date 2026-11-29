@@ -135,7 +135,7 @@ export class Game {
 
     const location = target.userData.location ?? LIVERPOOL_LOCATIONS.find((place) => place.id === id);
     if (location) {
-      this.ui.openLocation(location.id);
+      this.ui.openLocation(location);
     }
   }
 
