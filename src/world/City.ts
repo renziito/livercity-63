@@ -6,6 +6,7 @@ import { LIVERPOOL_SATELLITE_URL, WORLD_SIZE, geoToWorld } from '../data/geograp
 import type { WalkableSegment } from './navigation';
 import { LIVERPOOL_TRAVEL_DESTINATIONS, travelDestinationWorld } from '../data/travel';
 import { buildMathewStreet } from './MathewStreet';
+import { buildLiverpoolLandmark } from './LiverpoolLandmarks';
 
 type OSMWay = {
   id: number;
@@ -231,10 +232,7 @@ async function loadOpenStreetMap(group: THREE.Group, colliders: THREE.Box3[], wa
   window.dispatchEvent(new CustomEvent('livercity-world-ready', {
     detail: { roads: roads.length, buildings: buildings.length }
   }));
-  // Keep the complete OSM navigation/footprint data for future destinations,
-  // but do not render the surrounding city while the player is in the station hub.
-  return;
-
+  // Render the real mapped city fabric. Geometry is merged/instanced below to keep draw calls low.
   const roadGeometry = createRibbonGeometry(roads, false);
   const roadMesh = new THREE.Mesh(roadGeometry, material('#34383a'));
   roadMesh.name = 'OpenStreetMap road network';
@@ -628,29 +626,8 @@ function createTicketBooth(parent: THREE.Group, position: THREE.Vector3, interac
 
 function makeLandmark(parent: THREE.Group, location: typeof LIVERPOOL_LOCATIONS[number], seed: number, colliders: THREE.Box3[]) {
   const { x, z } = location.world;
-  const building = new THREE.Group();
-  building.position.set(x, 0, z);
-  building.name = 'Landmark: ' + location.name;
-  parent.add(building);
-
   const privateHome = ['ringo-home', 'george-home', 'mendips', 'forthlin-road'].includes(location.id);
-  if (!privateHome) {
-    const width = location.id === 'royal-albert-dock' || location.id === 'albert-dock' ? 24 : 13;
-    const depth = location.id === 'royal-albert-dock' || location.id === 'albert-dock' ? 19 : 11;
-    const height = location.id === 'cavern' ? 13 : location.id === 'albert-dock' ? 17 : 9 + (seed % 3) * 2;
-    addBox(building, 0, height / 2, 0, width, height, depth, location.color);
-    addBox(building, 0, height + 0.2, 0, width + 0.6, 0.4, depth + 0.6, '#3e3935');
-
-    for (let y = 2; y < height - 1; y += 2.8) {
-      for (let xx = -width / 2 + 1.5; xx < width / 2; xx += 2.2) {
-        addBox(building, xx, y, -depth / 2 - 0.08, 0.9, 1.25, 0.12, '#31484b');
-      }
-    }
-    colliders.push(new THREE.Box3(
-      new THREE.Vector3(x - width / 2 - 0.6, 0, z - depth / 2 - 0.6),
-      new THREE.Vector3(x + width / 2 + 0.6, height + 1, z + depth / 2 + 0.6)
-    ));
-  }
+  buildLiverpoolLandmark(parent, location, colliders);
 
   const marker = new THREE.Group();
   marker.position.set(x + (privateHome ? 7 : 0), 0, z + (privateHome ? 7 : 16));
