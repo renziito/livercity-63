@@ -598,13 +598,13 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
       for (let col = 0; col < columns; col++) {
         const x = (col - (columns - 1) / 2) * (width / (columns + 0.35));
         const winW = venue.id === 'remeniss' ? 1.42 : venue.id === 'beatles-museum' ? 1.55 : 1.7;
-        upperOpenings.push({ x, y: y - 6.3, width: winW + 0.28, height: 2.3 });
+        upperOpenings.push({ x, y: y - 6.0, width: winW + 0.28, height: 2.05 });
       }
     });
     const lowerColor = venue.id === 'flanagans-apple' ? '#777873' : venue.brick;
-    addMasonryWallWithOpenings(property, width, 6.3, 0, streetFace, venue.side, lowerColor, lowerFacadeOpenings(venue), venue.id !== 'flanagans-apple');
-    if (height > 6.3) {
-      addMasonryWallWithOpenings(property, width, height - 6.3, 6.3, streetFace, venue.side, venue.brick, upperOpenings, true);
+    addMasonryWallWithOpenings(property, width, 6.0, 0, streetFace, venue.side, lowerColor, lowerFacadeOpenings(venue), venue.id !== 'flanagans-apple');
+    if (height > 6.0) {
+      addMasonryWallWithOpenings(property, width, height - 6.0, 6.0, streetFace, venue.side, venue.brick, upperOpenings, true);
     }
     const interior = new THREE.Mesh(
       new THREE.PlaneGeometry(width - 0.3, height - 0.3),
