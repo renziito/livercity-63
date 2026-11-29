@@ -249,7 +249,7 @@ export class Player {
 
   setSpawnPosition(position: THREE.Vector3, heading = 0) {
     this.group.position.copy(position);
-    this.group.rotation.y = 0;
+    this.group.rotation.y = heading;
     this.cameraYaw = heading;
     this.cameraPitch = 0.58;
     this.cameraCurrentDistance = this.cameraDesiredDistance;
@@ -287,7 +287,7 @@ export class Player {
       this.moveWithCollisions(worldX * distance, worldZ * distance);
 
       // Face the direction of travel while the camera remains independently controllable.
-      const heading = Math.atan2(worldX, -worldZ);
+      const heading = Math.atan2(-worldX, -worldZ);
       this.group.rotation.y = heading;
       this.walkPhase += dt * (isRunning ? 11.5 : 7.2);
       const stride = Math.sin(this.walkPhase) * (isRunning ? 0.62 : 0.42);
