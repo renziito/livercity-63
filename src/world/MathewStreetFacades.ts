@@ -304,24 +304,40 @@ function addBeatlesMuseum(parent: THREE.Group, width: number, front: number, sid
   panel(parent, 0, 6.15, front - side * 0.82, width + 0.2, 0.22, 0.3, '#c2b59d');
 }
 
+
 function addWallOfFame(parent: THREE.Group, width: number, front: number, side: number) {
-  // The Cavern Wall of Fame is a brick memorial wall with many individual
-  // musician plaques; it is not a conventional shopfront or a blank sign.
+  // The Liverpool Wall of Fame commemorates 54 Liverpool artists with UK No. 1 hits.
+  // Keep it distinct from the Cavern Wall of Fame beside the Lennon statue.
   panel(parent, 0, 3.35, front - side * 0.94, width - 0.35, 5.8, 0.18, '#754b3b');
   panel(parent, 0, 6.12, front - side * 1.08, width - 0.7, 0.62, 0.12, '#272725');
-  faceSign(parent, 'CAVERN WALL', 'OF FAME · LIVERPOOL', 0, 6.12, front - side * 1.17, width - 0.9, 0.48, side, '#242522', '#e7d6b5', '#b89b68');
-  const plaqueMaterial = material('#a58a5d', 0.48, 0.72);
-  for (let row = 0; row < 4; row++) {
-    for (let col = 0; col < 5; col++) {
-      const plaque = new THREE.Mesh(new THREE.BoxGeometry(1.34, 0.48, 0.075), plaqueMaterial);
-      plaque.position.set((col - 2) * 1.48, 4.85 - row * 1.05, front - side * 1.20);
-      parent.add(plaque);
-      const engravedLine = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.025, 0.025), material('#51412e', 0.9, 0.25));
-      engravedLine.position.set(plaque.position.x, plaque.position.y, plaque.position.z - side * 0.052);
-      parent.add(engravedLine);
-    }
-  }
-  // A low stone course anchors the wall directly to the pavement.
+  faceSign(parent, 'LIVERPOOL', 'WALL OF FAME · 54 NUMBER ONE HITS', 0, 6.12,
+    front - side * 1.17, width - 0.9, 0.48, side, '#242522', '#e7d6b5', '#b89b68');
+  const names = [
+    'THE BEATLES','JOHN LENNON','PAUL McCARTNEY','GEORGE HARRISON','RINGO STARR',
+    'CILLA BLACK','GERRY & PACEMAKERS','THE SEARCHERS','BILLY FURY','FRANKIE VAUGHAN',
+    'THE SWINGING BLUE JEANS','THE MERSEYBEATS','THE FOURMOST','THE HOLLIES','ELVIS COSTELLO',
+    'THE REAL THING','ECHO & THE BUNNYMEN','FRANKIE GOES TO HOLLYWOOD','DEACON BLUE','SONIA',
+    'ATOMIC KITTEN','MEL C','LIVERPOOL EXPRESS','THE FARM','THE LA’S',
+    'THE TEARDROP EXPLODES','ORIGINAL MIRRORS','THE MOJOS','THE BIG THREE','THE DENNISONS',
+    'THE REMO FOUR','THE UNDERTAKERS','THE FABLES','THE ROADRUNNERS','THE MERSEY SOUND',
+    'THE CHANTS','THE HIDEAWAYS','THE RIGOR MORTIS','THE KIRKBYS','THE BREAKAWAYS',
+    'THE KOOBAS','THE RAVENS','THE TONY JACKSON GROUP','THE TONY SHERIDAN BAND',
+    'BILLY J KRAMER','MICHAEL HOLLIDAY','LITA ROZA','ELTON JOHN','ADELE',
+    'THE CRESCENDOS','THE VERNONS GIRLS','THE FOURMOST','THE SPENCER DAVIS GROUP','THE DOMINOES'
+  ];
+  const plaqueMaterial = material('#9b8059', 0.58, 0.52);
+  names.forEach((name, index) => {
+    const col = index % 6;
+    const row = Math.floor(index / 6);
+    const x = (col - 2.5) * 1.28;
+    const y = 5.32 - row * 0.52;
+    const plaque = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.34, 0.055), plaqueMaterial);
+    plaque.position.set(x, y, front - side * 1.20);
+    parent.add(plaque);
+    const engraving = faceSign(parent, name, '', x, y, front - side * 1.24,
+      1.08, 0.22, side, '#9b8059', '#30281e', '#9b8059');
+    engraving.material.roughness = 0.95;
+  });
   panel(parent, 0, 0.18, front - side * 0.98, width - 0.2, 0.32, 0.34, '#4a4038');
 }
 
