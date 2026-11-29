@@ -492,31 +492,70 @@ function addStreetLamp(parent: THREE.Group, x: number, z: number) {
 
 function addLennonStatue(parent: THREE.Group, x: number, z: number) {
   const statue = new THREE.Group();
-  statue.name = 'John Lennon statue · Mathew Street';
+  statue.name = 'John Lennon · life-size bronze statue';
   statue.position.set(x, 0, z);
-  const stone = mat('#b6a98d', 0.72, 0.12);
-  const dark = mat('#4c4a43');
-  const pedestal = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.15, 1.45), dark);
-  pedestal.position.y = 0.58;
-  statue.add(pedestal);
-  const legs = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 1.1, 10), stone);
-  legs.position.set(0, 1.7, 0);
-  statue.add(legs);
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.43, 1.05, 5, 10), stone);
-  torso.position.y = 2.8;
-  torso.rotation.z = -0.08;
+  // One continuous bronze finish: no stone skin, dark hair, pedestal or plinth.
+  const bronze = new THREE.MeshStandardMaterial({
+    color: '#8b6843', metalness: 0.82, roughness: 0.42
+  });
+  const bronzeDark = new THREE.MeshStandardMaterial({
+    color: '#725332', metalness: 0.86, roughness: 0.48
+  });
+
+  // Match the NPC height (about 1.9 world units) and keep both soles on y = 0.
+  const leftLeg = new THREE.Group();
+  leftLeg.position.set(-0.12, 0.72, 0);
+  const leftTrouser = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.42, 4, 8), bronze);
+  leftTrouser.position.y = -0.25;
+  leftLeg.add(leftTrouser);
+  const leftBoot = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.10, 0.29), bronzeDark);
+  leftBoot.position.set(0, -0.50, -0.055);
+  leftLeg.add(leftBoot);
+  statue.add(leftLeg);
+
+  const rightLeg = new THREE.Group();
+  rightLeg.position.set(0.12, 0.72, 0.035);
+  rightLeg.rotation.x = -0.07;
+  const rightTrouser = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.42, 4, 8), bronze);
+  rightTrouser.position.y = -0.25;
+  rightLeg.add(rightTrouser);
+  const rightBoot = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.10, 0.29), bronzeDark);
+  rightBoot.position.set(0, -0.50, -0.055);
+  rightLeg.add(rightBoot);
+  statue.add(rightLeg);
+
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.56, 5, 9), bronze);
+  torso.position.set(0, 1.08, -0.025);
+  torso.rotation.x = -0.11;
+  torso.rotation.z = -0.045;
   statue.add(torso);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 12), stone);
-  head.position.set(0.04, 3.85, 0);
+
+  // Relaxed arms and hands sculpted in the same bronze, leaning casually.
+  for (const side of [-1, 1]) {
+    const arm = new THREE.Group();
+    arm.position.set(side * 0.27, 1.34, -0.01);
+    arm.rotation.z = side * 0.10;
+    arm.rotation.x = -0.12;
+    const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.39, 4, 8), bronze);
+    sleeve.position.y = -0.23;
+    sleeve.rotation.z = side * -0.12;
+    arm.add(sleeve);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), bronzeDark);
+    hand.position.set(side * 0.025, -0.48, -0.015);
+    arm.add(hand);
+    statue.add(arm);
+  }
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 16, 12), bronze);
+  head.position.set(0, 1.68, -0.045);
   statue.add(head);
-  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.39, 14, 10), dark);
-  hair.scale.set(1.05, 0.62, 1.05);
-  hair.position.set(0.04, 4.02, 0);
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.195, 16, 12), bronzeDark);
+  hair.scale.set(1.03, 0.62, 1.02);
+  hair.position.set(0, 1.78, -0.035);
   statue.add(hair);
-  const guitar = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.15, 0.18), dark);
-  guitar.position.set(0.65, 2.65, 0.3);
-  guitar.rotation.z = -0.42;
-  statue.add(guitar);
+
+  // Face the street; the shoulders lean back toward the Wall of Fame behind him.
+  statue.rotation.y = Math.PI;
   statue.traverse(object => {
     if (object instanceof THREE.Mesh) {
       object.castShadow = true;
@@ -524,7 +563,10 @@ function addLennonStatue(parent: THREE.Group, x: number, z: number) {
     }
   });
   parent.add(statue);
-  return new THREE.Box3(new THREE.Vector3(x - 1.1, 0, z - 0.9), new THREE.Vector3(x + 1.1, 5, z + 0.9));
+  return new THREE.Box3(
+    new THREE.Vector3(x - 0.48, 0, z - 0.42),
+    new THREE.Vector3(x + 0.48, 1.92, z + 0.42)
+  );
 }
 
 export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) {
@@ -680,88 +722,107 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
     ));
   });
 
-  // Small one-storey infill properties close the gaps between named venues.
-  // They read as ordinary Liverpool shop/service premises, not as extensions
-  // of the neighbouring landmark facades.
+  // Continuous frontage: calculate gaps from the REAL shell widths (including
+  // the 0.65 m property expansion), fill edge gaps as well as inter-property gaps,
+  // and overlap masonry slightly so no hairline slits remain after rendering.
   for (const side of [-1, 1] as const) {
     const row = venueData.filter(v => v.side === side).sort((a, b) => a.x - b.x);
-    for (let i = 0; i < row.length - 1; i++) {
-      const left = row[i];
-      const right = row[i + 1];
-      const leftEdge = left.x + left.width / 2 + 0.22;
-      const rightEdge = right.x - right.width / 2 - 0.22;
-      const gapWidth = rightEdge - leftEdge;
-      if (gapWidth < 1.8) continue;
+    const gaps: Array<{ left: number; right: number; previous: Venue | null; next: Venue | null }> = [];
+    let cursor = -69.55;
+    let previous: Venue | null = null;
 
-      const width = gapWidth;
-      const height = 5.6;
+    for (const venue of row) {
+      const shellLeft = venue.x - (venue.width + 0.65) / 2;
+      const shellRight = venue.x + (venue.width + 0.65) / 2;
+      if (shellLeft > cursor + 0.04) {
+        gaps.push({ left: cursor, right: shellLeft, previous, next: venue });
+      }
+      cursor = Math.max(cursor, shellRight);
+      previous = venue;
+    }
+    if (cursor < 69.55) gaps.push({ left: cursor, right: 69.55, previous, next: null });
+
+    gaps.forEach((gap, index) => {
+      const rawWidth = gap.right - gap.left;
+      if (rawWidth <= 0.04) return;
+      const width = rawWidth + 0.18;
+      const height = 5.8;
       const depth = 9.2;
-      const centreX = (leftEdge + rightEdge) / 2;
+      const centreX = (gap.left + gap.right) / 2;
       const frontZ = -side * (depth / 2);
       const infill = new THREE.Group();
-      infill.name = 'One-storey infill building between ' + left.name + ' and ' + right.name;
+      const before = gap.previous?.name ?? 'street boundary';
+      const after = gap.next?.name ?? 'street boundary';
+      infill.name = 'Seam-free one-storey infill · ' + before + ' / ' + after;
       infill.position.set(origin.x + centreX, 0, origin.z + side * 11.2);
 
-      const brickTone = [left.brick, right.brick, '#795b4b', '#8b7664'][i % 4];
-      const shell = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), brickMaterial(brickTone));
+      const brickTone = gap.previous?.brick ?? gap.next?.brick ?? '#805744';
+      const shell = new THREE.Mesh(
+        new THREE.BoxGeometry(width, height, depth),
+        brickMaterial(brickTone)
+      );
       shell.position.y = height / 2;
       shell.castShadow = true;
       shell.receiveShadow = true;
       infill.add(shell);
 
-      // Recessed dark shopfront with a permanently closed door/window.
-      const openingWidth = Math.min(width - 0.5, Math.max(0.85, width * 0.68));
-      const openingHeight = 3.45;
-      const opening = new THREE.Mesh(
-        new THREE.BoxGeometry(openingWidth, openingHeight, 0.10),
-        mat('#202b2d', 0.88)
-      );
-      opening.position.set(0, 1.95, frontZ - side * 0.085);
-      infill.add(opening);
+      // Narrow joins stay solid masonry; wider gaps become small closed premises.
+      if (rawWidth >= 1.45) {
+        const openingWidth = Math.min(width - 0.24, Math.max(0.72, width * 0.68));
+        const opening = new THREE.Mesh(
+          new THREE.BoxGeometry(openingWidth, 3.25, 0.10),
+          mat('#202b2d', 0.88)
+        );
+        opening.position.set(0, 1.72, frontZ - side * 0.085);
+        infill.add(opening);
 
-      const glass = new THREE.Mesh(
-        new THREE.BoxGeometry(Math.max(0.35, openingWidth - 0.18), 2.35, 0.055),
-        new THREE.MeshStandardMaterial({ color: '#34494c', roughness: 0.3, metalness: 0.12, emissive: '#101c20', emissiveIntensity: 0.12 })
-      );
-      glass.position.set(0, 2.15, frontZ - side * 0.15);
-      infill.add(glass);
+        const glassWidth = Math.max(0.35, openingWidth - 0.16);
+        const glass = new THREE.Mesh(
+          new THREE.BoxGeometry(glassWidth, 2.15, 0.055),
+          new THREE.MeshStandardMaterial({
+            color: '#34494c', roughness: 0.3, metalness: 0.12,
+            emissive: '#101c20', emissiveIntensity: 0.12
+          })
+        );
+        glass.position.set(0, 1.98, frontZ - side * 0.15);
+        infill.add(glass);
 
-      const doorWidth = Math.min(0.95, openingWidth * 0.34);
-      const door = new THREE.Mesh(new THREE.BoxGeometry(doorWidth, 2.65, 0.08), mat('#34302b'));
-      door.position.set(-openingWidth * 0.28, 1.48, frontZ - side * 0.205);
-      infill.add(door);
-      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), mat('#b99b61', 0.35, 0.65));
-      knob.position.set(-openingWidth * 0.28 + doorWidth * 0.34, 1.42, frontZ - side * 0.26);
-      infill.add(knob);
+        if (rawWidth >= 2.7) {
+          const doorWidth = Math.min(0.82, openingWidth * 0.34);
+          const door = new THREE.Mesh(new THREE.BoxGeometry(doorWidth, 2.55, 0.08), mat('#34302b'));
+          door.position.set(-openingWidth * 0.28, 1.38, frontZ - side * 0.205);
+          infill.add(door);
+          const knob = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), mat('#b99b61', 0.35, 0.65));
+          knob.position.set(-openingWidth * 0.28 + doorWidth * 0.34, 1.34, frontZ - side * 0.26);
+          infill.add(knob);
+        }
 
-      // A plain closed upper window or a framed gig poster, selected per gap.
-      if (i % 2 === 0 && width > 3.2) {
-        const poster = makePoster('Live music', 'Mathew Street', '#8a3d32');
-        poster.scale.set(Math.min(1.0, width * 0.24), 1.35, 1);
-        poster.position.set(openingWidth * 0.32, 3.15, frontZ - side * 0.23);
-        if (side > 0) poster.rotation.y = Math.PI;
-        infill.add(poster);
-        const frame = new THREE.Mesh(new THREE.BoxGeometry(1.12, 1.48, 0.08), mat('#2b2925'));
-        frame.position.set(poster.position.x, poster.position.y, frontZ - side * 0.20);
-        infill.add(frame);
-      } else {
-        const upperWindow = new THREE.Mesh(new THREE.BoxGeometry(Math.min(1.7, width * 0.48), 1.15, 0.09), mat('#ded5c4'));
-        upperWindow.position.set(0, 4.55, frontZ - side * 0.11);
-        infill.add(upperWindow);
-        const upperGlass = new THREE.Mesh(new THREE.BoxGeometry(Math.min(1.42, width * 0.4), 0.88, 0.045), mat('#53686a', 0.32, 0.08));
-        upperGlass.position.set(0, 4.55, frontZ - side * 0.17);
-        infill.add(upperGlass);
+        if (rawWidth > 3.2 && index % 2 === 0) {
+          const poster = makePoster('Live music', 'Mathew Street', '#8a3d32');
+          poster.scale.set(Math.min(0.82, width * 0.22), 1.18, 1);
+          poster.position.set(openingWidth * 0.31, 3.0, frontZ - side * 0.23);
+          if (side > 0) poster.rotation.y = Math.PI;
+          infill.add(poster);
+          const frame = new THREE.Mesh(new THREE.BoxGeometry(0.98, 1.30, 0.08), mat('#2b2925'));
+          frame.position.set(poster.position.x, poster.position.y, frontZ - side * 0.20);
+          infill.add(frame);
+        } else {
+          const upperWidth = Math.min(1.45, width * 0.42);
+          const upperWindow = new THREE.Mesh(new THREE.BoxGeometry(upperWidth, 0.88, 0.09), mat('#ded5c4'));
+          upperWindow.position.set(0, 4.65, frontZ - side * 0.11);
+          infill.add(upperWindow);
+          const upperGlass = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.35, upperWidth - 0.18), 0.66, 0.045), mat('#53686a', 0.32, 0.08));
+          upperGlass.position.set(0, 4.65, frontZ - side * 0.17);
+          infill.add(upperGlass);
+        }
       }
 
-      const lintel = new THREE.Mesh(new THREE.BoxGeometry(width + 0.08, 0.22, depth + 0.08), mat('#493d34'));
-      lintel.position.y = height + 0.11;
-      infill.add(lintel);
       area.add(infill);
       colliders.push(new THREE.Box3(
         new THREE.Vector3(infill.position.x - width / 2, 0, infill.position.z - depth / 2),
         new THREE.Vector3(infill.position.x + width / 2, height + 0.2, infill.position.z + depth / 2)
       ));
-    }
+    });
   }
 
   const interactables: THREE.Object3D[] = [];
@@ -773,7 +834,7 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
 
 
   // Historic street furniture and the recognisable Lennon statue.
-  colliders.push(addLennonStatue(area, origin.x - 49, origin.z - 5.45));
+  colliders.push(addLennonStatue(area, origin.x - 42, origin.z - 6.05));
   addStreetLamp(area, origin.x - 42, origin.z + 5.5);
   addStreetLamp(area, origin.x - 4, origin.z + 5.5);
   addStreetLamp(area, origin.x + 36, origin.z - 5.5);
