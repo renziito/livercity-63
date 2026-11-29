@@ -598,6 +598,10 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
     shell.receiveShadow = true;
     shell.name = side > 0 ? 'Continuous north-side Victorian building block' : 'Continuous south-side Victorian building block';
     area.add(shell);
+    colliders.push(new THREE.Box3(
+      new THREE.Vector3(origin.x - 69.4, 0, origin.z + side * 11.2 - 4.6),
+      new THREE.Vector3(origin.x + 69.4, 16.2, origin.z + side * 11.2 + 4.6)
+    ));
 
     // Repeated upper-floor sash windows continue through the unbranded portions of the block.
     const facadeZ = origin.z + side * 6.58;
