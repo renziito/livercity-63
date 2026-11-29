@@ -34,55 +34,63 @@ export class Player {
     private colliders: THREE.Box3[],
     private walkableSegments: WalkableSegment[]
   ) {
-    const jacket = new THREE.MeshStandardMaterial({ color: '#d0a15f', flatShading: true });
-    const skin = new THREE.MeshStandardMaterial({ color: '#d9ad86', flatShading: true });
-    const trousers = new THREE.MeshStandardMaterial({ color: '#34434a', flatShading: true });
-    const hair = new THREE.MeshStandardMaterial({ color: '#44372f', flatShading: true });
+    // Match the street NPC proportions, materials and silhouette so the player
+    // belongs to the same crowd instead of looking like a different game character.
+    const jacket = new THREE.MeshStandardMaterial({ color: '#6d3430', roughness: 0.92 });
+    const skin = new THREE.MeshStandardMaterial({ color: '#c99270', roughness: 0.9 });
+    const trousers = new THREE.MeshStandardMaterial({ color: '#303b43', roughness: 0.96 });
+    const hair = new THREE.MeshStandardMaterial({ color: '#342a25', roughness: 1 });
+    const shoeMat = new THREE.MeshStandardMaterial({ color: '#211f1d', roughness: 0.85 });
 
-    this.body = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.82, 4, 8), jacket);
-    this.body.position.y = 0.92;
+    this.body = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.56, 4, 7), jacket);
+    this.body.position.y = 1.08;
     this.body.castShadow = true;
     this.group.add(this.body);
 
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 12, 10), skin);
-    head.position.y = 1.72;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 10), skin);
+    head.position.y = 1.68;
     head.castShadow = true;
     this.group.add(head);
 
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.29, 10, 8), hair);
-    cap.scale.y = 0.55;
-    cap.position.y = 1.91;
-    this.group.add(cap);
+    const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.195, 12, 9), hair);
+    hairCap.scale.set(1, 0.56, 1);
+    hairCap.position.set(0, 1.78, 0.015);
+    this.group.add(hairCap);
 
-    // Separate articulated limbs: the previous single trouser block hid the
-    // legs' silhouette and the character had no arms at all.
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), skin);
+    nose.scale.set(0.72, 0.72, 1.3);
+    nose.position.set(0, 1.66, -0.177);
+    this.group.add(nose);
+
     for (const side of [-1, 1]) {
-      const leg = new THREE.Group();
-      leg.position.set(side * 0.145, 0.68, 0);
-      const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.105, 0.38, 4, 8), trousers);
-      thigh.position.y = -0.22;
-      thigh.castShadow = true;
-      leg.add(thigh);
-      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.105, 0.34), new THREE.MeshStandardMaterial({ color: '#242321', roughness: 0.92 }));
-      shoe.position.set(0, -0.47, -0.075);
-      shoe.castShadow = true;
-      leg.add(shoe);
-      this.legs.push(leg);
-      this.group.add(leg);
-
       const arm = new THREE.Group();
-      arm.position.set(side * 0.36, 1.27, 0);
-      const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.43, 4, 8), jacket);
-      sleeve.position.y = -0.24;
-      sleeve.rotation.z = -side * 0.10;
+      arm.position.set(side * 0.27, 1.34, 0);
+      const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.39, 3, 7), jacket);
+      sleeve.position.y = -0.23;
+      sleeve.rotation.z = side * -0.12;
       sleeve.castShadow = true;
       arm.add(sleeve);
-      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), skin);
-      hand.position.set(0, -0.49, -0.015);
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), skin);
+      hand.position.y = -0.48;
       hand.castShadow = true;
       arm.add(hand);
       this.arms.push(arm);
       this.group.add(arm);
+    }
+
+    for (const side of [-1, 1]) {
+      const leg = new THREE.Group();
+      leg.position.set(side * 0.12, 0.72, 0);
+      const limb = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.42, 3, 7), trousers);
+      limb.position.y = -0.25;
+      limb.castShadow = true;
+      leg.add(limb);
+      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.09, 0.28), shoeMat);
+      shoe.position.set(0, -0.5, -0.055);
+      shoe.castShadow = true;
+      leg.add(shoe);
+      this.legs.push(leg);
+      this.group.add(leg);
     }
 
     this.group.position.set(0, 0, 0);

@@ -162,15 +162,31 @@ function addHardDaysNightShop(parent: THREE.Group, width: number, front: number,
   faceSign(parent, 'HARD DAYS NIGHT', 'THE BEATLES SHOP', 0, 4.78, front - side * 1.0, Math.min(width - 0.5, 7.8), 0.82, side, '#293b3c', '#f0dfbd', '#d2b47c');
 }
 
+
 function addCavernPub(parent: THREE.Group, front: number, side: number) {
-  panel(parent, 0, 2.0, front - side * 1.02, 3.0, 3.2, 0.08, '#070a0a');
-  faceSign(parent, 'Cavern', 'PUB', 0, 4.35, front - side * 1.15, 7.6, 1.25, side, '#111313', '#f1c72e', '#e63b34');
-  for (const x of [-4.1, 4.1]) {
-    panel(parent, x, 2.0, front - side * 1.12, 0.48, 3.3, 0.18, '#090c0d');
-    faceSign(parent, 'CAVERN', 'PUB', x, 2.0, front - side * 1.25, 0.42, 2.9, side, '#090c0d', '#f0c72e', '#e83d31').rotation.z = Math.PI / 2;
-  }
-  const poster = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1.2), labelTexture('LIVE MUSIC', 'DOWNSTAIRS', '#202426', '#f3dfad', '#c63a32'));
-  poster.position.set(-3.4, 2.25, front - side * 1.22); if (side > 0) poster.rotation.y = Math.PI; parent.add(poster);
+  // The pub's exterior wall doubles as the Cavern Wall of Fame beside Lennon.
+  panel(parent, -2.15, 3.12, front - side * 1.02, 6.1, 5.65, 0.22, '#754b3b');
+  panel(parent, -2.15, 5.55, front - side * 1.18, 5.7, 0.68, 0.12, '#242522');
+  faceSign(parent, 'CAVERN WALL', 'OF FAME', -2.15, 5.55, front - side * 1.28, 5.45, 0.52, side, '#242522', '#ead9b8', '#b89b68');
+  const names = [
+    'THE BEATLES', 'THE SEARCHERS', 'THE BIG THREE', 'THE MERSEYBEATS', 'THE UNDERTAKERS',
+    'THE ROLLING STONES', 'THE WHO', 'QUEEN', 'THE HOLLIES', 'THE REMO FOUR',
+    'THE MOJOS', 'THE DENNISONS', 'THE FABLES', 'THE OUTCASTS', 'THE PACEMAKERS',
+    'THE ROADRUNNERS', 'THE MERSEY SOUND', 'ADELE', 'ELTON JOHN', 'CILLA BLACK'
+  ];
+  names.forEach((name, index) => {
+    const col = index % 4;
+    const row = Math.floor(index / 4);
+    faceSign(parent, name, '', -4.25 + col * 1.42, 4.68 - row * 0.78,
+      front - side * 1.30, 1.30, 0.34, side, '#815543', '#ead8b8', '#815543');
+  });
+
+  // Pub entrance and fascia sit to the right, leaving the memorial wall visible.
+  panel(parent, 2.75, 2.0, front - side * 1.02, 2.75, 3.35, 0.10, '#080b0c');
+  panel(parent, 2.75, 4.62, front - side * 1.14, 4.25, 0.9, 0.24, '#171918');
+  faceSign(parent, 'CAVERN', 'PUB', 2.75, 4.62, front - side * 1.28, 4.0, 0.68, side, '#171918', '#f1c72e', '#e63b34');
+  panel(parent, 2.75, 1.68, front - side * 1.22, 1.25, 2.75, 0.12, '#141918');
+  panel(parent, 3.28, 1.68, front - side * 1.34, 0.055, 2.5, 0.06, '#c5a36b');
 }
 
 function addFlaresWall(parent: THREE.Group, width: number, front: number, side: number) {
@@ -250,7 +266,10 @@ function addRemeniss(parent: THREE.Group, width: number, front: number, side: nu
     panel(parent, x, 4.2, front - side * 1.18, width * 0.3, 0.18, 0.3, '#242827');
     panel(parent, x, 0.72, front - side * 1.18, width * 0.3, 0.2, 0.32, '#292b28');
   }
-  panel(parent, 0, 1.82, front - side * 1.12, 1.7, 3.15, 0.22, '#111514');
+  panel(parent, 0, 1.82, front - side * 0.96, 2.55, 3.45, 0.34, '#b39b78');
+  panel(parent, 0, 1.82, front - side * 1.16, 1.82, 3.05, 0.16, '#111514');
+  panel(parent, -1.08, 1.82, front - side * 1.24, 0.16, 3.35, 0.24, '#d1b994');
+  panel(parent, 1.08, 1.82, front - side * 1.24, 0.16, 3.35, 0.24, '#d1b994');
   panel(parent, -0.95, 1.85, front - side * 1.22, 0.16, 3.3, 0.3, '#b18c61');
   panel(parent, 0.95, 1.85, front - side * 1.22, 0.16, 3.3, 0.3, '#b18c61');
   panel(parent, 0, 3.98, front - side * 1.2, Math.min(width - 1.2, 7.8), 1.0, 0.28, '#242522');
@@ -259,27 +278,110 @@ function addRemeniss(parent: THREE.Group, width: number, front: number, side: nu
   for (const x of [-width * 0.46, width * 0.46]) panel(parent, x, 2.7, front - side * 0.98, 0.13, 5.2, 0.2, '#302e29');
 }
 
+
 function addBeatlesMuseum(parent: THREE.Group, width: number, front: number, side: number) {
-  // Plain Victorian red brick, white multi-pane sash windows and a black panel door.
-  const doorX = width * 0.28;
-  panel(parent, doorX, 1.72, front - side * 1.08, 1.75, 3.0, 0.22, '#111414');
-  panel(parent, doorX, 1.72, front - side * 1.22, 1.52, 2.76, 0.08, '#171b1b');
-  for (const y of [0.95, 2.05]) panel(parent, doorX, y, front - side * 1.29, 1.22, 0.72, 0.07, '#090c0d');
-  panel(parent, doorX, 2.35, front - side * 1.34, 0.48, 0.09, 0.05, '#b79a66');
-  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), material('#c5a36b', 0.28, 0.72));
-  knob.position.set(doorX + 0.56, 1.55, front - side * 1.37); parent.add(knob);
-  for (const x of [-width * 0.3, -width * 0.03]) {
-    addWindow(parent, x, 4.25, front - side * 1.08, 1.72, 3.0, side, false);
-    panel(parent, x, 4.25, front - side * 1.27, 1.9, 0.12, 0.18, '#e4e0d5');
-    panel(parent, x, 2.68, front - side * 1.27, 1.95, 0.14, 0.2, '#b9a88f');
+  // Current street reference: red portal, white museum lettering, dark recessed
+  // stair entrance and vertical red panels carrying the Beatles' first names.
+  const portalWidth = Math.min(width - 0.4, 7.2);
+  panel(parent, 0, 2.18, front - side * 0.98, portalWidth, 4.15, 0.28, '#a82024');
+  panel(parent, 0, 4.18, front - side * 1.18, portalWidth - 0.25, 0.88, 0.12, '#f0e6d5');
+  faceSign(parent, 'BEATLES MUSEUM', 'A UNIQUE AND AUTHENTIC COLLECTION', 0, 4.18, front - side * 1.29, portalWidth - 0.48, 0.64, side, '#f1e7d7', '#a82024', '#a82024');
+  panel(parent, 0, 1.76, front - side * 1.22, 3.1, 3.45, 0.13, '#090b0c');
+  for (let step = 0; step < 4; step++) {
+    panel(parent, 0, 0.18 + step * 0.28, front - side * (1.31 + step * 0.025), 2.7, 0.10, 0.20, '#aaa49a');
   }
-  panel(parent, doorX, 3.35, front - side * 1.28, 2.1, 0.18, 0.28, '#d5c8b0');
-  faceSign(parent, '27', 'MATHEW STREET', -width * 0.39, 3.05, front - side * 1.3, 0.72, 0.48, side, '#805747', '#d7c6a8', '#9d8767');
+  for (const x of [-width * 0.30, -width * 0.12]) {
+    addWindow(parent, x, 4.45, front - side * 0.94, 1.5, 2.9, side, false);
+  }
+  const names = ['PETE', 'JOHN', 'PAUL', 'GEORGE'];
+  names.forEach((name, index) => {
+    const x = width * 0.36 + (index - 1.5) * 0.52;
+    const y = 2.15;
+    const z = front - side * (1.23 + index * 0.015);
+    panel(parent, x, y, z, 0.48, 3.45, 0.14, '#b51f27');
+    faceSign(parent, name, '', x, y, z - side * 0.09, 0.42, 3.2, side, '#b51f27', '#f4e7d7', '#b51f27').rotation.z = Math.PI / 2;
+  });
+  panel(parent, 0, 6.15, front - side * 0.82, width + 0.2, 0.22, 0.3, '#c2b59d');
+}
+
+
+function addWallOfFame(parent: THREE.Group, width: number, front: number, side: number) {
+  // The Liverpool Wall of Fame commemorates 54 Liverpool artists with UK No. 1 hits.
+  // Keep it distinct from the Cavern Wall of Fame beside the Lennon statue.
+  panel(parent, 0, 3.35, front - side * 0.94, width - 0.35, 5.8, 0.18, '#754b3b');
+  panel(parent, 0, 6.12, front - side * 1.08, width - 0.7, 0.62, 0.12, '#272725');
+  faceSign(parent, 'LIVERPOOL', 'WALL OF FAME · 54 NUMBER ONE HITS', 0, 6.12,
+    front - side * 1.17, width - 0.9, 0.48, side, '#242522', '#e7d6b5', '#b89b68');
+  const names = [
+    'THE BEATLES','JOHN LENNON','PAUL McCARTNEY','GEORGE HARRISON','RINGO STARR',
+    'CILLA BLACK','GERRY & PACEMAKERS','THE SEARCHERS','BILLY FURY','FRANKIE VAUGHAN',
+    'THE SWINGING BLUE JEANS','THE MERSEYBEATS','THE FOURMOST','THE HOLLIES','ELVIS COSTELLO',
+    'THE REAL THING','ECHO & THE BUNNYMEN','FRANKIE GOES TO HOLLYWOOD','DEACON BLUE','SONIA',
+    'ATOMIC KITTEN','MEL C','LIVERPOOL EXPRESS','THE FARM','THE LA’S',
+    'THE TEARDROP EXPLODES','ORIGINAL MIRRORS','THE MOJOS','THE BIG THREE','THE DENNISONS',
+    'THE REMO FOUR','THE UNDERTAKERS','THE FABLES','THE ROADRUNNERS','THE MERSEY SOUND',
+    'THE CHANTS','THE HIDEAWAYS','THE RIGOR MORTIS','THE KIRKBYS','THE BREAKAWAYS',
+    'THE KOOBAS','THE RAVENS','THE TONY JACKSON GROUP','THE TONY SHERIDAN BAND',
+    'BILLY J KRAMER','MICHAEL HOLLIDAY','LITA ROZA','ELTON JOHN','ADELE',
+    'THE CRESCENDOS','THE VERNONS GIRLS','THE FOURMOST','THE SPENCER DAVIS GROUP','THE DOMINOES'
+  ];
+  const plaqueMaterial = material('#9b8059', 0.58, 0.52);
+  names.forEach((name, index) => {
+    const col = index % 6;
+    const row = Math.floor(index / 6);
+    const x = (col - 2.5) * 1.28;
+    const y = 5.32 - row * 0.52;
+    const plaque = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.34, 0.055), plaqueMaterial);
+    plaque.position.set(x, y, front - side * 1.20);
+    parent.add(plaque);
+    const engraving = faceSign(parent, name, '', x, y, front - side * 1.24,
+      1.08, 0.22, side, '#9b8059', '#30281e', '#9b8059');
+    engraving.material.roughness = 0.95;
+  });
+  panel(parent, 0, 0.18, front - side * 0.98, width - 0.2, 0.32, 0.34, '#4a4038');
+}
+
+function addGrapes(parent: THREE.Group, width: number, front: number, side: number) {
+  // The Grapes is a compact traditional pub: dark green fascia, timber framing,
+  // small-paned windows and a recessed central doorway.
+  panel(parent, 0, 4.18, front - side * 1.02, width - 0.45, 0.92, 0.42, '#233f32');
+  panel(parent, 0, 3.62, front - side * 1.18, width - 0.65, 0.16, 0.95, '#183629');
+  faceSign(parent, 'THE GRAPES', 'A LIVERPOOL PUB', 0, 4.18, front - side * 1.18, width - 0.62, 0.68, side, '#254532', '#efe3c8', '#c8a86d');
+  for (const x of [-width * 0.31, width * 0.31]) {
+    addWindow(parent, x, 2.0, front - side * 1.02, width * 0.25, 2.7, side, true);
+    panel(parent, x, 2.0, front - side * 1.24, 0.10, 2.8, 0.16, '#302820');
+    panel(parent, x - width * 0.125, 2.0, front - side * 1.24, 0.08, 2.8, 0.16, '#302820');
+    panel(parent, x + width * 0.125, 2.0, front - side * 1.24, 0.08, 2.8, 0.16, '#302820');
+  }
+  panel(parent, 0, 1.7, front - side * 1.28, 1.45, 2.65, 0.16, '#171b19');
+  panel(parent, 0.57, 1.7, front - side * 1.38, 0.055, 2.4, 0.06, '#c5a36b');
+  for (const x of [-width * 0.34, 0, width * 0.34]) {
+    const lantern = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.38, 0.22), material('#d0a45f', 0.42, 0.62));
+    lantern.position.set(x, 3.45, front - side * 1.34);
+    parent.add(lantern);
+  }
+  for (const x of [-width * 0.46, width * 0.46]) {
+    panel(parent, x, 2.35, front - side * 0.96, 0.16, 4.3, 0.2, '#302820');
+  }
+}
+
+function addCavernRestaurant(parent: THREE.Group, width: number, front: number, side: number) {
+  // Restaurant frontage: broad dark glazed bays, stone surrounds and a restrained sign.
+  for (const x of [-width * 0.3, width * 0.3]) {
+    addWindow(parent, x, 2.25, front - side * 1.0, width * 0.28, 3.2, side, true);
+  }
+  panel(parent, 0, 4.42, front - side * 1.05, width - 0.5, 0.72, 0.25, '#5a2824');
+  faceSign(parent, 'CAVERN', 'RESTAURANT', 0, 4.42, front - side * 1.18, width - 0.7, 0.52, side, '#5a2824', '#f0dfbd', '#d0b27a');
+  panel(parent, 0, 1.65, front - side * 1.22, 1.35, 2.55, 0.16, '#171b1b');
 }
 
 export function applyReferenceFacade(parent: THREE.Group, spec: FacadeSpec, front: number) {
   switch (spec.id) {
     case 'cavern': addArchedCavern(parent, spec.width, front, spec.side); break;
+    case 'hard-days-night-shop': addHardDaysNightShop(parent, spec.width, front, spec.side); break;
+    case 'wall-of-fame': addWallOfFame(parent, spec.width, front, spec.side); break;
+    case 'grapes': addGrapes(parent, spec.width, front, spec.side); break;
+    case 'cavern-restaurant': addCavernRestaurant(parent, spec.width, front, spec.side); break;
     case 'sgt-peppers': addSgtPeppers(parent, spec.width, front, spec.side); break;
     case 'beatles-gift-shop-entry':
     case 'beatles-gift-shop-corner':
