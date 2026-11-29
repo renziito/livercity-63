@@ -102,7 +102,6 @@ function addArchedCavern(parent: THREE.Group, width: number, front: number, side
 }
 
 function addSgtPeppers(parent: THREE.Group, width: number, front: number, side: number) {
-  panel(parent, 0, 2.05, front - side * 0.72, width - 0.55, 3.65, 0.42, '#080a0b');
   addWindow(parent, -width * 0.34, 2.1, front - side * 0.98, 1.45, 2.8, side, false);
   addWindow(parent, width * 0.34, 2.1, front - side * 0.98, 1.45, 2.8, side, false);
   panel(parent, 0, 4.35, front - side * 1.02, width - 0.3, 0.17, 0.34, '#101213');
@@ -117,7 +116,6 @@ function addSgtPeppers(parent: THREE.Group, width: number, front: number, side: 
 }
 
 function addBeatlesShop(parent: THREE.Group, width: number, front: number, side: number) {
-  panel(parent, 0, 2.05, front - side * 0.74, width - 0.35, 3.9, 0.48, '#b7a78c');
   panel(parent, 0, 2.0, front - side * 1.02, width - 0.8, 3.5, 0.08, '#eee4d2');
   addWindow(parent, -width * 0.34, 2.05, front - side * 1.12, 1.55, 3.15, side, true);
   addWindow(parent, width * 0.34, 2.05, front - side * 1.12, 1.55, 3.15, side, true);
@@ -165,7 +163,6 @@ function addHardDaysNightShop(parent: THREE.Group, width: number, front: number,
 }
 
 function addCavernPub(parent: THREE.Group, front: number, side: number) {
-  panel(parent, 0, 2.0, front - side * 0.75, 8.8, 3.8, 0.42, '#101314');
   panel(parent, 0, 2.0, front - side * 1.02, 3.0, 3.2, 0.08, '#070a0a');
   faceSign(parent, 'Cavern', 'PUB', 0, 4.35, front - side * 1.15, 7.6, 1.25, side, '#111313', '#f1c72e', '#e63b34');
   for (const x of [-4.1, 4.1]) {
@@ -177,7 +174,6 @@ function addCavernPub(parent: THREE.Group, front: number, side: number) {
 }
 
 function addFlaresWall(parent: THREE.Group, width: number, front: number, side: number) {
-  panel(parent, 0, 3.15, front - side * 0.72, width - 0.3, 6.2, 0.4, '#171c1d');
   addWindow(parent, -width * 0.34, 3.0, front - side * 0.99, 3.0, 5.25, side, true);
   addWindow(parent, width * 0.34, 3.0, front - side * 0.99, 3.0, 5.25, side, true);
   panel(parent, 0, 3.25, front - side * 1.02, 2.35, 6.0, 0.24, '#111516');
@@ -212,7 +208,6 @@ function addFlaresWall(parent: THREE.Group, width: number, front: number, side: 
 
 function addFlanagansApple(parent: THREE.Group, width: number, front: number, side: number) {
   // Grey painted lower frontage, oversized weathered lettering and black shutters.
-  panel(parent, 0, 3.0, front - side * 0.76, width - 0.18, 5.8, 0.58, '#777873');
   panel(parent, 0, 5.42, front - side * 1.08, width - 0.2, 1.22, 0.22, '#85847c');
   faceSign(parent, "FLANAGAN'S", 'IRISH BAR · MATHEW STREET', 0, 5.42, front - side * 1.22, width - 0.45, 1.02, side, '#85847c', '#484943', '#77756d');
   for (const x of [-width * 0.29, width * 0.29]) {
@@ -250,7 +245,6 @@ function addFlanagansApple(parent: THREE.Group, width: number, front: number, si
 
 function addRemeniss(parent: THREE.Group, width: number, front: number, side: number) {
   // Victorian brick frontage, dark glazed bays and a central timber entrance.
-  panel(parent, 0, 2.65, front - side * 0.74, width - 0.18, 5.0, 0.5, '#754b3c');
   for (const x of [-width * 0.34, width * 0.34]) {
     addWindow(parent, x, 2.45, front - side * 1.04, width * 0.28, 3.35, side, false);
     panel(parent, x, 4.2, front - side * 1.18, width * 0.3, 0.18, 0.3, '#242827');
@@ -267,7 +261,6 @@ function addRemeniss(parent: THREE.Group, width: number, front: number, side: nu
 
 function addBeatlesMuseum(parent: THREE.Group, width: number, front: number, side: number) {
   // Plain Victorian red brick, white multi-pane sash windows and a black panel door.
-  panel(parent, 0, 2.75, front - side * 0.78, width - 0.12, 5.35, 0.5, '#805747');
   const doorX = width * 0.28;
   panel(parent, doorX, 1.72, front - side * 1.08, 1.75, 3.0, 0.22, '#111414');
   panel(parent, doorX, 1.72, front - side * 1.22, 1.52, 2.76, 0.08, '#171b1b');
