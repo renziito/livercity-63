@@ -133,6 +133,15 @@ export class MathewStreetNPCs {
     torso.scale.set(isFemale ? 0.92 : 1, 1, 0.94);
     torso.castShadow = true;
     root.add(torso);
+    if (isFemale) {
+      const skirt = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.225, 0.27, 0.46, 10),
+        new THREE.MeshStandardMaterial({ color: index % 4 === 1 ? '#51404a' : '#414b50', roughness: 0.94 })
+      );
+      skirt.position.y = 0.78;
+      skirt.castShadow = true;
+      root.add(skirt);
+    }
 
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 10), skin);
     head.position.y = 1.68;
