@@ -493,7 +493,9 @@ function addStreetLamp(parent: THREE.Group, x: number, z: number) {
 function addLennonStatue(parent: THREE.Group, x: number, z: number) {
   const statue = new THREE.Group();
   statue.name = 'John Lennon · life-size bronze statue';
-  statue.position.set(x, 0, z);
+  // The NPC mesh construction leaves a small geometry-origin offset; compensate
+  // so the bronze boots sit exactly on the shared y = 0 street surface.
+  statue.position.set(x, -0.175, z);
   // One continuous bronze finish: no stone skin, dark hair, pedestal or plinth.
   const bronze = new THREE.MeshStandardMaterial({
     color: '#8b6843', metalness: 0.82, roughness: 0.42
