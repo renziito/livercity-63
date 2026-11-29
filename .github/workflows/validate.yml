@@ -1,5 +1,7 @@
 name: Validate LiverCity
 on:
+  push:
+    branches: [main, feature/mathew-street]
   pull_request:
     branches: [main]
   workflow_dispatch:
