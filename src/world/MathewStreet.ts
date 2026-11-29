@@ -370,81 +370,91 @@ function buildFacade(parent: THREE.Group, v: Venue, colliders: THREE.Box3[], ori
   box(building, 0, 3.88, front - v.side * 0.08, v.width - 1.1, 0.09, 0.34, '#ead8b7');
   box(building, 0, 0.38, front, v.width - 0.4, 0.22, 0.3, '#3c3430');
 
-  // Ground-floor shopfront: recessed dark entrance, glazed display windows and timber framing.
-  box(building, 0, 1.75, front - v.side * 0.12, v.width - 2.4, 3.0, 0.18, '#26383a');
-  box(building, 0, 1.75, front - v.side * 0.24, 1.35, 2.7, 0.08, '#ffffff', new THREE.MeshStandardMaterial({
-    color: '#ffffff', map: windowTexture, roughness: 0.2, metalness: 0.18, emissive: '#8a7659', emissiveMap: windowTexture, emissiveIntensity: 0.16
-  }));
-  box(building, -v.width * 0.29, 1.75, front - v.side * 0.24, 1.8, 2.7, 0.08, '#ffffff', new THREE.MeshStandardMaterial({ color: '#ffffff', map: windowTexture, roughness: 0.2, metalness: 0.18, emissive: '#8a7659', emissiveMap: windowTexture, emissiveIntensity: 0.16 }));
-  box(building, v.width * 0.29, 1.75, front - v.side * 0.24, 1.8, 2.7, 0.08, '#ffffff', new THREE.MeshStandardMaterial({ color: '#ffffff', map: windowTexture, roughness: 0.2, metalness: 0.18, emissive: '#8a7659', emissiveMap: windowTexture, emissiveIntensity: 0.16 }));
-  box(building, 0, 1.75, front - v.side * 0.34, 0.13, 3.0, 0.16, '#b78b58');
-  box(building, -v.width * 0.18, 1.75, front - v.side * 0.34, 0.13, 3.0, 0.16, '#b78b58');
-  box(building, v.width * 0.18, 1.75, front - v.side * 0.34, 0.13, 3.0, 0.16, '#b78b58');
+  // Venue-specific reference façades own the complete street-facing frontage.
+  // Do not layer the old generic windows, door, awning, poster and sign over them.
+  const hasReferenceFacade = [
+    'cavern', 'sgt-peppers', 'beatles-gift-shop-entry',
+    'beatles-gift-shop-corner', 'beatles-gift-shop-end',
+    'cavern-pub', 'flares'
+  ].includes(v.id);
 
-  // Upper-floor windows, lintels and stone details.
-  const floors = Math.max(1, Math.floor((v.height - 4.8) / 3.5));
-  for (let floor = 0; floor < floors; floor++) {
-    const y = 7.35 + floor * 3.35;
-    for (const x of [-v.width * 0.29, 0, v.width * 0.29]) {
-      box(building, x, y, front, 1.65, 2.05, 0.16, '#293c40');
-      box(building, x, y, front - v.side * 0.11, 1.32, 1.72, 0.07, '#ffffff', new THREE.MeshStandardMaterial({ color: '#ffffff', map: windowTexture, roughness: 0.22, metalness: 0.14 }));
-      box(building, x, y - 1.13, front - v.side * 0.16, 1.9, 0.16, 0.28, '#c4ad89');
-      box(building, x, y + 1.13, front - v.side * 0.16, 1.9, 0.16, 0.28, '#c4ad89');
+  if (!hasReferenceFacade) {
+    // Generic frontage remains only for venues that do not yet have photo references.
+    box(building, 0, 1.75, front - v.side * 0.12, v.width - 2.4, 3.0, 0.18, '#26383a');
+    box(building, 0, 1.75, front - v.side * 0.24, 1.35, 2.7, 0.08, '#ffffff', new THREE.MeshStandardMaterial({
+      color: '#ffffff', map: windowTexture, roughness: 0.2, metalness: 0.18, emissive: '#8a7659', emissiveMap: windowTexture, emissiveIntensity: 0.16
+    }));
+    box(building, -v.width * 0.29, 1.75, front - v.side * 0.24, 1.8, 2.7, 0.08, '#ffffff', new THREE.MeshStandardMaterial({ color: '#ffffff', map: windowTexture, roughness: 0.2, metalness: 0.18, emissive: '#8a7659', emissiveMap: windowTexture, emissiveIntensity: 0.16 }));
+    box(building, v.width * 0.29, 1.75, front - v.side * 0.24, 1.8, 2.7, 0.08, '#ffffff', new THREE.MeshStandardMaterial({ color: '#ffffff', map: windowTexture, roughness: 0.2, metalness: 0.18, emissive: '#8a7659', emissiveMap: windowTexture, emissiveIntensity: 0.16 }));
+    box(building, 0, 1.75, front - v.side * 0.34, 0.13, 3.0, 0.16, '#b78b58');
+    box(building, -v.width * 0.18, 1.75, front - v.side * 0.34, 0.13, 3.0, 0.16, '#b78b58');
+    box(building, v.width * 0.18, 1.75, front - v.side * 0.34, 0.13, 3.0, 0.16, '#b78b58');
+
+    // Upper-floor windows, lintels and stone details for unreferenced venues.
+    const floors = Math.max(1, Math.floor((v.height - 4.8) / 3.5));
+    for (let floor = 0; floor < floors; floor++) {
+      const y = 7.35 + floor * 3.35;
+      for (const x of [-v.width * 0.29, 0, v.width * 0.29]) {
+        box(building, x, y, front, 1.65, 2.05, 0.16, '#293c40');
+        box(building, x, y, front - v.side * 0.11, 1.32, 1.72, 0.07, '#ffffff', new THREE.MeshStandardMaterial({ color: '#ffffff', map: windowTexture, roughness: 0.22, metalness: 0.14 }));
+        box(building, x, y - 1.13, front - v.side * 0.16, 1.9, 0.16, 0.28, '#c4ad89');
+        box(building, x, y + 1.13, front - v.side * 0.16, 1.9, 0.16, 0.28, '#c4ad89');
+      }
     }
+
+    // Cornice, pilasters, signboard, lights and generic shop dressing.
+    for (const x of [-v.width / 2 + 0.45, v.width / 2 - 0.45]) {
+      box(building, x, v.height / 2, front - v.side * 0.12, 0.55, v.height, 0.34, '#c0a27b');
+      box(building, x, v.height + 0.16, front - v.side * 0.12, 0.9, 0.28, 0.48, '#d1b78f');
+    }
+    for (const y of [4.95, v.height - 1.05]) {
+      box(building, 0, y, front - v.side * 0.13, v.width + 0.3, 0.16, 0.42, '#b9a487');
+      box(building, 0, y - 0.15, front - v.side * 0.13, v.width + 0.12, 0.07, 0.35, '#796a59');
+    }
+
+    const sign = makeSign(v.sign, v.subtitle, Math.min(v.width - 1.2, 8.4));
+    const signBeam = box(building, 0, 4.45, front - v.side * 0.42, Math.min(v.width - 0.6, 9.2), 0.18, 0.42, '#3a3028');
+    signBeam.castShadow = true;
+    for (const bracketX of [-Math.min(v.width * 0.34, 3.2), Math.min(v.width * 0.34, 3.2)]) {
+      box(building, bracketX, 4.76, front - v.side * 0.42, 0.16, 0.55, 0.18, '#3a3028');
+    }
+    sign.position.set(0, 5.82, front - v.side * 0.48);
+    if (v.side > 0) sign.rotation.y = Math.PI;
+    building.add(sign);
+    for (const x of [-v.width * 0.34, v.width * 0.34]) {
+      const fixture = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.24, 0.3), mat('#d8ad68', 0.45, 0.45));
+      fixture.position.set(x, 4.15, front - v.side * 0.75);
+      building.add(fixture);
+      const glow = new THREE.Mesh(new THREE.SphereGeometry(0.105, 10, 8), new THREE.MeshStandardMaterial({ color: '#ffe2a8', emissive: '#ffb85f', emissiveIntensity: 1.8 }));
+      glow.position.set(x, 4.05, front - v.side * 0.9);
+      building.add(glow);
+    }
+
+    const awningColor = v.id === 'erics' ? '#252525'
+      : v.id === 'flanagans-apple' ? '#28583e'
+      : v.id === 'beatles-museum' || v.id === 'beatles-shop' ? '#9b7541'
+      : v.id === 'cavern' ? '#a32e2c' : '#713a32';
+    const canopy = makeStripedAwning(v.width - 1.1, awningColor, v.side);
+    canopy.position.set(0, 3.25, front - v.side * 0.82);
+    if (v.side > 0) canopy.rotation.y = Math.PI;
+    building.add(canopy);
+    const door = box(building, 0, 1.45, front - v.side * 0.42, 1.0, 2.65, 0.14, '#302622', mat('#302622', 0.42));
+    door.castShadow = true;
+    box(building, 0, 2.72, front - v.side * 0.52, 1.15, 0.12, 0.22, '#bd9c68');
+    const handle = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), mat('#d6ad68', 0.25, 0.75));
+    handle.position.set(0.34, 1.42, front - v.side * 0.56);
+    building.add(handle);
+    const poster = makePoster(v.sign, v.subtitle, v.id === 'erics' ? '#a43e36' : '#a97843');
+    poster.position.set(-v.width * 0.39, 1.92, front - v.side * 0.4);
+    if (v.side > 0) poster.rotation.y = Math.PI;
+    building.add(poster);
   }
 
-  // Cornice, pilasters, signboard and warm wall lights.
-  for (const x of [-v.width / 2 + 0.45, v.width / 2 - 0.45]) {
-    box(building, x, v.height / 2, front - v.side * 0.12, 0.55, v.height, 0.34, '#c0a27b');
-    box(building, x, v.height + 0.16, front - v.side * 0.12, 0.9, 0.28, 0.48, '#d1b78f');
-  }
-  // Upper-floor stone string courses, sills and a deep roof cornice add age and depth.
-  for (const y of [4.95, v.height - 1.05]) {
-    box(building, 0, y, front - v.side * 0.13, v.width + 0.3, 0.16, 0.42, '#b9a487');
-    box(building, 0, y - 0.15, front - v.side * 0.13, v.width + 0.12, 0.07, 0.35, '#796a59');
-  }
-  box(building, 0, v.height + 0.12, wallZ, v.width + 0.8, 0.32, depth + 0.7, '#51453d');
-  box(building, 0, v.height + 0.32, wallZ, v.width + 0.4, 0.12, depth + 0.4, '#c0a98b');
+  // Venue-specific photo-matched frontage is integrated into the existing building shell.
+  // Shared masonry, side walls, roofline and collision volume remain a single building.
+  if (hasReferenceFacade) applyReferenceFacade(building, v, front);
 
-  const sign = makeSign(v.sign, v.subtitle, Math.min(v.width - 1.2, 8.4));
-  // Raised pub/shop fascia: the sign sits clearly above the timber support beam.
-  const signBeam = box(building, 0, 4.45, front - v.side * 0.42, Math.min(v.width - 0.6, 9.2), 0.18, 0.42, '#3a3028');
-  signBeam.castShadow = true;
-  for (const bracketX of [-Math.min(v.width * 0.34, 3.2), Math.min(v.width * 0.34, 3.2)]) {
-    box(building, bracketX, 4.76, front - v.side * 0.42, 0.16, 0.55, 0.18, '#3a3028');
-  }
-  sign.position.set(0, 5.82, front - v.side * 0.48);
-  if (v.side > 0) sign.rotation.y = Math.PI;
-  building.add(sign);
-  for (const x of [-v.width * 0.34, v.width * 0.34]) {
-    const fixture = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.24, 0.3), mat('#d8ad68', 0.45, 0.45));
-    fixture.position.set(x, 4.15, front - v.side * 0.75);
-    building.add(fixture);
-    const glow = new THREE.Mesh(new THREE.SphereGeometry(0.105, 10, 8), new THREE.MeshStandardMaterial({ color: '#ffe2a8', emissive: '#ffb85f', emissiveIntensity: 1.8 }));
-    glow.position.set(x, 4.05, front - v.side * 0.9);
-    building.add(glow);
-  }
-
-  // A fabric canopy, timber door, brass hardware and music posters make each shopfront read as a real venue.
-  const awningColor = v.id === 'erics' ? '#252525'
-    : v.id === 'flanagans-apple' ? '#28583e'
-    : v.id === 'beatles-museum' || v.id === 'beatles-shop' ? '#9b7541'
-    : v.id === 'cavern' ? '#a32e2c' : '#713a32';
-  const canopy = makeStripedAwning(v.width - 1.1, awningColor, v.side);
-  canopy.position.set(0, 3.25, front - v.side * 0.82);
-  if (v.side > 0) canopy.rotation.y = Math.PI;
-  building.add(canopy);
-  const door = box(building, 0, 1.45, front - v.side * 0.42, 1.0, 2.65, 0.14, '#302622', mat('#302622', 0.42));
-  door.castShadow = true;
-  box(building, 0, 2.72, front - v.side * 0.52, 1.15, 0.12, 0.22, '#bd9c68');
-  const handle = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), mat('#d6ad68', 0.25, 0.75));
-  handle.position.set(0.34, 1.42, front - v.side * 0.56);
-  building.add(handle);
-  const poster = makePoster(v.sign, v.subtitle, v.id === 'erics' ? '#a43e36' : '#a97843');
-  poster.position.set(-v.width * 0.39, 1.92, front - v.side * 0.4);
-  if (v.side > 0) poster.rotation.y = Math.PI;
-  building.add(poster);
-  // Cast-iron rainwater downpipes and brackets at the outside corners.
+  // Cast-iron rainwater downpipes and brackets remain on the side/rear returns only.
   for (const x of [-v.width / 2 + 0.28, v.width / 2 - 0.28]) {
     const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, v.height, 8), mat('#343b39', 0.48, 0.38));
     pipe.position.set(x, v.height / 2, front + v.side * 0.55);
@@ -456,8 +466,6 @@ function buildFacade(parent: THREE.Group, v: Venue, colliders: THREE.Box3[], ori
       building.add(bracket);
     }
   }
-  // Replace the generic frontage with a venue-specific build based on the supplied Liverpool references.
-  applyReferenceFacade(building, v, front);
 
   parent.add(building);
 
