@@ -32,6 +32,7 @@ type Walker = {
   venueSide: number;
   cooldown: number;
   photoDone: boolean;
+  isFemale: boolean;
 };
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
@@ -124,9 +125,12 @@ export class MathewStreetNPCs {
     const skin = new THREE.MeshStandardMaterial({ color: index % 3 ? '#c99270' : '#e0b18e', roughness: 0.9 });
     const hair = new THREE.MeshStandardMaterial({ color: index % 2 ? '#342a25' : '#777064', roughness: 1 });
     const shoeMat = new THREE.MeshStandardMaterial({ color: '#211f1d', roughness: 0.85 });
+    const isFemale = index % 2 === 1;
+    const feminineHair = new THREE.MeshStandardMaterial({ color: index % 4 === 1 ? '#5b3829' : index % 4 === 3 ? '#302522' : '#8a6245', roughness: 1 });
 
     const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.56, 4, 7), coat);
     torso.position.y = 1.08;
+    torso.scale.set(isFemale ? 0.92 : 1, 1, 0.94);
     torso.castShadow = true;
     root.add(torso);
 
@@ -138,6 +142,18 @@ export class MathewStreetNPCs {
     hairCap.scale.set(1, 0.56, 1);
     hairCap.position.set(0, 1.78, 0.015);
     root.add(hairCap);
+    if (isFemale) {
+      // Shoulder-length hair gives the crowd varied feminine silhouettes.
+      for (const side of [-1, 1]) {
+        const lock = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.27, 4, 7), feminineHair);
+        lock.position.set(side * 0.145, 1.58, 0.025);
+        lock.rotation.z = side * -0.08;
+        root.add(lock);
+      }
+      const backHair = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 0.23, 4, 8), feminineHair);
+      backHair.position.set(0, 1.55, 0.105);
+      root.add(backHair);
+    }
     // A small nose establishes the character's forward-facing direction (-Z).
     const nose = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), skin);
     nose.scale.set(0.72, 0.72, 1.3);
@@ -147,9 +163,9 @@ export class MathewStreetNPCs {
     const arms: THREE.Group[] = [];
     for (const side of [-1, 1]) {
       const arm = new THREE.Group();
-      arm.position.set(side * 0.27, 1.34, 0);
+      arm.position.set(side * 0.205, 1.32, 0);
       const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.39, 3, 7), coat);
-      sleeve.position.y = -0.23;
+      sleeve.position.y = -0.20;
       sleeve.rotation.z = side * -0.12;
       arm.add(sleeve);
       const hand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), skin);
@@ -193,7 +209,7 @@ export class MathewStreetNPCs {
       group: root, arms, legs, phone, x: 0, z: 0, vx: 1, vz: 0,
       phase: index * 1.7, groupOffsetX: 0, groupOffsetZ: 0,
       activity: 'walking', activityTimer: 0, targetX: 0, targetZ: 0,
-      venueSide: 1, cooldown: randomBetween(2, 12), photoDone: false
+      venueSide: 1, cooldown: randomBetween(2, 12), photoDone: false, isFemale
     };
   }
 
@@ -383,22 +399,26 @@ export class MathewStreetNPCs {
       walker.group.rotation.y = Math.atan2(-walker.vx, -walker.vz);
     }
 
+    walker.arms[0].rotation.z = 0;
+    walker.arms[1].rotation.z = 0;
     if (walker.activity === 'photo') {
       walker.phone.visible = true;
-      walker.arms[1].rotation.x = -1.45;
-      walker.arms[1].rotation.z = -0.55;
-      walker.arms[0].rotation.x = -0.9;
+      walker.arms[1].rotation.x = -1.25;
+      walker.arms[1].rotation.z = -0.42;
+      walker.arms[0].rotation.x = -0.72;
+      walker.legs[0].rotation.x = 0;
+      walker.legs[1].rotation.x = 0;
     } else {
       walker.phone.visible = false;
-      walker.phase += dt * (walker.activity === 'walking' ? 6.0 : 3.0);
-      const stride = walker.activity === 'walking' ? Math.sin(walker.phase) * 0.42 : 0;
+      const isMoving = walker.activity === 'walking' || walker.activity === 'approaching' || walker.activity === 'leaving';
+      walker.phase += dt * (isMoving ? 6.0 : 2.8);
+      const stride = isMoving ? Math.sin(walker.phase) * 0.42 : 0;
       walker.legs[0].rotation.x = stride;
       walker.legs[1].rotation.x = -stride;
-      walker.arms[0].rotation.x = -stride * 0.7;
-      walker.arms[1].rotation.x = stride * 0.7;
-      walker.arms[0].rotation.z = 0;
-      walker.arms[1].rotation.z = 0;
+      walker.arms[0].rotation.x = -stride * 0.72;
+      walker.arms[1].rotation.x = stride * 0.72;
     }
-    walker.group.position.y = walker.activity === 'walking' ? Math.abs(Math.sin(walker.phase * 2)) * 0.025 : 0;
+    const walkingBob = walker.activity === 'walking' || walker.activity === 'approaching' || walker.activity === 'leaving';
+    walker.group.position.y = walkingBob ? Math.abs(Math.sin(walker.phase * 2)) * 0.025 : 0;
   }
 }
