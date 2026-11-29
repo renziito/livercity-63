@@ -23,10 +23,10 @@ export class Player {
   private interactionLookUntil = 0;
   private readonly radius = 0.42;
   private readonly cameraRaycaster = new THREE.Raycaster();
-  private readonly cameraDesiredDistance = 6.5;
+  private readonly cameraDesiredDistance = 3.8;
   private readonly cameraClearance = 0.38;
   private readonly cameraFloorHeight = 0.72;
-  private cameraCurrentDistance = 6.5;
+  private cameraCurrentDistance = 3.8;
 
   constructor(
     private scene: THREE.Scene,
@@ -44,38 +44,36 @@ export class Player {
 
     // Keep the avatar's silhouette compact and human-sized. The previous wide
     // capsule torso and oversized spherical head made the player look like a toy.
-    this.body = new THREE.Mesh(new THREE.CapsuleGeometry(0.175, 0.54, 5, 9), jacket);
-    this.body.scale.set(1, 1, 0.82);
-    this.body.position.y = 1.02;
+    this.body = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.56, 4, 7), jacket);
+    this.body.position.y = 1.08;
     this.body.castShadow = true;
     this.group.add(this.body);
 
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.158, 16, 12), skin);
-    head.scale.set(0.96, 1.04, 0.94);
-    head.position.y = 1.62;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 10), skin);
+    head.position.y = 1.68;
     head.castShadow = true;
     this.group.add(head);
 
-    const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.164, 16, 10), hair);
-    hairCap.scale.set(1.02, 0.58, 1.02);
-    hairCap.position.set(0, 1.71, 0.012);
+    const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.195, 12, 9), hair);
+    hairCap.scale.set(1, 0.56, 1);
+    hairCap.position.set(0, 1.78, 0.015);
     this.group.add(hairCap);
 
-    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), skin);
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), skin);
     nose.scale.set(0.72, 0.72, 1.25);
-    nose.position.set(0, 1.61, -0.148);
+    nose.position.set(0, 1.66, -0.177);
     this.group.add(nose);
 
     for (const side of [-1, 1]) {
       const arm = new THREE.Group();
-      arm.position.set(side * 0.225, 1.29, 0);
-      const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.061, 0.38, 4, 8), jacket);
-      sleeve.position.y = -0.22;
+      arm.position.set(side * 0.27, 1.34, 0);
+      const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.39, 3, 7), jacket);
+      sleeve.position.y = -0.23;
       sleeve.rotation.z = side * -0.12;
       sleeve.castShadow = true;
       arm.add(sleeve);
-      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.058, 10, 8), skin);
-      hand.position.y = -0.455;
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), skin);
+      hand.position.y = -0.48;
       hand.castShadow = true;
       arm.add(hand);
       this.arms.push(arm);
@@ -84,13 +82,13 @@ export class Player {
 
     for (const side of [-1, 1]) {
       const leg = new THREE.Group();
-      leg.position.set(side * 0.105, 0.68, 0);
-      const limb = new THREE.Mesh(new THREE.CapsuleGeometry(0.071, 0.40, 4, 8), trousers);
-      limb.position.y = -0.235;
+      leg.position.set(side * 0.12, 0.72, 0);
+      const limb = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.42, 3, 7), trousers);
+      limb.position.y = -0.25;
       limb.castShadow = true;
       leg.add(limb);
-      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.085, 0.245), shoeMat);
-      shoe.position.set(0, -0.465, -0.045);
+      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.09, 0.28), shoeMat);
+      shoe.position.set(0, -0.5, -0.055);
       shoe.castShadow = true;
       leg.add(shoe);
       this.legs.push(leg);
@@ -257,7 +255,7 @@ export class Player {
     this.moveTouch.clear();
     this.interactionLook = null;
     const target = position.clone().add(new THREE.Vector3(0, 1.35, 0));
-    this.camera.position.copy(target).add(new THREE.Vector3(Math.sin(heading) * 6.5, 3.6, Math.cos(heading) * 6.5));
+    this.camera.position.copy(target).add(new THREE.Vector3(Math.sin(heading) * this.cameraDesiredDistance, 2.7, Math.cos(heading) * this.cameraDesiredDistance));
     this.camera.lookAt(target);
   }
 
@@ -295,7 +293,7 @@ export class Player {
       this.legs[1].rotation.x = -stride;
       this.arms[0].rotation.x = -stride * 0.72;
       this.arms[1].rotation.x = stride * 0.72;
-      this.body.position.y = 1.02 + Math.abs(Math.sin(this.walkPhase * 2)) * (isRunning ? 0.035 : 0.016);
+      this.body.position.y = 1.08 + Math.abs(Math.sin(this.walkPhase * 2)) * (isRunning ? 0.035 : 0.016);
     } else {
       this.legs[0].rotation.x *= 0.78;
       this.legs[1].rotation.x *= 0.78;
