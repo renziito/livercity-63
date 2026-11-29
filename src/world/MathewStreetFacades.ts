@@ -180,6 +180,74 @@ function addFlaresWall(parent: THREE.Group, width: number, front: number, side: 
   }
 }
 
+
+function addFlanagansApple(parent: THREE.Group, width: number, front: number, side: number) {
+  // Grey painted lower frontage, oversized weathered lettering and black shutters.
+  panel(parent, 0, 3.0, front - side * 0.76, width - 0.18, 5.8, 0.58, '#777873');
+  panel(parent, 0, 5.42, front - side * 1.08, width - 0.2, 1.22, 0.22, '#85847c');
+  faceSign(parent, "FLANAGAN'S", 'IRISH BAR · MATHEW STREET', 0, 5.42, front - side * 1.22, width - 0.45, 1.02, side, '#85847c', '#484943', '#77756d');
+  for (const x of [-width * 0.29, width * 0.29]) {
+    addWindow(parent, x, 2.45, front - side * 1.04, width * 0.27, 3.35, side, true);
+    panel(parent, x - width * 0.17, 2.5, front - side * 1.28, 0.72, 3.75, 0.16, '#171a19');
+    panel(parent, x + width * 0.17, 2.5, front - side * 1.28, 0.72, 3.75, 0.16, '#171a19');
+    panel(parent, x, 4.2, front - side * 1.31, width * 0.29, 0.12, 0.2, '#c1b7a5');
+    panel(parent, x, 0.7, front - side * 1.31, width * 0.29, 0.18, 0.22, '#a59c8b');
+  }
+  panel(parent, 0, 1.72, front - side * 1.24, 1.45, 2.85, 0.18, '#111514');
+  panel(parent, -0.83, 1.75, front - side * 1.34, 0.12, 3.05, 0.24, '#c9c3b5');
+  panel(parent, 0.83, 1.75, front - side * 1.34, 0.12, 3.05, 0.24, '#c9c3b5');
+  panel(parent, 0, 0.24, front - side * 1.38, 1.8, 0.22, 0.48, '#4b4943');
+  // Commemorative bust in a small recessed niche, matching the supplied photo.
+  panel(parent, width * 0.39, 3.9, front - side * 1.22, 1.15, 2.0, 0.18, '#555954');
+  const bust = new THREE.Group();
+  const shoulders = new THREE.Mesh(new THREE.SphereGeometry(0.43, 18, 14), material('#aaa99a', 0.95));
+  shoulders.scale.set(1.35, 0.82, 0.62); shoulders.position.y = -0.28; bust.add(shoulders);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 18, 14), material('#c0b9a7', 0.94));
+  head.scale.set(0.82, 1.18, 0.78); head.position.y = 0.25; bust.add(head);
+  bust.position.set(width * 0.39, 4.0, front - side * 1.36); parent.add(bust);
+  faceSign(parent, 'LIVERPOOL', 'WALL OF FAME', width * 0.39, 3.15, front - side * 1.35, 0.98, 0.42, side, '#777873', '#d3c7a7', '#9a8b6c');
+  for (const x of [-width * 0.43, width * 0.43]) {
+    const lamp = panel(parent, x, 6.35, front - side * 1.05, 0.18, 0.12, 0.65, '#242827');
+    lamp.rotation.x = -0.22;
+  }
+}
+
+function addRemeniss(parent: THREE.Group, width: number, front: number, side: number) {
+  // Victorian brick frontage, dark glazed bays and a central timber entrance.
+  panel(parent, 0, 2.65, front - side * 0.74, width - 0.18, 5.0, 0.5, '#754b3c');
+  for (const x of [-width * 0.34, width * 0.34]) {
+    addWindow(parent, x, 2.45, front - side * 1.04, width * 0.28, 3.35, side, false);
+    panel(parent, x, 4.2, front - side * 1.18, width * 0.3, 0.18, 0.3, '#242827');
+    panel(parent, x, 0.72, front - side * 1.18, width * 0.3, 0.2, 0.32, '#292b28');
+  }
+  panel(parent, 0, 1.82, front - side * 1.12, 1.7, 3.15, 0.22, '#111514');
+  panel(parent, -0.95, 1.85, front - side * 1.22, 0.16, 3.3, 0.3, '#b18c61');
+  panel(parent, 0.95, 1.85, front - side * 1.22, 0.16, 3.3, 0.3, '#b18c61');
+  panel(parent, 0, 3.98, front - side * 1.2, Math.min(width - 1.2, 7.8), 1.0, 0.28, '#242522');
+  faceSign(parent, 'REMENISS', "90'S BAR", 0, 3.98, front - side * 1.36, Math.min(width - 1.5, 7.4), 0.78, side, '#242522', '#d8c5a0', '#a88b5c');
+  panel(parent, 0, 0.2, front - side * 1.28, 2.0, 0.2, 0.58, '#b58b58');
+  for (const x of [-width * 0.46, width * 0.46]) panel(parent, x, 2.7, front - side * 0.98, 0.13, 5.2, 0.2, '#302e29');
+}
+
+function addBeatlesMuseum(parent: THREE.Group, width: number, front: number, side: number) {
+  // Plain Victorian red brick, white multi-pane sash windows and a black panel door.
+  panel(parent, 0, 2.75, front - side * 0.78, width - 0.12, 5.35, 0.5, '#805747');
+  const doorX = width * 0.28;
+  panel(parent, doorX, 1.72, front - side * 1.08, 1.75, 3.0, 0.22, '#111414');
+  panel(parent, doorX, 1.72, front - side * 1.22, 1.52, 2.76, 0.08, '#171b1b');
+  for (const y of [0.95, 2.05]) panel(parent, doorX, y, front - side * 1.29, 1.22, 0.72, 0.07, '#090c0d');
+  panel(parent, doorX, 2.35, front - side * 1.34, 0.48, 0.09, 0.05, '#b79a66');
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), material('#c5a36b', 0.28, 0.72));
+  knob.position.set(doorX + 0.56, 1.55, front - side * 1.37); parent.add(knob);
+  for (const x of [-width * 0.3, -width * 0.03]) {
+    addWindow(parent, x, 4.25, front - side * 1.08, 1.72, 3.0, side, false);
+    panel(parent, x, 4.25, front - side * 1.27, 1.9, 0.12, 0.18, '#e4e0d5');
+    panel(parent, x, 2.68, front - side * 1.27, 1.95, 0.14, 0.2, '#b9a88f');
+  }
+  panel(parent, doorX, 3.35, front - side * 1.28, 2.1, 0.18, 0.28, '#d5c8b0');
+  faceSign(parent, '27', 'MATHEW STREET', -width * 0.39, 3.05, front - side * 1.3, 0.72, 0.48, side, '#805747', '#d7c6a8', '#9d8767');
+}
+
 export function applyReferenceFacade(parent: THREE.Group, spec: FacadeSpec, front: number) {
   switch (spec.id) {
     case 'cavern': addArchedCavern(parent, spec.width, front, spec.side); break;
@@ -189,6 +257,9 @@ export function applyReferenceFacade(parent: THREE.Group, spec: FacadeSpec, fron
     case 'beatles-gift-shop-end': addBeatlesShop(parent, spec.width, front, spec.side); break;
     case 'cavern-pub': addCavernPub(parent, front, spec.side); break;
     case 'flares': addFlaresWall(parent, spec.width, front, spec.side); break;
+    case 'flanagans-apple': addFlanagansApple(parent, spec.width, front, spec.side); break;
+    case 'remeniss': addRemeniss(parent, spec.width, front, spec.side); break;
+    case 'beatles-museum': addBeatlesMuseum(parent, spec.width, front, spec.side); break;
     default: return false;
   }
   return true;
