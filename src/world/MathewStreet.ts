@@ -603,7 +603,19 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
     });
     const lowerColor = venue.id === 'flanagans-apple' ? '#777873' : venue.brick;
     addMasonryWallWithOpenings(property, width, 6.0, 0, streetFace, venue.side, lowerColor, lowerFacadeOpenings(venue), venue.id !== 'flanagans-apple');
-    if (height > 6.0) {
+    if (venue.id === 'flanagans-apple') {
+      // Flanagan's reference has a grey pub frontage, a white middle storey,
+      // then the original red-brick upper building.
+      const whiteWindows: FacadeOpening[] = [
+        { x: -venue.width * 0.25, y: 3.12, width: 2.5, height: 2.8 },
+        { x: venue.width * 0.25, y: 3.12, width: 2.5, height: 2.8 }
+      ];
+      addMasonryWallWithOpenings(property, width, 4.9, 6.0, streetFace, venue.side, '#e3dfd2', whiteWindows, false);
+      if (height > 10.9) {
+        const brickRows = upperOpenings.map(opening => ({ ...opening, y: opening.y - 4.9 }));
+        addMasonryWallWithOpenings(property, width, height - 10.9, 10.9, streetFace, venue.side, venue.brick, brickRows, true);
+      }
+    } else if (height > 6.0) {
       addMasonryWallWithOpenings(property, width, height - 6.0, 6.0, streetFace, venue.side, venue.brick, upperOpenings, true);
     }
     const interior = new THREE.Mesh(
