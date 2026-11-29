@@ -128,6 +128,8 @@ const venueData: Venue[] = [
 ];
 
 function venueLocation(v: Venue): LocationInfo {
+  const indexed = LIVERPOOL_LOCATIONS.find(location => location.id === v.id);
+  if (indexed) return indexed;
   const base = geoToWorld({ lat: 53.40635, lon: -2.98725 });
   const world = { x: base.x + v.x, z: base.z + v.side * 8.6 };
   return {
