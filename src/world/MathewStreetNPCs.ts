@@ -49,9 +49,9 @@ export class MathewStreetNPCs {
   private crowds: CrowdGroup[] = [];
   private originX = 0;
   private originZ = 0;
-  private readonly streetMinX = -64;
-  private readonly streetMaxX = 64;
-  private readonly streetHalfWidth = 3.0;
+  private streetMinX = -64;
+  private streetMaxX = 64;
+  private streetHalfWidth = 3.0;
   private readonly pedestrianRadius = 0.38;
   private readonly pubStops = [
     { x: -29, side: -1 },
@@ -114,6 +114,49 @@ export class MathewStreetNPCs {
       walker.group.position.set(this.originX + walker.x, 0, this.originZ + walker.z);
       this.walkers.push(walker);
       this.group.add(walker.group);
+    }
+  }
+
+  /**
+   * Re-seed the same pedestrian crowd around the currently selected Liverpool zone.
+   * Collision circles are world-space, so the player keeps physical interaction in every district.
+   */
+  moveToZone(center: THREE.Vector3, radius = 18) {
+    this.originX = center.x;
+    this.originZ = center.z;
+    this.streetMinX = -radius;
+    this.streetMaxX = radius;
+    this.streetHalfWidth = Math.max(5.5, Math.min(10, radius * 0.42));
+    this.pubStops.splice(0, this.pubStops.length,
+      { x: -radius * 0.65, side: -1 },
+      { x: -radius * 0.15, side: 1 },
+      { x: radius * 0.35, side: 1 },
+      { x: radius * 0.72, side: -1 }
+    );
+    for (const crowd of this.crowds) {
+      crowd.x = randomBetween(-radius * 0.82, radius * 0.82);
+      crowd.z = randomBetween(-this.streetHalfWidth * 0.58, this.streetHalfWidth * 0.58);
+      crowd.vx = randomBetween(0.65, 1.0);
+      crowd.vz = randomBetween(-0.22, 0.22);
+      crowd.turnIn = randomBetween(1.2, 3.5);
+      for (const walker of crowd.members) {
+        walker.x = crowd.x + walker.groupOffsetX;
+        walker.z = crowd.z + walker.groupOffsetZ;
+        walker.vx = crowd.vx;
+        walker.vz = crowd.vz;
+        walker.activity = 'walking';
+        walker.activityTimer = 0;
+        walker.group.position.set(this.originX + walker.x, 0, this.originZ + walker.z);
+      }
+    }
+    for (const walker of this.walkers.filter(item => !this.crowds.some(group => group.members.includes(item)))) {
+      walker.x = randomBetween(-radius * 0.8, radius * 0.8);
+      walker.z = randomBetween(-this.streetHalfWidth * 0.7, this.streetHalfWidth * 0.7);
+      walker.vx = Math.random() < 0.18 ? -0.35 : 0.78;
+      walker.vz = randomBetween(-0.2, 0.2);
+      walker.activity = 'walking';
+      walker.activityTimer = 0;
+      walker.group.position.set(this.originX + walker.x, 0, this.originZ + walker.z);
     }
   }
 
