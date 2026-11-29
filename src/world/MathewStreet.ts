@@ -362,7 +362,7 @@ function buildFacade(parent: THREE.Group, v: Venue, _colliders: THREE.Box3[], or
   // full-size box behind the frontage (the old duplicate read as a pasted sticker).
   const building = new THREE.Group();
   building.name = v.name + ' · integrated street frontage';
-  building.position.set(origin.x + v.x, 0, origin.z + v.side * 11.2);
+  building.position.set(origin.x + v.x, 0, origin.z + v.side * 6.3);
 
   // The shared shell's street-facing plane is 4.6 units from its centre.
   // Photo-based facade parts use small negative offsets from "front", so bring
