@@ -114,7 +114,7 @@ export class Game {
   }
 
   private interact() {
-    const target = this.player.nearest(this.interactables, 3.2);
+    const target = this.player.nearest(this.interactables, 4.8);
     if (!target) return;
 
     const id = target.userData.interactionId as string;
@@ -148,7 +148,7 @@ export class Game {
     const dt = Math.min(this.clock.getDelta(), 0.05);
     this.pedestrians.update(dt);
     if (this.started) {
-      this.player.update(dt);
+      this.player.update(dt, this.pedestrians.getCollisionCircles());
       const target = this.player.nearest(this.interactables, 3.2);
       this.ui.setInteraction(target ? (target.userData.prompt as string || 'INTERACT') : '');
       this.ui.updateMap(this.player.getPosition(), this.missions.target, this.missions.stage);

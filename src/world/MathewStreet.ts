@@ -344,10 +344,10 @@ const venueData: Venue[] = [
 
 function venueLocation(v: Venue): LocationInfo {
   const base = geoToWorld({ lat: 53.40635, lon: -2.98725 });
-  const world = { x: base.x + v.x, z: base.z + v.side * 8.6 };
+  const world = { x: base.x + v.x, z: base.z + v.side * 4.35 };
   return {
     id: v.id, name: v.name, shortName: v.shortName, address: v.address,
-    lat: 53.40635 - (v.side * 8.6) / 111000,
+    lat: 53.40635 - (v.side * 4.35) / 111000,
     lon: -2.98725 + v.x / 66470,
     description: v.description, historicalNote: v.historicalNote,
     prompt: 'EXPLORAR', color: v.brick, streetViewHeading: v.side === -1 ? 90 : 270,
@@ -389,10 +389,10 @@ function buildFacade(parent: THREE.Group, v: Venue, _colliders: THREE.Box3[], or
 
   const trigger = new THREE.Group();
   trigger.name = 'Interaction · ' + v.name;
-  trigger.position.set(origin.x + v.x, 0, origin.z + v.side * 5.25);
+  trigger.position.set(origin.x + v.x, 0, origin.z + v.side * 4.35);
   trigger.userData.interactionId = v.id;
   trigger.userData.prompt = 'EXPLORAR ' + v.name.toUpperCase();
-  trigger.userData.lookAt = new THREE.Vector3(origin.x + v.x, 2.5, building.position.z - v.side * 4.6);
+  trigger.userData.lookAt = new THREE.Vector3(origin.x + v.x, 2.5, building.position.z - v.side * 3.2);
   trigger.userData.location = venueLocation(v);
   parent.add(trigger);
   return trigger;
@@ -595,7 +595,7 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
     color: '#ffffff', map: cobble, bumpMap: cobble, bumpScale: 0.16,
     roughness: 0.86, metalness: 0.025
   });
-  const paving = new THREE.Mesh(new THREE.PlaneGeometry(140, 3.0), pavingMaterial);
+  const paving = new THREE.Mesh(new THREE.PlaneGeometry(140, 6.0), pavingMaterial);
   paving.rotation.x = -Math.PI / 2;
   paving.position.set(origin.x, 0, origin.z);
   paving.receiveShadow = true;
@@ -607,7 +607,7 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
   venueData.forEach((venue) => {
     const property = new THREE.Group();
     property.name = venue.name + ' · individual Victorian building';
-    property.position.set(origin.x + venue.x, 0, origin.z + venue.side * 6.3);
+    property.position.set(origin.x + venue.x, 0, origin.z + venue.side * 7.8);
     const width = venue.width + 0.65;
     const depth = 9.2;
     const height = venue.id === 'remeniss' ? 18.4
@@ -765,7 +765,7 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
       const before = gap.previous?.name ?? 'street boundary';
       const after = gap.next?.name ?? 'street boundary';
       infill.name = 'Seam-free one-storey infill · ' + before + ' / ' + after;
-      infill.position.set(origin.x + centreX, 0, origin.z + side * 6.3);
+      infill.position.set(origin.x + centreX, 0, origin.z + side * 7.8);
 
       const brickTone = gap.previous?.brick ?? gap.next?.brick ?? '#805744';
       const shell = new THREE.Mesh(
@@ -872,14 +872,14 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
 
   // End walls mark the limits of this first playable street-sized district.
   for (const x of [-70, 70]) {
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(0.7, 7, 5.8), mat('#554b43'));
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(0.7, 7, 8.8), mat('#554b43'));
     wall.position.set(origin.x + x, 3.5, origin.z);
     wall.castShadow = true;
     wall.receiveShadow = true;
     area.add(wall);
     colliders.push(new THREE.Box3(
-      new THREE.Vector3(origin.x + x - 0.35, 0, origin.z - 2.9),
-      new THREE.Vector3(origin.x + x + 0.35, 7, origin.z + 2.9)
+      new THREE.Vector3(origin.x + x - 0.35, 0, origin.z - 4.4),
+      new THREE.Vector3(origin.x + x + 0.35, 7, origin.z + 4.4)
     ));
   }
 
@@ -906,7 +906,7 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
   // The player enters from North John Street and walks into Mathew Street.
   const spawnPosition = new THREE.Vector3(origin.x - 65, 0, origin.z);
   const walkableSegments: WalkableSegment[] = [{
-    ax: origin.x - 68, az: origin.z, bx: origin.x + 68, bz: origin.z, halfWidth: 1.5
+    ax: origin.x - 68, az: origin.z, bx: origin.x + 68, bz: origin.z, halfWidth: 3.0
   }];
 
   parent.add(area);
