@@ -349,6 +349,12 @@ export class MathewStreetNPCs {
     this.resolvePedestrianCollisions();
   }
 
+  getCollisionCircles() {
+    return this.walkers
+      .filter(walker => walker.activity !== 'inside')
+      .map(walker => ({ x: this.originX + walker.x, z: this.originZ + walker.z, radius: this.pedestrianRadius }));
+  }
+
   private resolvePedestrianCollisions() {
     const minimumDistance = this.pedestrianRadius * 2;
     for (let i = 0; i < this.walkers.length; i++) {
