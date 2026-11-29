@@ -205,17 +205,17 @@ export class Player {
     this.walkableSegments = segments;
   }
 
-  setSpawnPosition(position: THREE.Vector3) {
+  setSpawnPosition(position: THREE.Vector3, heading = 0) {
     this.group.position.copy(position);
     this.group.rotation.y = 0;
-    this.cameraYaw = 0;
+    this.cameraYaw = heading;
     this.cameraPitch = 0.58;
     this.cameraCurrentDistance = this.cameraDesiredDistance;
     this.keys.clear();
     this.moveTouch.clear();
     this.interactionLook = null;
     const target = position.clone().add(new THREE.Vector3(0, 1.35, 0));
-    this.camera.position.copy(target).add(new THREE.Vector3(0, 3.6, 6.5));
+    this.camera.position.copy(target).add(new THREE.Vector3(Math.sin(heading) * 6.5, 3.6, Math.cos(heading) * 6.5));
     this.camera.lookAt(target);
   }
 
