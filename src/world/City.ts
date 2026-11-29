@@ -694,7 +694,12 @@ export function buildCity() {
     moveTicketBooth = createTicketBooth(group, spawnPosition.clone().add(new THREE.Vector3(0, 0, -4)), interactables);
   });
 
-  const mathewVenueIds = new Set(['cavern', 'cavern-pub', 'erics', 'flanagans-apple', 'beatles-museum', 'beatles-shop', 'grapes', 'flares']);
+  const mathewVenueIds = new Set([
+    'cavern', 'cavern-pub', 'erics', 'flanagans-apple', 'beatles-museum',
+    'beatles-shop', 'grapes', 'flares', 'hard-days-night-shop', 'sgt-peppers',
+    'beatles-gift-shop-entry', 'beatles-gift-shop-corner', 'beatles-gift-shop-end',
+    'remeniss'
+  ]);
   LIVERPOOL_LOCATIONS.forEach((location, index) => {
     if (mathewVenueIds.has(location.id)) return;
     interactables.push(makeLandmark(group, location, index, colliders));
