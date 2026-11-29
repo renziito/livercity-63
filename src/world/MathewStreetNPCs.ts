@@ -211,13 +211,13 @@ export class MathewStreetNPCs {
 
     if (walker.activity === 'walking') {
       // Visitors occasionally stop around the Lennon statue / Wall of Fame for a photo.
-      if (!walker.photoDone && walker.cooldown <= 0 && Math.abs(walker.x + 49) < 5 && Math.random() < 0.012) {
+      if (!walker.photoDone && walker.cooldown <= 0 && Math.abs(walker.x + 49) < 5 && Math.random() < 0.0015) {
         walker.activity = 'photo';
         walker.activityTimer = randomBetween(2.2, 4.8);
         walker.targetX = walker.x;
         walker.targetZ = walker.z > 0 ? -4.8 : 4.8;
         walker.phone.visible = true;
-      } else if (walker.cooldown <= 0 && Math.random() < 0.0008) {
+      } else if (walker.cooldown <= 0 && Math.random() < 0.00005) {
         this.beginVisit(walker);
       }
     } else if (walker.activity === 'photo') {
