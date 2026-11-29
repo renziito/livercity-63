@@ -147,11 +147,17 @@ function makeSign(text: string, subtitle: string, width = 5.4) {
   canvas.width = 1024;
   canvas.height = 300;
   const ctx = canvas.getContext('2d')!;
+  const upper = text.toUpperCase();
+  const signBase = upper.includes('CAVERN') ? '#9d2927'
+    : upper.includes('ERIC') ? '#171717'
+    : upper.includes('BEATLES') ? '#b58b4e'
+    : upper.includes('GRAPES') ? '#315341'
+    : upper.includes('FLANAGAN') ? '#28583e' : '#26363a';
   ctx.fillStyle = '#18272a';
   ctx.fillRect(0, 0, 1024, 300);
-  ctx.fillStyle = '#c79b5b';
+  ctx.fillStyle = upper.includes('ERIC') ? '#bd4238' : '#c79b5b';
   ctx.fillRect(13, 13, 998, 274);
-  ctx.fillStyle = '#202b2d';
+  ctx.fillStyle = signBase;
   ctx.fillRect(22, 22, 980, 256);
   ctx.strokeStyle = '#dfbd7c';
   ctx.lineWidth = 5;
@@ -381,7 +387,11 @@ function buildFacade(parent: THREE.Group, v: Venue, colliders: THREE.Box3[], ori
   }
 
   // A fabric canopy, timber door, brass hardware and music posters make each shopfront read as a real venue.
-  const canopy = makeStripedAwning(v.width - 1.1, v.id === 'erics' ? '#a43e36' : '#7d302d', v.side);
+  const awningColor = v.id === 'erics' ? '#252525'
+    : v.id === 'flanagans-apple' ? '#28583e'
+    : v.id === 'beatles-museum' || v.id === 'beatles-shop' ? '#9b7541'
+    : v.id === 'cavern' ? '#a32e2c' : '#713a32';
+  const canopy = makeStripedAwning(v.width - 1.1, awningColor, v.side);
   canopy.position.set(0, 3.25, front - v.side * 0.82);
   if (v.side > 0) canopy.rotation.y = Math.PI;
   building.add(canopy);
