@@ -573,7 +573,7 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
     const kerb = new THREE.Mesh(new THREE.BoxGeometry(140, 0.18, 0.34), mat('#a69d8d', 0.94));
     kerb.position.set(origin.x, 0.09, origin.z + side * 6.05);
     area.add(kerb);
-    const footpath = new THREE.Mesh(new THREE.PlaneGeometry(108, 2.2), new THREE.MeshStandardMaterial({ color: '#b6ad9c', roughness: 0.94, bumpMap: cobble, bumpScale: 0.045 }));
+    const footpath = new THREE.Mesh(new THREE.PlaneGeometry(140, 2.2), new THREE.MeshStandardMaterial({ color: '#b6ad9c', roughness: 0.94, bumpMap: cobble, bumpScale: 0.045 }));
     footpath.rotation.x = -Math.PI / 2;
     footpath.position.set(origin.x, 0.035, origin.z + side * 7.15);
     area.add(footpath);
