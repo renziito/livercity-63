@@ -176,6 +176,55 @@ function makeSign(text: string, subtitle: string, width = 5.4) {
   return new THREE.Mesh(new THREE.PlaneGeometry(width, width * 0.293), material);
 }
 
+
+function makePoster(title: string, subtitle: string, accent: string) {
+  const texture = canvasTexture((ctx, size) => {
+    ctx.fillStyle = '#e8ddc6';
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = accent;
+    ctx.fillRect(0, 0, size, size * 0.18);
+    ctx.fillStyle = '#262c2b';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 82px Georgia';
+    ctx.fillText(title.toUpperCase(), size / 2, size * 0.42, size * 0.88);
+    ctx.font = 'bold 38px Arial';
+    ctx.fillText(subtitle.toUpperCase(), size / 2, size * 0.58, size * 0.88);
+    ctx.strokeStyle = '#8a7457';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(22, 22, size - 44, size - 44);
+    ctx.fillStyle = accent;
+    ctx.beginPath();
+    ctx.arc(size / 2, size * .78, size * .12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#f4ead7';
+    ctx.font = 'bold 70px Arial';
+    ctx.fillText('♪', size / 2, size * .82);
+  });
+  texture.wrapS = THREE.ClampToEdgeWrapping;
+  texture.wrapT = THREE.ClampToEdgeWrapping;
+  return new THREE.Mesh(new THREE.PlaneGeometry(0.85, 1.12), new THREE.MeshStandardMaterial({ map: texture, roughness: 0.88 }));
+}
+
+function makeStripedAwning(width: number, color: string, side: number) {
+  const texture = canvasTexture((ctx, size) => {
+    ctx.fillStyle = '#e5d5b7';
+    ctx.fillRect(0, 0, size, size);
+    const stripe = size / 8;
+    for (let x = 0; x < size; x += stripe * 2) {
+      ctx.fillStyle = color;
+      ctx.fillRect(x, 0, stripe, size);
+    }
+    ctx.fillStyle = 'rgba(35,25,20,.22)';
+    ctx.fillRect(0, size * .82, size, size * .18);
+  }, 512);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.ClampToEdgeWrapping;
+  texture.repeat.set(Math.max(1, width / 2.8), 1);
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, 1.0), new THREE.MeshStandardMaterial({ map: texture, side: THREE.DoubleSide, roughness: .9 }));
+  mesh.rotation.x = side > 0 ? -0.14 : 0.14;
+  return mesh;
+}
+
 type Venue = {
   id: string;
   name: string;
@@ -279,6 +328,7 @@ function buildFacade(parent: THREE.Group, v: Venue, colliders: THREE.Box3[], ori
   body.name = v.name + ' masonry';
   box(building, 0, v.height - 0.22, wallZ, v.width + 0.5, 0.42, depth + 0.5, '#403a34');
   box(building, 0, 3.65, front, v.width - 0.8, 0.28, 0.28, '#d0b58a');
+  box(building, 0, 3.88, front - v.side * 0.08, v.width - 1.1, 0.09, 0.34, '#ead8b7');
   box(building, 0, 0.38, front, v.width - 0.4, 0.22, 0.3, '#3c3430');
 
   // Ground-floor shopfront: recessed dark entrance, glazed display windows and timber framing.
@@ -309,22 +359,54 @@ function buildFacade(parent: THREE.Group, v: Venue, colliders: THREE.Box3[], ori
     box(building, x, v.height / 2, front - v.side * 0.12, 0.55, v.height, 0.34, '#c0a27b');
     box(building, x, v.height + 0.16, front - v.side * 0.12, 0.9, 0.28, 0.48, '#d1b78f');
   }
+  // Upper-floor stone string courses, sills and a deep roof cornice add age and depth.
+  for (const y of [4.95, v.height - 1.05]) {
+    box(building, 0, y, front - v.side * 0.13, v.width + 0.3, 0.16, 0.42, '#b9a487');
+    box(building, 0, y - 0.15, front - v.side * 0.13, v.width + 0.12, 0.07, 0.35, '#796a59');
+  }
+  box(building, 0, v.height + 0.12, wallZ, v.width + 0.8, 0.32, depth + 0.7, '#51453d');
+  box(building, 0, v.height + 0.32, wallZ, v.width + 0.4, 0.12, depth + 0.4, '#c0a98b');
+
   const sign = makeSign(v.sign, v.subtitle, Math.min(v.width - 1.2, 8.4));
   sign.position.set(0, 4.65, front - v.side * 0.32);
   if (v.side > 0) sign.rotation.y = Math.PI;
   building.add(sign);
   for (const x of [-v.width * 0.34, v.width * 0.34]) {
-    const lamp = new THREE.PointLight('#ffc77d', 8, 8, 2);
-    lamp.position.set(x, 4.15, front - v.side * 0.75);
-    building.add(lamp);
     const fixture = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.24, 0.3), mat('#d8ad68', 0.45, 0.45));
-    fixture.position.copy(lamp.position);
+    fixture.position.set(x, 4.15, front - v.side * 0.75);
     building.add(fixture);
+    const glow = new THREE.Mesh(new THREE.SphereGeometry(0.105, 10, 8), new THREE.MeshStandardMaterial({ color: '#ffe2a8', emissive: '#ffb85f', emissiveIntensity: 1.8 }));
+    glow.position.set(x, 4.05, front - v.side * 0.9);
+    building.add(glow);
   }
 
-  // Small pub awning/canopy to break up the continuous brick frontage.
-  const canopy = box(building, 0, 3.15, front - v.side * 0.8, v.width - 1.5, 0.18, 1.15, '#5a302b');
-  canopy.rotation.x = v.side * 0.035;
+  // A fabric canopy, timber door, brass hardware and music posters make each shopfront read as a real venue.
+  const canopy = makeStripedAwning(v.width - 1.1, v.id === 'erics' ? '#a43e36' : '#7d302d', v.side);
+  canopy.position.set(0, 3.25, front - v.side * 0.82);
+  if (v.side > 0) canopy.rotation.y = Math.PI;
+  building.add(canopy);
+  const door = box(building, 0, 1.45, front - v.side * 0.42, 1.0, 2.65, 0.14, '#302622', mat('#302622', 0.42));
+  door.castShadow = true;
+  box(building, 0, 2.72, front - v.side * 0.52, 1.15, 0.12, 0.22, '#bd9c68');
+  const handle = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), mat('#d6ad68', 0.25, 0.75));
+  handle.position.set(0.34, 1.42, front - v.side * 0.56);
+  building.add(handle);
+  const poster = makePoster(v.sign, v.subtitle, v.id === 'erics' ? '#a43e36' : '#a97843');
+  poster.position.set(-v.width * 0.39, 1.92, front - v.side * 0.4);
+  if (v.side > 0) poster.rotation.y = Math.PI;
+  building.add(poster);
+  // Cast-iron rainwater downpipes and brackets at the outside corners.
+  for (const x of [-v.width / 2 + 0.28, v.width / 2 - 0.28]) {
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, v.height, 8), mat('#343b39', 0.48, 0.38));
+    pipe.position.set(x, v.height / 2, front + v.side * 0.55);
+    building.add(pipe);
+    for (const y of [2.2, 6.5, 10.5]) {
+      const bracket = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.025, 5, 10), mat('#55534c', 0.5, 0.3));
+      bracket.rotation.x = Math.PI / 2;
+      bracket.position.set(x, y, front + v.side * 0.55);
+      building.add(bracket);
+    }
+  }
   parent.add(building);
 
   const minZ = Math.min(building.position.z - depth / 2, building.position.z + depth / 2);
@@ -469,9 +551,11 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
       }));
       bulb.position.set(origin.x + x, 9.35, origin.z + z);
       area.add(bulb);
-      const light = new THREE.PointLight('#ffc77d', 3.5, 7, 2);
-      light.position.copy(bulb.position);
-      area.add(light);
+      if ((Math.abs(x) + Math.abs(z)) % 2 === 0) {
+        const light = new THREE.PointLight('#ffc77d', 1.4, 5, 2);
+        light.position.copy(bulb.position);
+        area.add(light);
+      }
     }
   }
 
@@ -494,6 +578,24 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
       new THREE.Vector3(origin.x - 54, 0, origin.z + side * 8.85 - 0.25),
       new THREE.Vector3(origin.x + 54, 8, origin.z + side * 8.85 + 0.25)
     ));
+  }
+
+  // A cast-iron street-name blade marks the entrance, like a real Liverpool passage.
+  const streetName = makeSign('MATHEW STREET', 'CAVERN QUARTER · LIVERPOOL', 6.8);
+  streetName.position.set(origin.x - 48.5, 5.2, origin.z - 4.7);
+  streetName.rotation.y = Math.PI / 2;
+  area.add(streetName);
+
+  // Brass music-note inlays and a subtle Cavern Quarter medallion break up the cobbles.
+  for (const x of [-36, -12, 12, 36]) {
+    const inlay = new THREE.Mesh(new THREE.CircleGeometry(0.42, 24), new THREE.MeshStandardMaterial({ color: '#b18a50', metalness: 0.72, roughness: 0.34 }));
+    inlay.rotation.x = -Math.PI / 2;
+    inlay.position.set(origin.x + x, 0.065, origin.z);
+    area.add(inlay);
+    const note = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.035, 6, 16), new THREE.MeshStandardMaterial({ color: '#473a2b', metalness: 0.45, roughness: 0.5 }));
+    note.rotation.x = Math.PI / 2;
+    note.position.set(origin.x + x, 0.085, origin.z);
+    area.add(note);
   }
 
   // The start is at the Rainford Gardens end, looking down the passage toward the Cavern Quarter.
