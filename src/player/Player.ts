@@ -255,7 +255,7 @@ export class Player {
     this.moveTouch.clear();
     this.interactionLook = null;
     const target = position.clone().add(new THREE.Vector3(0, 1.35, 0));
-    this.camera.position.copy(target).add(new THREE.Vector3(Math.sin(heading) * 6.5, 3.6, Math.cos(heading) * 6.5));
+    this.camera.position.copy(target).add(new THREE.Vector3(Math.sin(heading) * this.cameraDesiredDistance, 2.7, Math.cos(heading) * this.cameraDesiredDistance));
     this.camera.lookAt(target);
   }
 
