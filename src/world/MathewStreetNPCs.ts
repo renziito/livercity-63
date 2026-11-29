@@ -50,7 +50,8 @@ export class MathewStreetNPCs {
   private originZ = 0;
   private readonly streetMinX = -64;
   private readonly streetMaxX = 64;
-  private readonly streetHalfWidth = 6.0;
+  private readonly streetHalfWidth = 3.0;
+  private readonly pedestrianRadius = 0.38;
   private readonly pubStops = [
     { x: -29, side: -1 },
     { x: -13, side: 1 },
@@ -77,7 +78,7 @@ export class MathewStreetNPCs {
     groupSizes.forEach((size, groupIndex) => {
       const crowd: CrowdGroup = {
         x: randomBetween(-61, 54),
-        z: randomBetween(-4.2, 4.2),
+        z: randomBetween(-1.65, 1.65),
         // Everyone has a gentle overall destination toward the far end of Mathew Street.
         vx: randomBetween(0.72, 1.0),
         vz: randomBetween(-0.24, 0.24),
@@ -106,7 +107,7 @@ export class MathewStreetNPCs {
       walker.groupOffsetX = 0;
       walker.groupOffsetZ = 0;
       walker.x = randomBetween(-48, 58);
-      walker.z = randomBetween(-4.8, 4.8);
+      walker.z = randomBetween(-2.0, 2.0);
       walker.vx = Math.random() < 0.2 ? -0.25 : 0.8;
       walker.vz = randomBetween(-0.3, 0.3);
       walker.group.position.set(this.originX + walker.x, 0, this.originZ + walker.z);
@@ -200,7 +201,7 @@ export class MathewStreetNPCs {
     const stop = this.pubStops[Math.floor(Math.random() * this.pubStops.length)];
     walker.activity = 'approaching';
     walker.targetX = stop.x + randomBetween(-0.45, 0.45);
-    walker.targetZ = stop.side * randomBetween(5.35, 5.8);
+    walker.targetZ = stop.side * randomBetween(2.05, 2.35);
     walker.venueSide = stop.side;
     walker.activityTimer = 0;
     walker.photoDone = false;
@@ -215,7 +216,7 @@ export class MathewStreetNPCs {
         walker.activity = 'photo';
         walker.activityTimer = randomBetween(2.2, 4.8);
         walker.targetX = walker.x;
-        walker.targetZ = walker.z > 0 ? -4.8 : 4.8;
+        walker.targetZ = walker.z > 0 ? -1.8 : 1.8;
         walker.phone.visible = true;
       } else if (walker.cooldown <= 0 && Math.random() < 0.00005) {
         this.beginVisit(walker);
@@ -256,7 +257,7 @@ export class MathewStreetNPCs {
         walker.group.visible = true;
         walker.activity = 'leaving';
         walker.targetX = walker.x + randomBetween(-1.0, 1.0);
-        walker.targetZ = -walker.venueSide * randomBetween(4.6, 5.4);
+        walker.targetZ = -walker.venueSide * randomBetween(1.8, 2.15);
       }
     } else if (walker.activity === 'leaving') {
       const dx = walker.targetX - walker.x;
@@ -288,11 +289,11 @@ export class MathewStreetNPCs {
       }
 
       crowd.x += crowd.vx * crowd.speed * dt;
-      crowd.z += crowd.vz * crowd.speed * dt;
+      crowd.z = clamp(crowd.z + crowd.vz * crowd.speed * dt, -1.65, 1.65);
       // Wrap crowds at the far end to keep the street populated from end to end.
       if (crowd.x > this.streetMaxX + 4) {
         crowd.x = this.streetMinX - randomBetween(3, 14);
-        crowd.z = randomBetween(-4.5, 4.5);
+        crowd.z = randomBetween(-1.8, 1.8);
       }
 
       for (const walker of crowd.members) {
@@ -317,6 +318,38 @@ export class MathewStreetNPCs {
       }
       this.moveWalker(walker, dt);
     }
+
+    // Pedestrians have physical personal space: resolve pairwise overlaps after
+    // movement, then keep every body inside the six-unit carriageway.
+    this.resolvePedestrianCollisions();
+  }
+
+  private resolvePedestrianCollisions() {
+    const minimumDistance = this.pedestrianRadius * 2;
+    for (let i = 0; i < this.walkers.length; i++) {
+      const a = this.walkers[i];
+      if (a.activity === 'inside') continue;
+      for (let j = i + 1; j < this.walkers.length; j++) {
+        const b = this.walkers[j];
+        if (b.activity === 'inside') continue;
+        let dx = b.x - a.x;
+        let dz = b.z - a.z;
+        const distance = Math.hypot(dx, dz);
+        if (distance < 0.001 || distance >= minimumDistance) continue;
+        const push = (minimumDistance - distance) * 0.5;
+        dx /= distance;
+        dz /= distance;
+        a.x -= dx * push;
+        a.z -= dz * push;
+        b.x += dx * push;
+        b.z += dz * push;
+      }
+    }
+    const edge = this.streetHalfWidth - this.pedestrianRadius;
+    for (const walker of this.walkers) {
+      walker.z = clamp(walker.z, -edge, edge);
+      walker.group.position.set(this.originX + walker.x, 0, this.originZ + walker.z);
+    }
   }
 
   private moveWalker(walker: Walker, dt: number) {
@@ -332,12 +365,12 @@ export class MathewStreetNPCs {
     }
 
     // Keep pedestrians on the shared street surface while allowing them to cross it.
-    if (walker.z > this.streetHalfWidth - 0.25) {
-      walker.z = this.streetHalfWidth - 0.25;
+    if (walker.z > this.streetHalfWidth - this.pedestrianRadius) {
+      walker.z = this.streetHalfWidth - this.pedestrianRadius;
       walker.vz = -Math.abs(walker.vz);
     }
-    if (walker.z < -this.streetHalfWidth + 0.25) {
-      walker.z = -this.streetHalfWidth + 0.25;
+    if (walker.z < -this.streetHalfWidth + this.pedestrianRadius) {
+      walker.z = -this.streetHalfWidth + this.pedestrianRadius;
       walker.vz = Math.abs(walker.vz);
     }
     if (walker.x > this.streetMaxX + 5) walker.x = this.streetMinX - randomBetween(3, 14);
