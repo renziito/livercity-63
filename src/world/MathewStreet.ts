@@ -528,7 +528,7 @@ function addLennonStatue(parent: THREE.Group, x: number, z: number) {
 
   const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.56, 5, 9), bronze);
   torso.position.set(0, 1.08, -0.025);
-  torso.rotation.x = -0.11;
+  torso.rotation.x = 0.11;
   torso.rotation.z = -0.045;
   statue.add(torso);
 
