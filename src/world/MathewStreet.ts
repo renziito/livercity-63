@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { geoToWorld } from '../data/geography';
-import { LIVERPOOL_LOCATIONS, type LocationInfo } from '../data/locations';
+import type { LocationInfo } from '../data/locations';
 import type { WalkableSegment } from './navigation';
 
 const mat = (color: string, roughness = 0.82, metalness = 0) =>
@@ -254,7 +254,6 @@ const venueData: Venue[] = [
     address: '1 Mathew Street, Liverpool L2 6RR, Reino Unido',
     description: 'Tienda de recuerdos y productos oficiales inspirados en The Beatles, en la esquina de entrada a Mathew Street.',
     historicalNote: 'La tienda se encuentra junto al Hard Days Night Hotel, en el acceso desde North John Street.',
-    website: 'https://hard-days-night-shop.com/',
     x: -51, side: -1, width: 11, height: 15, brick: '#8b6048', sign: 'HARD DAYS NIGHT', subtitle: 'Beatles gift shop'
   },
   {
@@ -340,7 +339,7 @@ const venueData: Venue[] = [
     address: 'Mathew Street, Liverpool L2 6RE, Reino Unido',
     description: 'Tienda de recuerdos que marca el tramo final del recorrido.',
     historicalNote: 'Comercio temático representado en el layout de Mathew Street.',
-    x: 53, side: 1, width: 10, height: 12, brick: '#9a684d', sign: 'BEATLES GIFTS', subtitle: 'Souvenirs · Liverpool'
+    x: 49, side: 1, width: 10, height: 12, brick: '#9a684d', sign: 'BEATLES GIFTS', subtitle: 'Souvenirs · Liverpool'
   },
   {
     id: 'beatles-museum', name: 'Liverpool Beatles Museum', shortName: 'BEATLES MUSEUM',
@@ -348,7 +347,7 @@ const venueData: Venue[] = [
     description: 'Museo con la colección de memorabilia de The Beatles reunida por Roag Best, medio hermano de Pete Best.',
     historicalNote: 'El museo se encuentra en el número 23 de Mathew Street y presenta instrumentos, fotografías y objetos de distintas etapas de la banda.',
     website: 'https://www.liverpoolbeatlesmuseum.com/',
-    x: 66, side: 1, width: 12, height: 15, brick: '#795044', sign: 'BEATLES MUSEUM', subtitle: 'The Roag Best collection'
+    x: 62, side: 1, width: 12, height: 15, brick: '#795044', sign: 'BEATLES MUSEUM', subtitle: 'The Roag Best collection'
   }
 ];
 
