@@ -285,13 +285,7 @@ const venueData: Venue[] = [
     historicalNote: 'Flares aparece junto al Cavern Club en los mapas de Mathew Street.',
     x: 9, side: -1, width: 10, height: 12, brick: '#765047', sign: 'FLARES', subtitle: 'Music · Drinks · Dancing'
   },
-  {
-    id: 'grapes', name: 'The Grapes', shortName: 'THE GRAPES',
-    address: '25 Mathew Street, Liverpool L2 6RE, Reino Unido',
-    description: 'Pub histórico frecuentado por The Beatles antes y después de sus actuaciones en el Cavern Club.',
-    historicalNote: 'The Grapes es uno de los pubs históricos más conocidos de Mathew Street.',
-    x: 25, side: -1, width: 11, height: 13, brick: '#87523d', sign: 'THE GRAPES', subtitle: 'A Liverpool pub'
-  },
+
   {
     id: 'beatles-gift-shop-corner', name: 'Beatles Gift Shop', shortName: 'BEATLES GIFT SHOP',
     address: 'Mathew Street, Liverpool L2 6RE, Reino Unido',
@@ -313,33 +307,29 @@ const venueData: Venue[] = [
     historicalNote: 'El local ocupa uno de los números comerciales más reconocibles de Mathew Street.',
     x: -5, side: 1, width: 11, height: 13, brick: '#81503d', sign: "FLANAGAN'S APPLE", subtitle: 'Irish bar · Liverpool'
   },
+
+
+
   {
-    id: 'white-star', name: 'The White Star', shortName: 'WHITE STAR',
-    address: 'Mathew Street, Liverpool L2 6RE, Reino Unido',
-    description: 'Pub histórico del Cavern Quarter, conocido por su relación con la escena musical de Liverpool.',
-    historicalNote: 'El White Star figura entre los pubs señalados en los mapas históricos de Mathew Street.',
-    x: 10, side: 1, width: 10, height: 12, brick: '#795044', sign: 'WHITE STAR', subtitle: 'Traditional Liverpool pub'
+    id: 'grapes', name: 'The Grapes', shortName: 'THE GRAPES',
+    address: '25 Mathew Street, Liverpool L2 6RE, Reino Unido',
+    description: 'Pub histórico frecuentado por The Beatles antes y después de sus actuaciones en el Cavern Club.',
+    historicalNote: 'The Grapes es uno de los pubs históricos más conocidos de Mathew Street.',
+    x: 10, side: 1, width: 11, height: 13, brick: '#87523d', sign: 'THE GRAPES', subtitle: 'A Liverpool pub'
   },
   {
-    id: 'hardys', name: "Hardy's", shortName: "HARDY'S",
-    address: '22 Mathew Street, Liverpool L2 6RE, Reino Unido',
-    description: 'Pub situado en el tramo central de Mathew Street.',
-    historicalNote: "Hardy's aparece identificado como pub en los directorios de Mathew Street.",
-    x: 25, side: 1, width: 10, height: 12, brick: '#74483d', sign: "HARDY'S", subtitle: 'Pub · Mathew Street'
-  },
-  {
-    id: 'glass-onion', name: 'The Glass Onion', shortName: 'GLASS ONION',
+    id: 'remeniss', name: "Remeniss 90's Bar", shortName: "REMENISS 90'S",
     address: 'Mathew Street, Liverpool L2 6RE, Reino Unido',
-    description: 'Pub Beatles-themed del Cavern Quarter.',
-    historicalNote: 'El Glass Onion aparece en el plano histórico de establecimientos de Mathew Street.',
-    x: 39, side: 1, width: 10, height: 12, brick: '#315341', sign: 'GLASS ONION', subtitle: 'Beatles pub'
+    description: "Pub de música y ambiente nocturno en Mathew Street.",
+    historicalNote: "Remeniss 90's Bar aparece en el plano de establecimientos de Mathew Street.",
+    x: 25, side: 1, width: 10, height: 12, brick: '#315341', sign: "REMENISS 90'S", subtitle: '90s music bar'
   },
   {
     id: 'beatles-gift-shop-end', name: 'Beatles Gift Shop', shortName: 'BEATLES GIFT SHOP',
     address: 'Mathew Street, Liverpool L2 6RE, Reino Unido',
     description: 'Tienda de recuerdos que marca el tramo final del recorrido.',
     historicalNote: 'Comercio temático representado en el layout de Mathew Street.',
-    x: 49, side: 1, width: 10, height: 12, brick: '#9a684d', sign: 'BEATLES GIFTS', subtitle: 'Souvenirs · Liverpool'
+    x: 43, side: 1, width: 10, height: 12, brick: '#9a684d', sign: 'BEATLES GIFTS', subtitle: 'Souvenirs · Liverpool'
   },
   {
     id: 'beatles-museum', name: 'Liverpool Beatles Museum', shortName: 'BEATLES MUSEUM',
@@ -347,7 +337,7 @@ const venueData: Venue[] = [
     description: 'Museo con la colección de memorabilia de The Beatles reunida por Roag Best, medio hermano de Pete Best.',
     historicalNote: 'El museo se encuentra en el número 23 de Mathew Street y presenta instrumentos, fotografías y objetos de distintas etapas de la banda.',
     website: 'https://www.liverpoolbeatlesmuseum.com/',
-    x: 62, side: 1, width: 12, height: 15, brick: '#795044', sign: 'BEATLES MUSEUM', subtitle: 'The Roag Best collection'
+    x: 57, side: 1, width: 12, height: 15, brick: '#795044', sign: 'BEATLES MUSEUM', subtitle: 'The Roag Best collection'
   }
 ];
 
