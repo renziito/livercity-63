@@ -356,124 +356,43 @@ function venueLocation(v: Venue): LocationInfo {
   };
 }
 
-function buildFacade(parent: THREE.Group, v: Venue, colliders: THREE.Box3[], origin: THREE.Vector3) {
+function buildFacade(parent: THREE.Group, v: Venue, _colliders: THREE.Box3[], origin: THREE.Vector3) {
+  // The continuous Victorian shell is the actual building. Venue-specific details
+  // are mounted directly against its street-facing wall; never create a second
+  // full-size box behind the frontage (the old duplicate read as a pasted sticker).
   const building = new THREE.Group();
-  building.name = v.name + ' · Mathew Street frontage';
+  building.name = v.name + ' · integrated street frontage';
   building.position.set(origin.x + v.x, 0, origin.z + v.side * 11.2);
-  const front = -v.side * 4.8;
-  const depth = 9.2;
-  const wallZ = v.side * 0.2;
-  const body = box(building, 0, v.height / 2, wallZ, v.width, v.height, depth, v.brick, brickMaterial(v.brick));
-  body.name = v.name + ' masonry';
-  box(building, 0, v.height - 0.22, wallZ, v.width + 0.5, 0.42, depth + 0.5, '#403a34');
-  box(building, 0, 3.65, front, v.width - 0.8, 0.28, 0.28, '#d0b58a');
-  box(building, 0, 3.88, front - v.side * 0.08, v.width - 1.1, 0.09, 0.34, '#ead8b7');
-  box(building, 0, 0.38, front, v.width - 0.4, 0.22, 0.3, '#3c3430');
 
-  // Ground-floor shopfront: recessed dark entrance, glazed display windows and timber framing.
-  box(building, 0, 1.75, front - v.side * 0.12, v.width - 2.4, 3.0, 0.18, '#26383a');
-  box(building, 0, 1.75, front - v.side * 0.24, 1.35, 2.7, 0.08, '#ffffff', new THREE.MeshStandardMaterial({
-    color: '#ffffff', map: windowTexture, roughness: 0.2, metalness: 0.18, emissive: '#8a7659', emissiveMap: windowTexture, emissiveIntensity: 0.16
-  }));
-  box(building, -v.width * 0.29, 1.75, front - v.side * 0.24, 1.8, 2.7, 0.08, '#ffffff', new THREE.MeshStandardMaterial({ color: '#ffffff', map: windowTexture, roughness: 0.2, metalness: 0.18, emissive: '#8a7659', emissiveMap: windowTexture, emissiveIntensity: 0.16 }));
-  box(building, v.width * 0.29, 1.75, front - v.side * 0.24, 1.8, 2.7, 0.08, '#ffffff', new THREE.MeshStandardMaterial({ color: '#ffffff', map: windowTexture, roughness: 0.2, metalness: 0.18, emissive: '#8a7659', emissiveMap: windowTexture, emissiveIntensity: 0.16 }));
-  box(building, 0, 1.75, front - v.side * 0.34, 0.13, 3.0, 0.16, '#b78b58');
-  box(building, -v.width * 0.18, 1.75, front - v.side * 0.34, 0.13, 3.0, 0.16, '#b78b58');
-  box(building, v.width * 0.18, 1.75, front - v.side * 0.34, 0.13, 3.0, 0.16, '#b78b58');
-
-  // Upper-floor windows, lintels and stone details.
-  const floors = Math.max(1, Math.floor((v.height - 4.8) / 3.5));
-  for (let floor = 0; floor < floors; floor++) {
-    const y = 7.35 + floor * 3.35;
-    for (const x of [-v.width * 0.29, 0, v.width * 0.29]) {
-      box(building, x, y, front, 1.65, 2.05, 0.16, '#293c40');
-      box(building, x, y, front - v.side * 0.11, 1.32, 1.72, 0.07, '#ffffff', new THREE.MeshStandardMaterial({ color: '#ffffff', map: windowTexture, roughness: 0.22, metalness: 0.14 }));
-      box(building, x, y - 1.13, front - v.side * 0.16, 1.9, 0.16, 0.28, '#c4ad89');
-      box(building, x, y + 1.13, front - v.side * 0.16, 1.9, 0.16, 0.28, '#c4ad89');
-    }
-  }
-
-  // Cornice, pilasters, signboard and warm wall lights.
-  for (const x of [-v.width / 2 + 0.45, v.width / 2 - 0.45]) {
-    box(building, x, v.height / 2, front - v.side * 0.12, 0.55, v.height, 0.34, '#c0a27b');
-    box(building, x, v.height + 0.16, front - v.side * 0.12, 0.9, 0.28, 0.48, '#d1b78f');
-  }
-  // Upper-floor stone string courses, sills and a deep roof cornice add age and depth.
-  for (const y of [4.95, v.height - 1.05]) {
-    box(building, 0, y, front - v.side * 0.13, v.width + 0.3, 0.16, 0.42, '#b9a487');
-    box(building, 0, y - 0.15, front - v.side * 0.13, v.width + 0.12, 0.07, 0.35, '#796a59');
-  }
-  box(building, 0, v.height + 0.12, wallZ, v.width + 0.8, 0.32, depth + 0.7, '#51453d');
-  box(building, 0, v.height + 0.32, wallZ, v.width + 0.4, 0.12, depth + 0.4, '#c0a98b');
-
-  // Reference facades replace the generic pub/shop treatment where we have street-photo evidence.
+  // The shared shell's street-facing plane is 4.6 units from its centre.
+  // Photo-based facade parts use small negative offsets from "front", so bring
+  // their local datum inward to make their geometry intersect the masonry.
+  const front = -v.side * 3.45;
   const hasReferenceFacade = applyReferenceFacade(building, v, front);
+
   if (!hasReferenceFacade) {
+    // Subtle fascia for the few unreferenced buildings; it sits in the wall,
+    // rather than floating in front of a separate facade plane.
     const sign = makeSign(v.sign, v.subtitle, Math.min(v.width - 1.2, 8.4));
-    // Raised pub/shop fascia: the sign sits clearly above the timber support beam.
-    const signBeam = box(building, 0, 4.45, front - v.side * 0.42, Math.min(v.width - 0.6, 9.2), 0.18, 0.42, '#3a3028');
-    signBeam.castShadow = true;
-    for (const bracketX of [-Math.min(v.width * 0.34, 3.2), Math.min(v.width * 0.34, 3.2)]) {
-      box(building, bracketX, 4.76, front - v.side * 0.42, 0.16, 0.55, 0.18, '#3a3028');
-    }
-    sign.position.set(0, 5.82, front - v.side * 0.48);
+    const beam = box(building, 0, 4.45, -v.side * 4.62, Math.min(v.width - 0.6, 9.2), 0.18, 0.16, '#3a3028');
+    beam.castShadow = true;
+    sign.position.set(0, 5.1, -v.side * 4.62);
     if (v.side > 0) sign.rotation.y = Math.PI;
     building.add(sign);
-    for (const x of [-v.width * 0.34, v.width * 0.34]) {
-      const fixture = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.24, 0.3), mat('#d8ad68', 0.45, 0.45));
-      fixture.position.set(x, 4.15, front - v.side * 0.75);
-      building.add(fixture);
-      const glow = new THREE.Mesh(new THREE.SphereGeometry(0.105, 10, 8), new THREE.MeshStandardMaterial({ color: '#ffe2a8', emissive: '#ffb85f', emissiveIntensity: 1.8 }));
-      glow.position.set(x, 4.05, front - v.side * 0.9);
-      building.add(glow);
-    }
-
-    // Generic frontage only for venues without a dedicated photo-based facade.
-    const awningColor = v.id === 'erics' ? '#252525'
-      : v.id === 'cavern' ? '#a32e2c' : '#713a32';
-    const canopy = makeStripedAwning(v.width - 1.1, awningColor, v.side);
-    canopy.position.set(0, 3.25, front - v.side * 0.82);
-    if (v.side > 0) canopy.rotation.y = Math.PI;
-    building.add(canopy);
-    const door = box(building, 0, 1.45, front - v.side * 0.42, 1.0, 2.65, 0.14, '#302622', mat('#302622', 0.42));
-    door.castShadow = true;
-    box(building, 0, 2.72, front - v.side * 0.52, 1.15, 0.12, 0.22, '#bd9c68');
-    const handle = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), mat('#d6ad68', 0.25, 0.75));
-    handle.position.set(0.34, 1.42, front - v.side * 0.56);
-    building.add(handle);
-    const poster = makePoster(v.sign, v.subtitle, v.id === 'erics' ? '#a43e36' : '#a97843');
-    poster.position.set(-v.width * 0.39, 1.92, front - v.side * 0.4);
-    if (v.side > 0) poster.rotation.y = Math.PI;
-    building.add(poster);
-  }
-  // Cast-iron rainwater downpipes and brackets at the outside corners.
-  for (const x of [-v.width / 2 + 0.28, v.width / 2 - 0.28]) {
-    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, v.height, 8), mat('#343b39', 0.48, 0.38));
-    pipe.position.set(x, v.height / 2, front + v.side * 0.55);
-    building.add(pipe);
-    for (const y of [2.2, 6.5, 10.5]) {
-      const bracket = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.025, 5, 10), mat('#55534c', 0.5, 0.3));
-      bracket.rotation.x = Math.PI / 2;
-      bracket.position.set(x, y, front + v.side * 0.55);
-      building.add(bracket);
-    }
+    const awning = makeStripedAwning(v.width - 1.1, '#713a32', v.side);
+    awning.position.set(0, 3.25, -v.side * 4.72);
+    if (v.side > 0) awning.rotation.y = Math.PI;
+    building.add(awning);
   }
 
   parent.add(building);
 
-  const minZ = Math.min(building.position.z - depth / 2, building.position.z + depth / 2);
-  const maxZ = Math.max(building.position.z - depth / 2, building.position.z + depth / 2);
-  colliders.push(new THREE.Box3(
-    new THREE.Vector3(building.position.x - v.width / 2 - 0.2, 0, minZ - 0.2),
-    new THREE.Vector3(building.position.x + v.width / 2 + 0.2, v.height + 0.6, maxZ + 0.2)
-  ));
-
   const trigger = new THREE.Group();
   trigger.name = 'Interaction · ' + v.name;
-  trigger.position.set(origin.x + v.x, 0, origin.z + v.side * 5.4);
+  trigger.position.set(origin.x + v.x, 0, origin.z + v.side * 5.25);
   trigger.userData.interactionId = v.id;
   trigger.userData.prompt = 'EXPLORAR ' + v.name.toUpperCase();
-  trigger.userData.lookAt = new THREE.Vector3(origin.x + v.x, 2.5, building.position.z + front);
+  trigger.userData.lookAt = new THREE.Vector3(origin.x + v.x, 2.5, building.position.z - v.side * 4.6);
   trigger.userData.location = venueLocation(v);
   parent.add(trigger);
   return trigger;
@@ -549,14 +468,14 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
   const cobble = createCobbleTexture();
   cobble.repeat.set(8, 2);
   const pavingMaterial = new THREE.MeshStandardMaterial({ color: '#ffffff', map: cobble, bumpMap: cobble, bumpScale: 0.18, roughness: 0.88, metalness: 0.035 });
-  const paving = new THREE.Mesh(new THREE.PlaneGeometry(140, 14.4), pavingMaterial);
+  const paving = new THREE.Mesh(new THREE.PlaneGeometry(140, 10.4), pavingMaterial);
   paving.rotation.x = -Math.PI / 2;
   paving.position.set(origin.x, 0, origin.z);
   paving.receiveShadow = true;
   area.add(paving);
   const centreTexture = createCobbleTexture();
   centreTexture.repeat.set(10, 2.5);
-  const centre = new THREE.Mesh(new THREE.PlaneGeometry(136, 9.4), new THREE.MeshStandardMaterial({ color: '#ffffff', map: centreTexture, bumpMap: centreTexture, bumpScale: 0.2, roughness: 0.78, metalness: 0.04 }));
+  const centre = new THREE.Mesh(new THREE.PlaneGeometry(136, 6.2), new THREE.MeshStandardMaterial({ color: '#ffffff', map: centreTexture, bumpMap: centreTexture, bumpScale: 0.2, roughness: 0.78, metalness: 0.04 }));
   centre.rotation.x = -Math.PI / 2;
   centre.position.set(origin.x, 0.025, origin.z);
   centre.receiveShadow = true;
@@ -565,14 +484,14 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
   // Kerbs, drainage strips and subtle paving joints.
   for (const side of [-1, 1]) {
     const kerb = new THREE.Mesh(new THREE.BoxGeometry(140, 0.18, 0.34), mat('#a69d8d', 0.94));
-    kerb.position.set(origin.x, 0.09, origin.z + side * 4.7);
+    kerb.position.set(origin.x, 0.09, origin.z + side * 3.25);
     area.add(kerb);
-    const footpath = new THREE.Mesh(new THREE.PlaneGeometry(140, 2.1), new THREE.MeshStandardMaterial({ color: '#b6ad9c', roughness: 0.94, bumpMap: cobble, bumpScale: 0.045 }));
+    const footpath = new THREE.Mesh(new THREE.PlaneGeometry(140, 1.65), new THREE.MeshStandardMaterial({ color: '#b6ad9c', roughness: 0.94, bumpMap: cobble, bumpScale: 0.045 }));
     footpath.rotation.x = -Math.PI / 2;
-    footpath.position.set(origin.x, 0.035, origin.z + side * 5.75);
+    footpath.position.set(origin.x, 0.035, origin.z + side * 4.12);
     area.add(footpath);
     for (let x = -66; x <= 66; x += 4) {
-      const joint = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.025, 2.05), mat('#888276'));
+      const joint = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.025, 1.6), mat('#888276'));
       joint.position.set(origin.x + x, 0.055, origin.z + side * 5.75);
       area.add(joint);
     }
@@ -667,16 +586,16 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
     wall.receiveShadow = true;
     area.add(wall);
     colliders.push(new THREE.Box3(
-      new THREE.Vector3(origin.x + x - 0.35, 0, origin.z - 9),
-      new THREE.Vector3(origin.x + x + 0.35, 7, origin.z + 9)
+      new THREE.Vector3(origin.x + x - 0.35, 0, origin.z - 5.6),
+      new THREE.Vector3(origin.x + x + 0.35, 7, origin.z + 5.6)
     ));
   }
 
   // Low invisible side barriers prevent leaving the passage through gaps between façades.
   for (const side of [-1, 1]) {
     colliders.push(new THREE.Box3(
-      new THREE.Vector3(origin.x - 70, 0, origin.z + side * 8.85 - 0.25),
-      new THREE.Vector3(origin.x + 70, 8, origin.z + side * 8.85 + 0.25)
+      new THREE.Vector3(origin.x - 70, 0, origin.z + side * 5.35 - 0.2),
+      new THREE.Vector3(origin.x + 70, 8, origin.z + side * 5.35 + 0.2)
     ));
   }
 
@@ -701,11 +620,11 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
   // The player enters from North John Street and walks into Mathew Street.
   const spawnPosition = new THREE.Vector3(origin.x - 65, 0, origin.z);
   const walkableSegments: WalkableSegment[] = [{
-    ax: origin.x - 68, az: origin.z, bx: origin.x + 68, bz: origin.z, halfWidth: 4.35
+    ax: origin.x - 68, az: origin.z, bx: origin.x + 68, bz: origin.z, halfWidth: 3.0
   }, {
-    ax: origin.x - 68, az: origin.z - 5.75, bx: origin.x + 68, bz: origin.z - 5.75, halfWidth: 1.0
+    ax: origin.x - 68, az: origin.z - 4.12, bx: origin.x + 68, bz: origin.z - 4.12, halfWidth: 0.78
   }, {
-    ax: origin.x - 68, az: origin.z + 5.75, bx: origin.x + 68, bz: origin.z + 5.75, halfWidth: 1.0
+    ax: origin.x - 68, az: origin.z + 4.12, bx: origin.x + 68, bz: origin.z + 4.12, halfWidth: 0.78
   }];
 
   parent.add(area);
