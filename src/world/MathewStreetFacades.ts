@@ -73,102 +73,81 @@ function addNeon(parent: THREE.Group, text: string, x: number, y: number, z: num
 }
 
 function addArchedCavern(parent: THREE.Group, width: number, front: number, side: number) {
-  // Reference-matched reconstruction of the current Cavern Club entrance:
-  // brick surround, recessed black doorway, red/yellow arched neon fascia,
-  // and the distinctive black vertical signboards on both jambs.
-  const face = front - side * 0.72;
+  // Photo-matched entrance: red neon arch, yellow inner trim, brick piers,
+  // black vertical signboards and a recessed dark cellar doorway.
   const brick = material('#8d4031', 0.94);
-  const brickDark = material('#60352d', 0.96);
-  const black = material('#080b0d', 0.92);
-  const red = material('#e43b3e', 0.34, 0.24);
-  const yellow = material('#f2c34e', 0.3, 0.3);
+  const brickShadow = material('#5f3028', 0.98);
+  const black = material('#080b0d', 0.94);
+  const warmYellow = material('#f3c84b', 0.24, 0.28);
+  const frontZ = front - side * 0.86;
 
-  // Brick piers are part of the masonry portal, not floating display panels.
-  for (const x of [-2.72, 2.72]) {
-    const pier = new THREE.Mesh(new THREE.BoxGeometry(0.58, 5.25, 0.72), brick);
-    pier.position.set(x, 2.63, face);
+  for (const x of [-2.85, 2.85]) {
+    const pier = new THREE.Mesh(new THREE.BoxGeometry(0.66, 5.35, 0.72), brick);
+    pier.position.set(x, 2.68, frontZ);
     pier.castShadow = true;
     pier.receiveShadow = true;
     parent.add(pier);
     for (let row = 0; row < 9; row++) {
-      const course = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.035, 0.74), brickDark);
-      course.position.set(x, 0.42 + row * 0.56, face - side * 0.37);
-      parent.add(course);
+      const joint = new THREE.Mesh(new THREE.BoxGeometry(0.67, 0.035, 0.74), brickShadow);
+      joint.position.set(x, 0.42 + row * 0.57, frontZ - side * 0.37);
+      parent.add(joint);
     }
   }
 
-  // Dark arched recess reads as an actual cellar opening.
-  const opening = new THREE.Shape();
-  opening.moveTo(-2.35, 0); opening.lineTo(-2.35, 2.72);
-  opening.quadraticCurveTo(-2.35, 4.72, 0, 4.72);
-  opening.quadraticCurveTo(2.35, 4.72, 2.35, 2.72);
-  opening.lineTo(2.35, 0); opening.closePath();
-  const recess = new THREE.Mesh(new THREE.ShapeGeometry(opening), black);
-  recess.position.set(0, 0.28, front - side * 1.08);
-  if (side > 0) recess.rotation.y = Math.PI;
+  const recess = new THREE.Mesh(new THREE.BoxGeometry(4.75, 3.85, 0.18), black);
+  recess.position.set(0, 1.98, frontZ - side * 0.42);
   parent.add(recess);
+  const inner = new THREE.Mesh(new THREE.BoxGeometry(4.18, 3.35, 0.055),
+    new THREE.MeshBasicMaterial({ color: '#351416', side: THREE.DoubleSide }));
+  inner.position.set(0, 1.9, frontZ - side * 0.54);
+  parent.add(inner);
 
-  // Inner red-lit brick passage behind the open entrance doors.
-  const innerGlow = new THREE.Mesh(new THREE.PlaneGeometry(3.45, 2.55),
-    new THREE.MeshBasicMaterial({ color: '#5b171b', side: THREE.DoubleSide }));
-  innerGlow.position.set(0, 1.58, front - side * 0.96);
-  if (side > 0) innerGlow.rotation.y = Math.PI;
-  parent.add(innerGlow);
-
-  for (const x of [-0.92, 0.92]) {
-    const door = new THREE.Mesh(new THREE.BoxGeometry(1.48, 2.95, 0.14), black);
-    door.position.set(x, 1.52, front - side * 1.22);
+  for (const x of [-1.02, 1.02]) {
+    const door = new THREE.Mesh(new THREE.BoxGeometry(1.78, 3.18, 0.13), black);
+    door.position.set(x, 1.72, frontZ - side * 0.72);
     door.castShadow = true;
     parent.add(door);
-    const inset = new THREE.Mesh(new THREE.BoxGeometry(1.25, 2.68, 0.035), material('#171b1d'));
-    inset.position.set(x, 1.54, front - side * 1.31);
+    const inset = new THREE.Mesh(new THREE.BoxGeometry(1.52, 2.84, 0.035), material('#15191a'));
+    inset.position.set(x, 1.73, frontZ - side * 0.81);
     parent.add(inset);
-    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.32, 0.045), yellow);
-    handle.position.set(x + (x < 0 ? 0.48 : -0.48), 1.42, front - side * 1.36);
-    parent.add(handle);
   }
 
-  // Arched signboard: a solid burgundy plaque with a yellow outer trim and
-  // bright red lettering, matching the photographed Cavern Club entrance.
-  const signShape = new THREE.Shape();
-  signShape.moveTo(-2.58, 0); signShape.lineTo(-2.58, 0.52);
-  signShape.quadraticCurveTo(-2.58, 2.2, 0, 2.2);
-  signShape.quadraticCurveTo(2.58, 2.2, 2.58, 0.52);
-  signShape.lineTo(2.58, 0); signShape.closePath();
-  const sign = new THREE.Mesh(new THREE.ExtrudeGeometry(signShape, {
-    depth: 0.16, bevelEnabled: true, bevelSegments: 2, steps: 1,
-    bevelSize: 0.055, bevelThickness: 0.045
-  }), material('#351719', 0.72));
-  sign.position.set(0, 3.68, front - side * 1.35);
-  if (side > 0) sign.rotation.y = Math.PI;
-  sign.castShadow = true;
-  parent.add(sign);
+  const arch = new THREE.Shape();
+  arch.moveTo(-2.72, 0); arch.lineTo(-2.72, 0.82);
+  arch.quadraticCurveTo(-2.72, 2.45, 0, 2.45);
+  arch.quadraticCurveTo(2.72, 2.45, 2.72, 0.82);
+  arch.lineTo(2.72, 0); arch.closePath();
+  const plaque = new THREE.Mesh(new THREE.ExtrudeGeometry(arch, {
+    depth: 0.18, bevelEnabled: false, steps: 1
+  }), material('#2a1718', 0.7));
+  plaque.position.set(0, 3.78, frontZ - side * 0.95);
+  if (side > 0) plaque.rotation.y = Math.PI;
+  plaque.castShadow = true;
+  parent.add(plaque);
 
-  const trim = new THREE.Mesh(new THREE.TorusGeometry(2.42, 0.055, 8, 48, Math.PI),
-    yellow);
-  trim.position.set(0, 4.25, front - side * 1.55);
-  trim.rotation.z = Math.PI;
-  if (side > 0) trim.rotation.y = Math.PI;
-  parent.add(trim);
-  faceSign(parent, 'THE CAVERN', 'CLUB', 0, 4.68, front - side * 1.57,
-    4.5, 1.05, side, '#351719', '#f5c64d', '#f04443');
+  const archCurve = new THREE.QuadraticBezierCurve3(
+    new THREE.Vector3(-2.56, 4.63, frontZ - side * 1.16),
+    new THREE.Vector3(0, 6.12, frontZ - side * 1.16),
+    new THREE.Vector3(2.56, 4.63, frontZ - side * 1.16)
+  );
+  parent.add(new THREE.Mesh(new THREE.TubeGeometry(archCurve, 36, 0.075, 8, false), warmYellow));
+  faceSign(parent, 'THE CAVERN', 'CLUB', 0, 4.92, frontZ - side * 1.18,
+    4.9, 0.95, side, '#2a1718', '#f1c94d', '#f12b32');
 
-  // Tall black enamel side panels with vertical cream lettering.
-  for (const x of [-2.62, 2.62]) {
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.48, 3.35, 0.2), black);
-    post.position.set(x, 2.28, front - side * 1.48);
-    parent.add(post);
-    faceSign(parent, 'THE CAVERN', 'CLUB', x, 2.28, front - side * 1.61,
-      0.36, 3.05, side, '#080b0d', '#f4ead8', '#080b0d').rotation.z = Math.PI / 2;
+  for (const x of [-2.72, 2.72]) {
+    const column = new THREE.Mesh(new THREE.BoxGeometry(0.48, 3.48, 0.22), black);
+    column.position.set(x, 2.28, frontZ - side * 1.12);
+    parent.add(column);
+    faceSign(parent, 'THE CAVERN', 'CLUB', x, 2.28, frontZ - side * 1.26,
+      0.38, 3.12, side, '#080b0d', '#f5f0e5', '#080b0d').rotation.z = Math.PI / 2;
   }
 
-  // Red-brown brick header and threshold complete the continuous façade.
-  const lintel = new THREE.Mesh(new THREE.BoxGeometry(5.85, 0.42, 0.72), brick);
-  lintel.position.set(0, 5.22, face);
-  lintel.castShadow = true;
-  parent.add(lintel);
-  const threshold = new THREE.Mesh(new THREE.BoxGeometry(4.55, 0.09, 0.3), yellow);
-  threshold.position.set(0, 0.06, front - side * 1.46);
+  const header = new THREE.Mesh(new THREE.BoxGeometry(6.1, 0.42, 0.72), brick);
+  header.position.set(0, 5.36, frontZ);
+  header.castShadow = true;
+  parent.add(header);
+  const threshold = new THREE.Mesh(new THREE.BoxGeometry(4.85, 0.1, 0.34), warmYellow);
+  threshold.position.set(0, 0.07, frontZ - side * 1.18);
   parent.add(threshold);
 }
 

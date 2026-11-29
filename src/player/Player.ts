@@ -23,10 +23,10 @@ export class Player {
   private interactionLookUntil = 0;
   private readonly radius = 0.42;
   private readonly cameraRaycaster = new THREE.Raycaster();
-  private readonly cameraDesiredDistance = 3.8;
+  private readonly cameraDesiredDistance = 6.2;
   private readonly cameraClearance = 0.38;
   private readonly cameraFloorHeight = 0.72;
-  private cameraCurrentDistance = 3.8;
+  private cameraCurrentDistance = 6.2;
 
   constructor(
     private scene: THREE.Scene,
@@ -66,9 +66,9 @@ export class Player {
 
     for (const side of [-1, 1]) {
       const arm = new THREE.Group();
-      arm.position.set(side * 0.27, 1.34, 0);
+      arm.position.set(side * 0.205, 1.32, 0);
       const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.39, 3, 7), jacket);
-      sleeve.position.y = -0.23;
+      sleeve.position.y = -0.20;
       sleeve.rotation.z = side * -0.12;
       sleeve.castShadow = true;
       arm.add(sleeve);
