@@ -186,15 +186,15 @@ function addFlaresWall(parent: THREE.Group, width: number, front: number, side: 
   panel(parent, -width * 0.31, 5.9, front - side * 1.18, width * 0.72, 1.05, 0.3, '#e9e7df');
   faceSign(parent, 'FESTIVAL', 'FOOD & DRINK', -width * 0.31, 5.9, front - side * 1.35, width * 0.68, 0.84, side, '#e9e7df', '#a52d3a', '#222222');
   // Central dark masonry pier carries the actual Liverpool's Wall of Fame.
-  panel(parent, width * 0.22, 3.55, front - side * 0.82, width * 0.17, 7.0, 0.62, '#202526');
-  panel(parent, width * 0.17, 5.8, front - side * 1.18, width * 0.2, 2.0, 0.12, '#182022');
-  faceSign(parent, "LIVERPOOL'S", 'WALL OF FAME', width * 0.22, 6.05, front - side * 1.3, width * 0.19, 1.05, side, '#182022', '#e5d1a0', '#a9894e');
+  panel(parent, width * 0.09, 3.55, front - side * 0.82, width * 0.17, 7.0, 0.62, '#202526');
+  panel(parent, width * 0.09, 5.8, front - side * 1.18, width * 0.2, 2.0, 0.12, '#182022');
+  faceSign(parent, "LIVERPOOL'S", 'WALL OF FAME', width * 0.09, 6.05, front - side * 1.3, width * 0.19, 1.05, side, '#182022', '#e5d1a0', '#a9894e');
   // Gold commemorative discs in four narrow columns, individually mounted on the pier.
   for (let row = 0; row < 8; row++) {
     for (let col = 0; col < 4; col++) {
       const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.075, 28), new THREE.MeshStandardMaterial({ color: '#b99a5e', metalness: 0.82, roughness: 0.28 }));
       disc.rotation.x = Math.PI / 2;
-      disc.position.set(width * 0.085 + (col - 1.5) * 0.38, 5.0 - row * 0.57, front - side * 1.3);
+      disc.position.set(width * 0.09 + (col - 1.5) * 0.38, 5.0 - row * 0.57, front - side * 1.3);
       parent.add(disc);
       const boss = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.08, 16), material('#e2c27c', 0.35, 0.72));
       boss.rotation.x = Math.PI / 2; boss.position.copy(disc.position); boss.position.z -= side * 0.055; parent.add(boss);
