@@ -23,6 +23,7 @@ export class Player {
   private interactionLookUntil = 0;
   private readonly radius = 0.42;
   private readonly cameraRaycaster = new THREE.Raycaster();
+  private pedestrianCollisions: Array<{ x: number; z: number; radius: number }> = [];
   private readonly cameraDesiredDistance = 6.2;
   private readonly cameraClearance = 0.38;
   private readonly cameraFloorHeight = 0.72;
@@ -259,7 +260,8 @@ export class Player {
     this.camera.lookAt(target);
   }
 
-  update(dt: number) {
+  update(dt: number, pedestrianCollisions: Array<{ x: number; z: number; radius: number }> = []) {
+    this.pedestrianCollisions = pedestrianCollisions;
     if (!this.enabled) return;
 
     const forward = this.keys.has('w') || this.keys.has('arrowup') || this.moveTouch.has('forward');
@@ -328,12 +330,19 @@ export class Player {
   }
 
   private collides(x: number, z: number) {
-    return this.colliders.some((box) =>
+    const hitsBuilding = this.colliders.some((box) =>
       x > box.min.x - this.radius &&
       x < box.max.x + this.radius &&
       z > box.min.z - this.radius &&
       z < box.max.z + this.radius
     );
+    if (hitsBuilding) return true;
+    return this.pedestrianCollisions.some((pedestrian) => {
+      const minimumDistance = this.radius + pedestrian.radius + 0.035;
+      const dx = x - pedestrian.x;
+      const dz = z - pedestrian.z;
+      return dx * dx + dz * dz < minimumDistance * minimumDistance;
+    });
   }
 
   lookAtInteraction(target: THREE.Vector3) {
