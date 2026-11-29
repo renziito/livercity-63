@@ -320,10 +320,10 @@ const venueData: Venue[] = [
   },
   {
     id: 'remeniss', name: "Remeniss 90's Bar", shortName: "REMENISS 90'S",
-    address: 'Mathew Street, Liverpool L2 6RE, Reino Unido',
-    description: "Pub de música y ambiente nocturno en Mathew Street.",
-    historicalNote: "Remeniss 90's Bar aparece en el plano de establecimientos de Mathew Street.",
-    x: 25, side: -1, width: 10, height: 12, brick: '#315341', sign: "REMENISS 90'S", subtitle: '90s music bar'
+    address: '20 Mathew Street, Liverpool L2 6RE, Reino Unido',
+    description: "Bar de música de los años 90 en una amplia fachada victoriana de ladrillo en Mathew Street.",
+    historicalNote: "La fachada de Remeniss destaca por su edificio de ladrillo de varias plantas, ventanales oscuros y entrada central.",
+    x: 25, side: -1, width: 16, height: 16, brick: '#754b3c', sign: "REMENISS", subtitle: "90'S BAR"
   },
   {
     id: 'beatles-gift-shop-end', name: 'Beatles Gift Shop', shortName: 'BEATLES GIFT SHOP',
