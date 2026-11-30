@@ -693,8 +693,8 @@ export function buildCity() {
 
   const mathewVenueIds = new Set([
     'cavern', 'cavern-pub', 'erics', 'flanagans-apple', 'beatles-museum',
-    'beatles-shop', 'grapes', 'hard-days-night-shop', 'sgt-peppers',
-    'beatles-gift-shop-end',
+    'beatles-shop', 'grapes', 'flares', 'hard-days-night-shop', 'sgt-peppers',
+    'beatles-gift-shop-entry', 'beatles-gift-shop-corner', 'beatles-gift-shop-end',
     'remeniss', 'wall-of-fame', 'cavern-restaurant', 'cavern-walks', 'white-star-pub'
   ]);
   LIVERPOOL_LOCATIONS.forEach((location, index) => {

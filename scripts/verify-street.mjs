@@ -74,7 +74,7 @@ if (street === 'mathew-street') {
   ok('InteractionRing glow component', has(ring, 'toneMapped') && has(ring, 'RingGeometry'));
   ok('ring added for venues + infill', has(ms, 'addInteractionRing(trigger') && has(ms, "name = 'Interaction · Mathew Street building'"));
   ok('ring added for makeLandmark', has(city, 'addInteractionRing(marker'));
-  ok('flares rendered', has(city, "'flares'") === false || !has(city, "'flares', 'hard-days-night-shop'"));
+  ok('no in-street makeLandmark boxes (flares/gift-shop excluded)', has(city, "'flares', 'hard-days-night-shop'") && has(city, "'beatles-gift-shop-entry', 'beatles-gift-shop-corner', 'beatles-gift-shop-end'"));
   ok('beatlesReason top message', has(ui, 'location-beatles') && has(indexHtml, 'location-beatles'));
   ok('photos priority own→curated→commons', has(venueMedia, 'own approved') || has(venueMedia, 'own') && has(venueMedia, 'searchCommonsPhotos'));
   ok('no empty photo block', has(ui, 'section.hidden = true') && notHas(indexHtml, 'gallery-empty'));
