@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { geoToWorld } from '../data/geography';
+import { addCharacterDetails } from './characterDetails';
 
 type Activity = 'walking' | 'photo' | 'approaching' | 'inside' | 'leaving';
 
@@ -197,6 +198,10 @@ export class MathewStreetNPCs {
       legs.push(leg);
       root.add(leg);
     }
+
+    addCharacterDetails(root, {
+      skin, coat, hair, flatCap: index % 3 === 0 && !isFemale
+    });
 
     const phone = new THREE.Group();
     const phoneBody = new THREE.Mesh(

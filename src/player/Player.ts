@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { isWalkableAt, type WalkableSegment } from '../world/navigation';
+import { addCharacterDetails } from '../world/characterDetails';
 
 type MoveKey = 'forward' | 'back' | 'left' | 'right';
 
@@ -95,6 +96,8 @@ export class Player {
       this.legs.push(leg);
       this.group.add(leg);
     }
+
+    addCharacterDetails(this.group, { skin, coat: jacket, hair, flatCap: true });
 
     this.group.position.set(0, 0, 0);
     this.group.rotation.y = 0;

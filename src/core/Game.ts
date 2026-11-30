@@ -6,11 +6,17 @@ import { MissionManager } from '../missions/MissionManager';
 import { UI } from '../ui/UI';
 import { LIVERPOOL_LOCATIONS } from '../data/locations';
 import { MathewStreetNPCs } from '../world/MathewStreetNPCs';
+import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
 export class Game {
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 1000);
   renderer: THREE.WebGLRenderer;
+  composer: EffectComposer;
   player: Player;
   missions: MissionManager;
   ui: UI;
@@ -19,6 +25,7 @@ export class Game {
   started = false;
   private city: ReturnType<typeof buildCity>;
   private pedestrians: MathewStreetNPCs;
+  private sun: THREE.DirectionalLight;
 
   private resize = () => {
     const width = window.visualViewport?.width ?? window.innerWidth;
@@ -27,6 +34,7 @@ export class Game {
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth <= 700 ? 1.25 : 1.7));
+    this.composer.setSize(width, height);
   };
 
   constructor(canvas: HTMLCanvasElement) {
@@ -37,6 +45,12 @@ export class Game {
     });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth <= 700 ? 1.25 : 1.7));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.composer = new EffectComposer(this.renderer);
+    this.composer.addPass(new RenderPass(this.scene, this.camera));
+    this.composer.addPass(new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight), 0.42, 0.55, 0.82
+    ));
+    this.composer.addPass(new OutputPass());
     this.renderer.shadowMap.enabled = window.innerWidth > 700;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -46,17 +60,34 @@ export class Game {
     this.scene.background = new THREE.Color('#aab8b5');
     this.scene.fog = new THREE.Fog('#aab8b5', 145, 430);
     this.camera.position.set(0, 5, 9);
-    this.scene.add(new THREE.HemisphereLight('#e6e9df', '#4c4a43', 1.45));
 
-    const sun = new THREE.DirectionalLight('#f7d9ad', 2.45);
-    sun.position.set(-18, 30, 14);
+    // CC0 overcast HDRI from Poly Haven gives soft, believable outdoor light.
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    const hdriUrl = `${import.meta.env.BASE_URL}assets/hdri/kloofendal_overcast_1k.hdr`;
+    new HDRLoader().load(hdriUrl, (texture) => {
+      const envMap = pmrem.fromEquirectangular(texture).texture;
+      this.scene.environment = envMap;
+      texture.dispose();
+      pmrem.dispose();
+    });
+
+    // The HDRI supplies most ambient light; keep a small fill for open doorways.
+    this.scene.add(new THREE.HemisphereLight('#dfe6e2', '#5a5248', 0.35));
+
+    const sun = new THREE.DirectionalLight('#ffe4bd', 2.1);
     sun.castShadow = window.innerWidth > 700;
-    sun.shadow.mapSize.set(1024, 1024);
-    sun.shadow.camera.left = -35;
-    sun.shadow.camera.right = 35;
-    sun.shadow.camera.top = 35;
-    sun.shadow.camera.bottom = -35;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -28;
+    sun.shadow.camera.right = 28;
+    sun.shadow.camera.top = 28;
+    sun.shadow.camera.bottom = -28;
+    sun.shadow.camera.near = 1;
+    sun.shadow.camera.far = 90;
+    sun.shadow.bias = -0.0003;
+    sun.shadow.normalBias = 0.03;
+    this.sun = sun;
     this.scene.add(sun);
+    this.scene.add(sun.target);
 
     const city = buildCity();
     this.city = city;
@@ -146,6 +177,11 @@ export class Game {
   private animate = () => {
     requestAnimationFrame(this.animate);
     const dt = Math.min(this.clock.getDelta(), 0.05);
+    // Keep the shadow frustum around the player instead of the world origin.
+    const here = this.player.getPosition();
+    this.sun.position.set(here.x - 18, 30, here.z + 14);
+    this.sun.target.position.copy(here);
+    this.sun.target.updateMatrixWorld();
     this.pedestrians.update(dt);
     if (this.started) {
       this.player.update(dt, this.pedestrians.getCollisionCircles());
@@ -154,6 +190,6 @@ export class Game {
       this.ui.updateMap(this.player.getPosition(), this.missions.target, this.missions.stage);
       this.ui.refresh();
     }
-    this.renderer.render(this.scene, this.camera);
+    this.composer.render();
   };
 }

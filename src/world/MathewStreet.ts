@@ -3,6 +3,7 @@ import { geoToWorld } from '../data/geography';
 import type { LocationInfo } from '../data/locations';
 import type { WalkableSegment } from './navigation';
 import { applyReferenceFacade } from './MathewStreetFacades';
+import { brickMaterial as pbrBrickMaterial, pavingMaterial } from './pbrTextures';
 
 const mat = (color: string, roughness = 0.82, metalness = 0) =>
   new THREE.MeshStandardMaterial({ color, roughness, metalness });
@@ -120,19 +121,7 @@ function createWindowTexture() {
 }
 
 const windowTexture = createWindowTexture();
-const brickTextures = new Map<string, THREE.CanvasTexture>();
-function brickMaterial(color: string) {
-  let texture = brickTextures.get(color);
-  if (!texture) {
-    texture = createBrickTexture(color);
-    brickTextures.set(color, texture);
-  }
-  texture.repeat.set(2.5, 3.8);
-  return new THREE.MeshStandardMaterial({
-    color: '#ffffff', map: texture, bumpMap: texture, bumpScale: 0.11,
-    roughness: 0.96, metalness: 0.015
-  });
-}
+const brickMaterial = pbrBrickMaterial;
 
 function box(parent: THREE.Group, x: number, y: number, z: number, w: number, h: number, d: number, color: string, material?: THREE.Material) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material ?? mat(color));
@@ -589,13 +578,7 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
 
   // Mathew Street is one continuous pedestrian carriageway: no raised kerbs,
   // no pavements and no separate sidewalk strips.
-  const cobble = createCobbleTexture();
-  cobble.repeat.set(10, 3.4);
-  const pavingMaterial = new THREE.MeshStandardMaterial({
-    color: '#ffffff', map: cobble, bumpMap: cobble, bumpScale: 0.16,
-    roughness: 0.86, metalness: 0.025
-  });
-  const paving = new THREE.Mesh(new THREE.PlaneGeometry(140, 6.0), pavingMaterial);
+  const paving = new THREE.Mesh(new THREE.PlaneGeometry(140, 6.0), pavingMaterial());
   paving.rotation.x = -Math.PI / 2;
   paving.position.set(origin.x, 0, origin.z);
   paving.receiveShadow = true;
@@ -797,6 +780,24 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
         );
         glass.position.set(0, 1.98, frontZ - side * 0.15);
         infill.add(glass);
+
+        // Warm shop interior and simple glazing bars break up what would
+        // otherwise read as one flat green panel from the walking camera.
+        const glow = new THREE.Mesh(
+          new THREE.PlaneGeometry(glassWidth * 0.92, 2.0),
+          new THREE.MeshBasicMaterial({ color: '#6b4a2c', transparent: true, opacity: 0.55 })
+        );
+        glow.position.set(0, 1.98, frontZ + side * 0.04);
+        if (side > 0) glow.rotation.y = Math.PI;
+        infill.add(glow);
+        for (const dx of [-glassWidth * 0.24, glassWidth * 0.24]) {
+          const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.055, 2.2, 0.07), mat('#2b2925'));
+          mullion.position.set(dx, 1.98, frontZ - side * 0.20);
+          infill.add(mullion);
+        }
+        const transom = new THREE.Mesh(new THREE.BoxGeometry(glassWidth, 0.06, 0.07), mat('#2b2925'));
+        transom.position.set(0, 2.48, frontZ - side * 0.20);
+        infill.add(transom);
 
         if (rawWidth >= 2.7) {
           const doorWidth = Math.min(0.82, openingWidth * 0.34);
