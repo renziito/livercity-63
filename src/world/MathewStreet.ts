@@ -621,6 +621,59 @@ function lowerFacadeOpenings(venue: Venue): FacadeOpening[] {
   ];
 }
 
+function addCillaBlackStatue(parent: THREE.Group, x: number, z: number) {
+  const statue = new THREE.Group();
+  statue.name = 'Cilla Black · bronze statue';
+  statue.position.set(x, 0, z);
+  const bronze = new THREE.MeshStandardMaterial({ color: '#98764f', metalness: 0.72, roughness: 0.48 });
+
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.38, 0.12, 16), stoneMaterial('#6f6962'));
+  base.position.y = 0.06;
+  base.receiveShadow = true;
+  statue.add(base);
+
+  const dress = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.95, 12), bronze);
+  dress.position.y = 0.62;
+  dress.castShadow = true;
+  statue.add(dress);
+
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.34, 6, 10), bronze);
+  torso.position.y = 1.22;
+  torso.castShadow = true;
+  statue.add(torso);
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 12), bronze);
+  head.position.y = 1.58;
+  head.castShadow = true;
+  statue.add(head);
+
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.155, 14, 12), bronze);
+  hair.scale.set(1.08, 0.72, 1.02);
+  hair.position.y = 1.64;
+  hair.castShadow = true;
+  statue.add(hair);
+
+  for (const side of [-1, 1] as const) {
+    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.42, 5, 8), bronze);
+    arm.position.set(side * 0.2, 1.18, 0.02);
+    arm.rotation.z = side * 0.22;
+    arm.castShadow = true;
+    statue.add(arm);
+  }
+
+  statue.traverse(object => {
+    if (object instanceof THREE.Mesh) {
+      object.castShadow = true;
+      object.receiveShadow = true;
+    }
+  });
+  parent.add(statue);
+  return new THREE.Box3(
+    new THREE.Vector3(x - 0.42, 0, z - 0.42),
+    new THREE.Vector3(x + 0.42, 1.8, z + 0.42)
+  );
+}
+
 function addStreetLamp(parent: THREE.Group, x: number, z: number) {
   const group = new THREE.Group();
   group.position.set(x, 0, z);
@@ -908,14 +961,15 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
     ));
   });
 
-  // Continuous frontage: calculate gaps from the REAL shell widths (including
-  // the 0.65 m property expansion), fill edge gaps as well as inter-property gaps,
-  // and overlap masonry slightly so no hairline slits remain after rendering.
-  const infillTriggers: THREE.Object3D[] = [];
+  // Continuous frontage: fill real gaps between verified venue shells so the
+  // street reads as a continuous terrace. Generic infill buildings are visual
+  // only (no generic explore prompt) because they are not iconic venues or
+  // pubs; the north wall also starts later to avoid dead basic space at entry.
   for (const side of [-1, 1] as const) {
     const row = venueData.filter(v => v.side === side).sort((a, b) => a.x - b.x);
     const gaps: Array<{ left: number; right: number; previous: Venue | null; next: Venue | null }> = [];
-    let cursor = -69.55;
+    // North wall (side -1): start after entrance stretch to avoid dead frontage.
+    let cursor = side === -1 ? -46 : -69.55;
     let previous: Venue | null = null;
 
     for (const venue of row) {
@@ -1027,35 +1081,10 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
         new THREE.Vector3(infill.position.x - width / 2, 0, infill.position.z - depth / 2),
         new THREE.Vector3(infill.position.x + width / 2, height + 0.2, infill.position.z + depth / 2)
       ));
-
-      // Every building gets a glowing interaction circle in front of it.
-      // Filler shopfronts have no verified venue data, so the panel stays minimal
-      // and never invents a business name, photos or Beatles claims.
-      const trigger = new THREE.Group();
-      trigger.name = 'Interaction · Mathew Street building';
-      trigger.position.set(infill.position.x, 0, origin.z + side * 4.35);
-      trigger.userData.interactionId = 'mathew-street-building';
-      trigger.userData.prompt = 'EXPLORAR EDIFICIO';
-      trigger.userData.lookAt = new THREE.Vector3(infill.position.x, 2.5, infill.position.z - side * 3.2);
-      trigger.userData.location = {
-        id: 'mathew-street-building', name: 'Mathew Street', shortName: 'MATHEW STREET',
-        address: 'Mathew Street, Liverpool L2 6RE, Reino Unido',
-        lat: 53.40635 - (side * 4.35) / 111000, lon: -2.98725 + (infill.position.x - origin.x) / 66470,
-        description: 'Edificio del Cavern Quarter en Mathew Street. No tiene un local verificado asociado en LiverCity.',
-        historicalNote: 'Mathew Street es el núcleo del Cavern Quarter; muchas fachadas comerciales no están catalogadas individualmente.',
-        prompt: 'EXPLORAR', color: gap.previous?.brick ?? gap.next?.brick ?? '#805744',
-        streetViewHeading: side === -1 ? 90 : 270, streetViewPitch: 0, gallery: [],
-        world: { x: infill.position.x, z: infill.position.z }
-      } satisfies LocationInfo;
-      addInteractionRing(trigger, { color: gap.previous?.brick ?? gap.next?.brick ?? '#805744' })
-        .position.set(0, 0, -side * 1.25);
-      area.add(trigger);
-      infillTriggers.push(trigger);
     });
   }
 
   const interactables: THREE.Object3D[] = [];
-  interactables.push(...infillTriggers);
   const venueColliders: THREE.Box3[] = [];
   for (const venue of venueData) {
     interactables.push(buildFacade(area, venue, venueColliders, origin));
@@ -1065,9 +1094,57 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
   }
   colliders.push(...venueColliders);
 
+  // Historic street furniture and iconic statues (interactive).
+  const lennonX = origin.x - 50;
+  const lennonZ = origin.z - 1.9;
+  colliders.push(addLennonStatue(area, lennonX, lennonZ));
+  {
+    const t = new THREE.Group();
+    t.name = 'Interaction · John Lennon statue';
+    t.position.set(lennonX, 0, lennonZ + 1.35);
+    t.userData.interactionId = 'lennon-statue';
+    t.userData.prompt = 'EXPLORAR ESTATUA DE JOHN LENNON';
+    t.userData.lookAt = new THREE.Vector3(lennonX, 1.1, lennonZ);
+    t.userData.location = {
+      id: 'lennon-statue', name: 'Estatua de John Lennon', shortName: 'JOHN LENNON',
+      address: 'Mathew Street, Liverpool L2 6RE, Reino Unido',
+      lat: 53.40635 - (1.35 - 1.9) / 111000, lon: -2.98725 + (-50) / 66470,
+      description: 'Estatua de bronce de John Lennon en Mathew Street, junto al Cavern Wall of Fame.',
+      historicalNote: 'Escultor David Webster; inaugurada en 1997. John Lennon reclinado contra el muro, manos en bolsillos (no confundir con la estatua de Arthur Dooley).',
+      beatlesReason: 'John Lennon, cofundador de The Beatles, tocó cientos de veces en el Cavern Club; la estatua marca el corazón del Cavern Quarter.',
+      prompt: 'EXPLORAR', color: '#98764f', streetViewHeading: 180, streetViewPitch: 0, gallery: [],
+      world: { x: lennonX, z: lennonZ }
+    } satisfies LocationInfo;
+    addInteractionRing(t, { color: '#98764f' });
+    area.add(t);
+    interactables.push(t);
+  }
 
-  // Historic street furniture and the recognisable Lennon statue.
-  colliders.push(addLennonStatue(area, origin.x - 32.1, origin.z - 1.9));
+  const cillaX = origin.x - 22;
+  const cillaZ = origin.z + 1.8;
+  colliders.push(addCillaBlackStatue(area, cillaX, cillaZ));
+  {
+    const t = new THREE.Group();
+    t.name = 'Interaction · Cilla Black statue';
+    t.position.set(cillaX, 0, cillaZ - 1.25);
+    t.userData.interactionId = 'cilla-black-statue';
+    t.userData.prompt = 'EXPLORAR ESTATUA DE CILLA BLACK';
+    t.userData.lookAt = new THREE.Vector3(cillaX, 1.1, cillaZ);
+    t.userData.location = {
+      id: 'cilla-black-statue', name: 'Cilla Black', shortName: 'CILLA BLACK',
+      address: 'Mathew Street, Liverpool L2 6RE, Reino Unido',
+      lat: 53.40635 - (1.8 - 1.25) / 111000, lon: -2.98725 + (-22) / 66470,
+      description: 'Estatua de Cilla Black en Mathew Street, cerca del acceso original del Cavern Club.',
+      historicalNote: 'Cilla Black trabajó en el guardarropa del Cavern Club antes de su carrera musical; la estatua está cerca del acceso original del Cavern. Año de inauguración no afirmado sin fuente verificada.',
+      beatlesReason: 'Cilla Black fue descubierta en la escena del Cavern Club y tuvo vínculos cercanos con The Beatles y Brian Epstein en el Merseybeat de Liverpool.',
+      prompt: 'EXPLORAR', color: '#98764f', streetViewHeading: 0, streetViewPitch: 0, gallery: [],
+      world: { x: cillaX, z: cillaZ }
+    } satisfies LocationInfo;
+    addInteractionRing(t, { color: '#98764f' });
+    area.add(t);
+    interactables.push(t);
+  }
+
   addStreetLamp(area, origin.x - 42, origin.z + 1.25);
   addStreetLamp(area, origin.x - 4, origin.z + 2.35);
   addStreetLamp(area, origin.x + 36, origin.z - 1.25);

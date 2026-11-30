@@ -37,7 +37,7 @@ En `Venue`/`StreetVenue`: `x,side,width,height,brick,sign,subtitle,kerb` + los c
 
 ## Círculo glow + interacción (ya implementado)
 
-`src/world/InteractionRing.ts`: anillo suelo delante de fachada; `MeshBasicMaterial toneMapped=false` + `UnrealBloomPass` + pulso; **cada edificio**; `infill` y `makeLandmark`; trigger `interactionId,prompt,lookAt,location`; `Game.interactables` + `nearest` + **E**/botón + `lookAtInteraction`; `Player.updateCamera` con panel abierto. Edificios sin datos → `unknownBuildingLocation`.
+`src/world/InteractionRing.ts`: anillo suelo delante de fachada; `MeshBasicMaterial toneMapped=false` + `UnrealBloomPass` + pulso; **solo locales icónicos, pubs, estatuas/puntos verificados** reciben trigger+anillo; **no** prompts genéricos `EXPLORAR EDIFICIO` para edificios no icónicos/no pub; infill genérico es visual sin interacción. `makeLandmark` para locales verificados fuera de calle custom; `unknownBuildingLocation` solo si se necesita ficha mínima honesta explícita (no por defecto). trigger `interactionId,prompt,lookAt,location`; `Game.interactables` + `nearest` + **E**/botón + `lookAtInteraction`; `Player.updateCamera` con panel abierto.
 
 ## Ficha de local (`UI.openLocation`)
 

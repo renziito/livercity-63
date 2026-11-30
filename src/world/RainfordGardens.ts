@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { emptyStreetModule, addInteractionRing, unknownBuildingLocation, type StreetModule } from './StreetModule';
+import { emptyStreetModule, addInteractionRing, type StreetModule } from './StreetModule';
 
 // Second street module: Rainford Gardens, Liverpool L2 (Cavern Quarter).
 // Real verified facts ONLY (OpenStreetMap way 4887075 `highway=pedestrian`,
@@ -37,7 +37,8 @@ export function buildRainfordGardens(parent: THREE.Group, origin: THREE.Vector3)
   group.add(sign);
 
   // Generic brick side buildings (no verified named business invented).
-  const mk = (x: number, z: number, w: number, h: number, side: -1 | 1) => {
+  // Visual only: no interaction prompt for non-iconic/non-pub buildings.
+  const mk = (x: number, z: number, w: number, h: number, _side: -1 | 1) => {
     const shell = new THREE.Mesh(new THREE.BoxGeometry(w, h, 8.4), new THREE.MeshStandardMaterial({ color: BRICK, roughness: 0.94 }));
     shell.position.set(origin.x + x, h / 2, origin.z + z);
     shell.castShadow = true; shell.receiveShadow = true;
@@ -46,22 +47,6 @@ export function buildRainfordGardens(parent: THREE.Group, origin: THREE.Vector3)
       new THREE.Vector3(origin.x + x - w / 2, 0, origin.z + z - 4.2),
       new THREE.Vector3(origin.x + x + w / 2, h + 1, origin.z + z + 4.2)
     ));
-    const trigger = new THREE.Group();
-    trigger.name = 'Interaction · Rainford Gardens building';
-    trigger.position.set(origin.x + x - side * (w / 2 + 1.0), 0, origin.z + z);
-    trigger.userData.interactionId = 'rainford-gardens-building';
-    trigger.userData.prompt = 'EXPLORAR EDIFICIO';
-    trigger.userData.lookAt = new THREE.Vector3(origin.x + x, 2.5, origin.z + z);
-    trigger.userData.location = unknownBuildingLocation({
-      streetName: 'Rainford Gardens',
-      address: 'Rainford Gardens, Liverpool L2',
-      lat: 53.4059, lon: -2.9855,
-      world: { x: origin.x + x, z: origin.z + z },
-      color: BRICK, side
-    });
-    addInteractionRing(trigger, { color: BRICK });
-    group.add(trigger);
-    mod.interactables.push(trigger);
   };
   mk(-(width / 2 + 4.1), 6, 8, 12, -1);
   mk(-(width / 2 + 4.1), 18, 8, 13, -1);

@@ -72,7 +72,11 @@ if (street === 'mathew-street') {
 
   // ---- interaction circle + panel + photos ----
   ok('InteractionRing glow component', has(ring, 'toneMapped') && has(ring, 'RingGeometry'));
-  ok('ring added for venues + infill', has(ms, 'addInteractionRing(trigger') && has(ms, "name = 'Interaction · Mathew Street building'"));
+  ok('ring added for iconic venues/statues', has(ms, 'addInteractionRing(trigger') && has(ms, "Interaction · John Lennon statue") && has(ms, "Interaction · Cilla Black statue"));
+  ok('no generic EXPLORAR EDIFICIO prompts', notHas(ms, 'EXPLORAR EDIFICIO') && notHas(read('src/world/RainfordGardens.ts'), 'EXPLORAR EDIFICIO'));
+  ok('north wall infill starts later (no dead basic frontage)', has(ms, 'side === -1 ? -46 : -69.55'));
+  ok('Lennon statue interactive and toward start', has(ms, "id: 'lennon-statue'") && has(ms, 'origin.x - 50'));
+  ok('Cilla Black statue interactive', has(ms, "id: 'cilla-black-statue'") && has(ms, 'addCillaBlackStatue'));
   ok('ring added for makeLandmark', has(city, 'addInteractionRing(marker'));
   ok('no in-street makeLandmark boxes (flares/gift-shop excluded)', has(city, "'flares', 'hard-days-night-shop'") && has(city, "'beatles-gift-shop-entry', 'beatles-gift-shop-corner', 'beatles-gift-shop-end'"));
   ok('beatlesReason top message', has(ui, 'location-beatles') && has(indexHtml, 'location-beatles'));
