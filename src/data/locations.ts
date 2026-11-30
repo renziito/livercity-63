@@ -133,6 +133,7 @@ const rawLocations = [
     famousFor: "The Beatles (cientos de actuaciones en sus primeros años); Merseybeat; música en directo",
     wikipedia: "https://en.wikipedia.org/wiki/The_Cavern_Club",
     landmarks: [
+      { name: "Cavern original · sótano del almacén", kind: "Cavern original", note: "Sótano del almacén de frutas original, 1957; demolido 1973; reconstruido 1984 (David Backhouse). No afirmar 7 plantas sin fuente verificada.", source: "https://www.cavernclub.com/history/1950s" },
       { name: "Estatua de John Lennon", kind: "statua", note: "Reclinada contra el muro, manos en bolsillos; escultor David Webster; unveiling 1997; no Arthur Dooley, que es una estatua distinta.", source: "https://www.openstreetmap.org/node/5612243074" },
       { name: "Estatua de Cilla Black", kind: "statua", note: "Cerca del acceso original del Cavern; año no afirmado.", source: "https://www.openstreetmap.org/node/5612243076" },
       { name: "Cavern Walks", kind: "galería comercial", note: "Centro comercial peatonal; el Cavern Club está dentro; dirección hotel no verificada.", source: "https://www.openstreetmap.org/way/208576098" }
