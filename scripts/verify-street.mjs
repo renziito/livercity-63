@@ -77,6 +77,10 @@ if (street === 'mathew-street') {
   ok('north wall infill starts later (no dead basic frontage)', has(ms, 'side === -1 ? -46 : -69.55'));
   ok('Lennon statue interactive and toward start', has(ms, "id: 'lennon-statue'") && has(ms, 'origin.x - 50'));
   ok('Cilla Black statue interactive', has(ms, "id: 'cilla-black-statue'") && has(ms, 'addCillaBlackStatue'));
+  ok('entrance dressing is visual only', has(ms, 'entrance dressing') && has(ms, 'visual only'));
+  ok('Mathew Street exposes travel ends', has(ms, 'endAnchors') && has(city, 'mathewStreet.endAnchors'));
+  ok('two Mathew travel booths', (city.match(/createTicketBooth\(/g) ?? []).length >= 3 && has(city, 'mathewStreet.endAnchors'));
+  ok('Cilla raised-arm reference facts', has(ms, 'Emma Rodgers') && has(ms, 'Andy Edwards') && has(ms, '16 de enero de 2017') && has(ms, 'brazos extendidos'));
   ok('ring added for makeLandmark', has(city, 'addInteractionRing(marker'));
   ok('no in-street makeLandmark boxes (flares/gift-shop excluded)', has(city, "'flares', 'hard-days-night-shop'") && has(city, "'beatles-gift-shop-entry', 'beatles-gift-shop-corner', 'beatles-gift-shop-end', 'beatles-gift-shop-wall'"));
   ok('beatlesReason top message', has(ui, 'location-beatles') && has(indexHtml, 'location-beatles'));

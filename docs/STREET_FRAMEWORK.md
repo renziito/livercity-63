@@ -20,6 +20,8 @@ type StreetModule = {
 
 `City` monta `group`, `interactables.push(...)`, `colliders.push(...)`, navegación, `travelTo`. `makeLandmark` para locales sin custom + `unknownBuildingLocation` para edificios sin datos verificados + `addInteractionRing`. Referencia: `buildMathewStreet`. **Ejemplo segunda calle:** `buildRainfordGardens(parent, origin)→StreetModule` (`src/world/RainfordGardens.ts`; Rainford Gardens `highway=pedestrian` spur; **schematic no medido**; `White Star` **2-4 Rainford Gardens** movido fuera de acera Mathew; no inventar; montado en `City`; OSM `npm run convert:street -- "Rainford Gardens"`).
 
+Las calles que ofrecen puntos de viaje adicionales pueden exponer de forma aditiva `endAnchors` (anclajes de entrada/salida visuales) sin cambiar el contrato base; `City` monta allí affordances de viaje reutilizando el trigger `travel-hub`. Una taquilla de juego no implica que existiera una taquilla histórica en esa coordenada.
+
 ## Contrato de datos por local (`LocationInfo`, extendido)
 
 `id,name,shortName,address,lat,lon,description,historicalNote,beatlesReason,prompt,color,streetViewHeading,streetViewPitch,gallery[],world,website,socials,mapsQuery,photos[]`.

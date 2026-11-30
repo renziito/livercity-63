@@ -638,8 +638,11 @@ function lowerFacadeOpenings(venue: Venue): FacadeOpening[] {
 
 function addCillaBlackStatue(parent: THREE.Group, x: number, z: number) {
   const statue = new THREE.Group();
-  statue.name = 'Cilla Black · bronze statue';
+  statue.name = 'Cilla Black · bronze statue (arms outstretched, 1960s dress)';
   statue.position.set(x, 0, z);
+  // Bronze statue by Emma Rodgers and Andy Edwards, unveiled 16 Jan 2017 outside
+  // the original Cavern Club entrance. Sources: emmarodgers.co.uk/cillablack,
+  // bbc.co.uk/news/uk-wales-38636662 and artuk.org/discover/artworks/cilla-black-19432015-331252.
   const bronze = new THREE.MeshStandardMaterial({ color: '#98764f', metalness: 0.72, roughness: 0.48 });
 
   const base = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.38, 0.12, 16), stoneMaterial('#6f6962'));
@@ -647,34 +650,50 @@ function addCillaBlackStatue(parent: THREE.Group, x: number, z: number) {
   base.receiveShadow = true;
   statue.add(base);
 
-  const dress = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.95, 12), bronze);
-  dress.position.y = 0.62;
-  dress.castShadow = true;
-  statue.add(dress);
+  const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.31, 0.56, 14), bronze);
+  skirt.position.y = 0.52;
+  skirt.castShadow = true;
+  statue.add(skirt);
 
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.34, 6, 10), bronze);
-  torso.position.y = 1.22;
+  for (const side of [-1, 1] as const) {
+    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.34, 5, 8), bronze);
+    leg.position.set(side * 0.085, 0.29, 0.01);
+    statue.add(leg);
+    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.05, 0.16), bronze);
+    shoe.position.set(side * 0.085, 0.085, 0.04);
+    statue.add(shoe);
+  }
+
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.145, 0.36, 6, 10), bronze);
+  torso.position.y = 0.98;
   torso.castShadow = true;
   statue.add(torso);
 
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 12), bronze);
-  head.position.y = 1.58;
+  // Signature welcoming pose: both arms raised and extended outward.
+  for (const side of [-1, 1] as const) {
+    const upperArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.048, 0.34, 5, 8), bronze);
+    upperArm.position.set(side * 0.38, 1.2, 0.02);
+    upperArm.rotation.z = side * 1.12;
+    statue.add(upperArm);
+    const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.042, 0.3, 5, 8), bronze);
+    forearm.position.set(side * 0.63, 1.32, 0.04);
+    forearm.rotation.z = side * 0.92;
+    statue.add(forearm);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), bronze);
+    hand.position.set(side * 0.82, 1.42, 0.06);
+    statue.add(hand);
+  }
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.135, 14, 12), bronze);
+  head.position.y = 1.38;
   head.castShadow = true;
   statue.add(head);
 
   const hair = new THREE.Mesh(new THREE.SphereGeometry(0.155, 14, 12), bronze);
-  hair.scale.set(1.08, 0.72, 1.02);
-  hair.position.y = 1.64;
+  hair.scale.set(1.06, 0.78, 1.04);
+  hair.position.y = 1.43;
   hair.castShadow = true;
   statue.add(hair);
-
-  for (const side of [-1, 1] as const) {
-    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.42, 5, 8), bronze);
-    arm.position.set(side * 0.2, 1.18, 0.02);
-    arm.rotation.z = side * 0.22;
-    arm.castShadow = true;
-    statue.add(arm);
-  }
 
   statue.traverse(object => {
     if (object instanceof THREE.Mesh) {
@@ -684,8 +703,8 @@ function addCillaBlackStatue(parent: THREE.Group, x: number, z: number) {
   });
   parent.add(statue);
   return new THREE.Box3(
-    new THREE.Vector3(x - 0.42, 0, z - 0.42),
-    new THREE.Vector3(x + 0.42, 1.8, z + 0.42)
+    new THREE.Vector3(x - 0.95, 0, z - 0.45),
+    new THREE.Vector3(x + 0.95, 1.65, z + 0.45)
   );
 }
 
@@ -1099,6 +1118,34 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
     });
   }
 
+  // Visual-only entrance dressing closes the empty approach from the spawn to
+  // Lennon without inventing a venue or adding a generic interaction prompt.
+  {
+    const wall = new THREE.Group();
+    wall.name = 'Mathew Street entrance dressing · visual only';
+    wall.position.set(origin.x - 58.5, 0, origin.z - 7.8);
+    const shell = new THREE.Mesh(new THREE.BoxGeometry(11, 5.8, 9.2), brickMaterial('#7b5541'));
+    shell.position.y = 2.9;
+    shell.castShadow = true;
+    shell.receiveShadow = true;
+    wall.add(shell);
+    const trim = new THREE.Mesh(new THREE.BoxGeometry(11.1, 0.18, 9.3), stoneMaterial('#90857b'));
+    trim.position.y = 5.89;
+    wall.add(trim);
+    const poster = makePoster('CAVERN QUARTER', 'MATHEW STREET · LIVERPOOL', '#7a3d32');
+    poster.scale.set(1.1, 1.25, 1);
+    poster.position.set(0, 3.1, 4.82);
+    wall.add(poster);
+    const upper = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.75, 0.08), mat('#53686a', 0.32, 0.08));
+    upper.position.set(2.3, 4.7, 4.68);
+    wall.add(upper);
+    area.add(wall);
+    colliders.push(new THREE.Box3(
+      new THREE.Vector3(origin.x - 64, 0, origin.z - 12.4),
+      new THREE.Vector3(origin.x - 53, 6, origin.z - 3.2)
+    ));
+  }
+
   const interactables: THREE.Object3D[] = [];
   const venueColliders: THREE.Box3[] = [];
   for (const venue of venueData) {
@@ -1149,8 +1196,8 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
       id: 'cilla-black-statue', name: 'Cilla Black', shortName: 'CILLA BLACK',
       address: 'Mathew Street, Liverpool L2 6RE, Reino Unido',
       lat: 53.40635 - (1.8 - 1.25) / 111000, lon: -2.98725 + (-22) / 66470,
-      description: 'Estatua de Cilla Black en Mathew Street, cerca del acceso original del Cavern Club.',
-      historicalNote: 'Cilla Black trabajó en el guardarropa del Cavern Club antes de su carrera musical; la estatua está cerca del acceso original del Cavern. Año de inauguración no afirmado sin fuente verificada.',
+      description: 'Estatua de bronce de Cilla Black en Mathew Street, con los brazos extendidos en un gesto de bienvenida, cerca de la entrada original del Cavern Club.',
+      historicalNote: 'Escultura de bronce de Emma Rodgers y Andy Edwards, inaugurada el 16 de enero de 2017 fuera de la entrada original del Cavern Club en Mathew Street. Fue encargada por los hijos de Cilla como regalo a la ciudad de Liverpool (fuentes: Emma Rodgers, BBC y Art UK).',
       beatlesReason: 'Cilla Black fue descubierta en la escena del Cavern Club y tuvo vínculos cercanos con The Beatles y Brian Epstein en el Merseybeat de Liverpool.',
       prompt: 'EXPLORAR', color: '#98764f', streetViewHeading: 0, streetViewPitch: 0, gallery: [],
       world: { x: cillaX, z: cillaZ }
@@ -1219,6 +1266,10 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
 
   // The player enters from North John Street and walks into Mathew Street.
   const spawnPosition = new THREE.Vector3(origin.x - 65, 0, origin.z);
+  const endAnchors = {
+    west: new THREE.Vector3(origin.x - 66, 0, origin.z),
+    east: new THREE.Vector3(origin.x + 66, 0, origin.z)
+  };
   const walkableSegments: WalkableSegment[] = [{
     ax: origin.x - 68, az: origin.z, bx: origin.x + 68, bz: origin.z, halfWidth: 3.0
   }];
@@ -1229,6 +1280,7 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
     interactables,
     walkableSegments,
     spawnPosition,
+    endAnchors,
     heading: -Math.PI / 2,
     destinationLabel: 'MATHEW STREET'
   };

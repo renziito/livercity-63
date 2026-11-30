@@ -618,6 +618,7 @@ function createTicketBooth(parent: THREE.Group, position: THREE.Vector3, interac
   trigger.userData.interactionId = 'travel-hub';
   trigger.userData.prompt = 'COMPRAR TICKET · TAQUILLA';
   trigger.userData.lookAt = position.clone().add(new THREE.Vector3(0, 1.8, 0.8));
+  addInteractionRing(trigger, { color: '#d0aa68', radius: 0.9 });
   parent.add(trigger);
   interactables.push(trigger);
 
@@ -704,6 +705,12 @@ export function buildCity() {
 
   const mathewStreet = buildMathewStreet(group, colliders);
   interactables.push(...mathewStreet.interactables);
+  // Mathew Street ends in open space; both ticket booths reuse the same
+  // travel-hub interaction as Lime Street Station. They sit outside the
+  // three-metre pedestrian corridor and are a game affordance, not a claim
+  // about a historic physical booth at this exact location.
+  createTicketBooth(group, mathewStreet.endAnchors.west.clone().add(new THREE.Vector3(0, 0, -5)), interactables);
+  createTicketBooth(group, mathewStreet.endAnchors.east.clone().add(new THREE.Vector3(0, 0, -5)), interactables);
 
   // Second street module: Rainford Gardens spur (schematic; real OSM way 4887075).
   const mathewOrigin = geoToWorld({ lat: 53.40635, lon: -2.98725 });
