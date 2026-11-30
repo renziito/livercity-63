@@ -36,7 +36,7 @@ const rawLocations = [
   {
     id: 'hard-days-night-shop', name: "Hard Days Night Shop", shortName: "HARD DAYS NIGHT SHOP",
     address: "1 Mathew Street, Liverpool L2 6RR, Reino Unido",
-    ...mathewGeo(-51, -1),
+    ...mathewGeo(-58, 1),
     description: "Tienda de recuerdos y productos Beatles junto al acceso desde North John Street.",
     historicalNote: "Está junto al Hard Days Night Hotel, en la esquina de entrada a Mathew Street.",
     prompt: 'EXPLORAR', color: '#8b6048', streetViewHeading: 90, streetViewPitch: 0,
@@ -130,7 +130,7 @@ const rawLocations = [
   {
     id: 'remeniss', name: "Remeniss 90's Bar", shortName: "REMENISS 90'S",
     address: "Mathew Street, Liverpool L2 6RE, Reino Unido",
-    ...mathewGeo(36, 1),
+    ...mathewGeo(36, -1),
     description: "Pub de música y ambiente nocturno en Mathew Street.",
     historicalNote: "Remeniss 90's Bar aparece en el plano de establecimientos de Mathew Street.",
     prompt: 'EXPLORAR', color: '#315341', streetViewHeading: 270, streetViewPitch: 0,
@@ -139,7 +139,7 @@ const rawLocations = [
   {
     id: 'beatles-gift-shop-end', name: "Beatles Gift Shop", shortName: "BEATLES GIFT SHOP",
     address: "Mathew Street, Liverpool L2 6RE, Reino Unido",
-    ...mathewGeo(42, -1),
+    ...mathewGeo(42, 1),
     description: "Tienda de recuerdos que marca el tramo final del recorrido.",
     historicalNote: "Comercio temático representado en el layout de Mathew Street.",
     prompt: 'EXPLORAR', color: '#9a684d', streetViewHeading: 270, streetViewPitch: 0,

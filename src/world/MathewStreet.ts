@@ -294,14 +294,15 @@ function addPavementCafe(parent: THREE.Group, origin: THREE.Vector3, venue: Venu
 
 const venueData: Venue[] = [
   // Order follows the attached Cavern Quarter visitor map, entering from North John Street.
-  // Odd numbers (side -1, north): 1 Hard Days Night -> 5 Cavern Pub ->
-  // 7 Cavern Restaurant -> 9 Eric's -> 23 Beatles Museum -> 25 Grapes -> 31 Gifts.
+  // Google-Maps-verified sides. North (side -1): Cavern Pub, Cavern Restaurant,
+  // Eric's, Beatles Museum, Grapes and Remeniss. South (side 1): Hard Days Night,
+  // Sgt Peppers, Cavern Walks/Club, Flanagan's, Beatles Gift Shop and White Star.
   {
     id: 'hard-days-night-shop', name: 'Hard Days Night Shop', shortName: 'HARD DAYS NIGHT SHOP',
     address: '1 Mathew Street, Liverpool L2 6RR, Reino Unido',
     description: 'Tienda oficial de recuerdos Beatles junto a la entrada desde North John Street.',
     historicalNote: 'El mapa del Cavern Quarter sitúa la tienda al comienzo de Mathew Street, junto al Hard Days Night Hotel.',
-    x: -58, side: -1, width: 11, height: 15, brick: '#8b6048', sign: 'HARD DAYS NIGHT', subtitle: 'Beatles gift shop'
+    x: -58, side: 1, width: 11, height: 15, brick: '#8b6048', sign: 'HARD DAYS NIGHT', subtitle: 'Beatles gift shop'
   },
   {
     id: 'wall-of-fame', name: "Liverpool Wall of Fame", shortName: 'LIVERPOOL WALL OF FAME',
@@ -353,8 +354,9 @@ const venueData: Venue[] = [
     historicalNote: 'Ocupa los números pares 4-6, enfrente del Cavern Club y del Cavern Restaurant.',
     x: -46, side: 1, width: 10, height: 14, brick: '#765047', sign: 'SGT PEPPERS', subtitle: 'Live music · 7 days'
   },
-  // Even numbers (side 1, south): 4-6 Sgt Peppers -> 8 Cavern Walks -> 10 Cavern ->
-  // 18 Flanagan's -> 20 Remeniss; White Star sits off the street in Rainford Gardens.
+  // Google Maps places the even-side venues on the south kerb, including the
+  // Hard Days Night Shop (1) and the Beatles Gift Shop (31), despite their numbers.
+  // White Star sits off the street in Rainford Gardens.
   {
     id: 'cavern', name: 'The Cavern Club', shortName: 'CAVERN CLUB',
     address: '10 Mathew Street, Liverpool L2 6RE, Reino Unido',
@@ -375,7 +377,7 @@ const venueData: Venue[] = [
     address: 'Mathew Street, Liverpool L2 6RE, Reino Unido',
     description: 'Tienda de recuerdos Beatles en la acera opuesta al Cavern Club.',
     historicalNote: 'El mapa la sitúa después del pub The Grapes y de la estatua de Eleanor Rigby.',
-    x: 42, side: -1, width: 11, height: 12, brick: '#9a684d', sign: 'BEATLES GIFTS', subtitle: 'Souvenirs · Liverpool'
+    x: 42, side: 1, width: 11, height: 12, brick: '#9a684d', sign: 'BEATLES GIFTS', subtitle: 'Souvenirs · Liverpool'
   },
   {
     id: 'white-star-pub', name: 'The White Star Pub', shortName: 'WHITE STAR PUB',
@@ -396,7 +398,7 @@ const venueData: Venue[] = [
     address: '20 Mathew Street, Liverpool L2 6RE, Reino Unido',
     description: "Bar de música de los años 90 en una amplia fachada victoriana de ladrillo en Mathew Street.",
     historicalNote: "La fachada de referencia muestra un edificio de ladrillo de varias plantas, ventanales repetidos y entrada central.",
-    x: 36, side: 1, width: 16, height: 16, brick: '#754b3c', sign: "REMENISS", subtitle: "90'S BAR"
+    x: 36, side: -1, width: 16, height: 16, brick: '#754b3c', sign: "REMENISS", subtitle: "90'S BAR"
   }
 ];
 
