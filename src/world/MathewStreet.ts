@@ -356,7 +356,10 @@ function buildFacade(parent: THREE.Group, v: Venue, _colliders: THREE.Box3[], or
   // The shared shell's street-facing plane is 4.6 units from its centre.
   // Photo-based facade parts use small negative offsets from "front", so bring
   // their local datum inward to make their geometry intersect the masonry.
-  const front = -v.side * 3.45;
+  // Facade parts use `front - side * depth` offsets. The structural mass face
+  // sits at side * 3.2, so anchor the datum near that wall instead of far out
+  // in the carriageway (the old 3.45 pushed signs into the middle of the street).
+  const front = -v.side * 2.0;
   const hasReferenceFacade = applyReferenceFacade(building, v, front);
 
   if (!hasReferenceFacade) {
