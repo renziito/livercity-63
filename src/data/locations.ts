@@ -141,29 +141,33 @@ const rawLocations = [
   },
   {
     id: 'beatles-gift-shop-entry', name: "Beatles Gift Shop", shortName: "BEATLES GIFT SHOP",
-    address: "Mathew Street, Liverpool L2 6RE, Reino Unido",
+    address: "Mathew Street, Liverpool L2 6RE, Reino Unido [UNCERTAIN]",
     ...mathewGeo(-8, 1),
-    description: "Tienda de recuerdos Beatles en el siguiente tramo de la acera.",
-    historicalNote: "Representa los comercios de recuerdos del recorrido turístico de Mathew Street.",
+    description: "Tienda de recuerdos Beatles (referencia esquemática; no renderizada como landmark 3D por incertidumbre de ubicación/kerb).",
+    historicalNote: "[UNCERTAIN] Comercio de recuerdos genérico en Mathew Street; dirección/número exacto y ubicación canónica no verificados. No se renderiza como caja 3D para evitar invasión de acera/calle.",
     prompt: 'EXPLORAR', color: '#9a684d', streetViewHeading: 90, streetViewPitch: 0,
     gallery: []
   },
   {
     id: 'flares', name: "Flares", shortName: "FLARES",
-    address: "Mathew Street, Liverpool L2 6RE, Reino Unido",
+    address: "6 Mathew Street, Liverpool L2 6RE, Reino Unido [kerb/placement UNCERTAIN]",
     ...mathewGeo(-2, 1),
-    description: "Pub y local nocturno del Cavern Quarter.",
-    historicalNote: "Flares aparece junto al Cavern Club en los mapas de Mathew Street.",
+    description: "Local nocturno retro del Cavern Quarter. Datos verificados; no renderizado como landmark 3D por riesgo de invasión de acera/calle.",
+    historicalNote: "Flares Liverpool opera en Mathew Street (L2 6RE; UK postcode/address sources indican 6 Mathew Street). [UNCERTAIN] Posición/kerb 3D exactos no verificados para render seguro; excluido de makeLandmark hasta verificación.",
+    category: 'Nightclub',
+    website: 'https://www.flaresbars.co.uk/liverpool/',
+    famousFor: 'Nightclub retro en Mathew Street, Cavern Quarter',
+    photosQuery: 'Flares Liverpool Mathew Street',
     prompt: 'EXPLORAR', color: '#765047', streetViewHeading: 90, streetViewPitch: 0,
     gallery: []
   },
 
   {
     id: 'beatles-gift-shop-corner', name: "Beatles Gift Shop", shortName: "BEATLES GIFT SHOP",
-    address: "Mathew Street, Liverpool L2 6RE, Reino Unido",
+    address: "Mathew Street, Liverpool L2 6RE, Reino Unido [UNCERTAIN]",
     ...mathewGeo(-51, 1),
-    description: "Tienda de recuerdos en la acera opuesta, frente al comienzo del recorrido.",
-    historicalNote: "Punto comercial de referencia para el recorrido peatonal de Mathew Street.",
+    description: "Tienda de recuerdos Beatles (referencia esquemática; no renderizada como landmark 3D por incertidumbre de ubicación/kerb).",
+    historicalNote: "[UNCERTAIN] Comercio de recuerdos genérico en Mathew Street; dirección/número exacto y ubicación canónica no verificados. No se renderiza como caja 3D para evitar invasión de acera/calle.",
     prompt: 'EXPLORAR', color: '#9a684d', streetViewHeading: 270, streetViewPitch: 0,
     gallery: []
   },
@@ -217,10 +221,10 @@ const rawLocations = [
   },
   {
     id: 'beatles-gift-shop-end', name: "Beatles Gift Shop", shortName: "BEATLES GIFT SHOP",
-    address: "Mathew Street, Liverpool L2 6RE, Reino Unido",
+    address: "Mathew Street, Liverpool L2 6RE, Reino Unido [UNCERTAIN]",
     ...mathewGeo(42, 1),
-    description: "Tienda de recuerdos que marca el tramo final del recorrido.",
-    historicalNote: "Comercio temático representado en el layout de Mathew Street.",
+    description: "Tienda de recuerdos Beatles cerca del tramo final del recorrido (ubicación/negocio canónico [UNCERTAIN]).",
+    historicalNote: "[UNCERTAIN] Comercio de recuerdos temático representado en el layout de Mathew Street; nombre comercial/dirección exacta no verificados. Renderizado solo como fachada integrada en MathewStreet (no makeLandmark).",
     prompt: 'EXPLORAR', color: '#9a684d', streetViewHeading: 270, streetViewPitch: 0,
     gallery: []
   },

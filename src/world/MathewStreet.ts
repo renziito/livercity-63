@@ -341,15 +341,16 @@ const venueData: Venue[] = [
   {
     id: 'cavern-pub', name: 'The Cavern Pub', shortName: 'CAVERN PUB',
     address: '5 Mathew Street, Liverpool L2 6RE, Reino Unido',
-    description: 'Pub del Cavern Quarter con música en directo y recuerdos de la escena musical de Liverpool.',
-    historicalNote: 'El mapa sitúa el Cavern Pub después del Wall of Fame.',
-    website: 'https://www.cavernclub.org/',
-    category: 'Live music bar',
-    wheelchair: 'No wheelchair accessible entrance',
-    floorLocation: 'Floor 0 · Cavern Walks - Shopping Centre',
-    photosQuery: 'The Cavern Pub Liverpool',
-    openingHours: 'Martes-domingo midday→00:00; vie/sáb→01:00; verificar (horario varía)',
-    x: -29, side: -1, width: 11, height: 14, brick: '#8b6048', sign: 'CAVERN PUB', subtitle: 'Food · Drinks · Live music', beatlesReason: 'Pub hermano enfrente del Cavern Club en el Cavern Quarter; no fue escenario de The Beatles, pero completa el rincón donde tocaron.'
+    description: 'Pub hermano del Cavern Club, en la acera opuesta, con música en directo y memorabilia del rock. Entrada gratuita.',
+    historicalNote: 'Nº 5 de Mathew Street, frente al Cavern Club; operado por la familia Cavern. Entrada gratuita y música en directo.',
+    website: 'https://www.cavernclub.com/the-cavern-club-liverpool/cavern-pub-liverpool/',
+    category: 'Pub / live music',
+    wheelchair: 'No wheelchair accessible entrance (verificar)',
+    photosQuery: 'The Cavern Pub Liverpool 5 Mathew Street',
+    openingHours: '11:00-00:00 diario (CAMRA, verificado 06/02/2026; verificar eventos)',
+    phone: '+44 151 236 4041',
+    famousFor: 'Pub hermano del Cavern Club; música en directo; memorabilia del rock; entrada gratuita',
+    x: -29, side: -1, width: 11, height: 14, brick: '#8b6048', sign: 'CAVERN PUB', subtitle: 'Food · Drinks · Live music', beatlesReason: 'Pub hermano enfrente del Cavern Club en el nº 5; entrada gratuita, música en directo y memorabilia del Cavern Quarter en la órbita de The Beatles.'
   },
   {
     id: 'cavern-restaurant', name: 'The Cavern Restaurant', shortName: 'CAVERN RESTAURANT',
@@ -391,10 +392,13 @@ const venueData: Venue[] = [
   },
   {
     id: 'cavern-walks', name: 'Cavern Walks', shortName: 'CAVERN WALKS',
-    address: 'Mathew Street, Liverpool L2 6RE, Reino Unido',
-    description: 'Galería comercial peatonal del Cavern Quarter.',
-    historicalNote: 'El plano turístico la ubica al final del lado norte de la manzana.',
-    x: -40, side: 1, width: 12, height: 14, brick: '#8a604b', sign: 'CAVERN WALKS', subtitle: 'Shopping arcade', beatlesReason: 'Galería comercial peatonal del Cavern Quarter; arteria que conecta con el Cavern Club y los locales Beatles de Mathew Street.'
+    address: '8 Mathew Street / Harrington Street, Liverpool L2 6RE, Reino Unido',
+    description: 'Galería comercial peatonal del Cavern Quarter, junto al Cavern Club.',
+    historicalNote: 'Cavern Walks se asocia a 8 Mathew Street y conecta con Harrington Street. [UNCERTAIN] Frente exacto y kerb en Mathew Street no verificados al detalle; posición 3D es aproximada dentro del módulo.',
+    category: 'Shopping arcade',
+    famousFor: 'Galería comercial del Cavern Quarter; conecta Mathew Street y Harrington Street',
+    photosQuery: 'Cavern Walks Liverpool Mathew Street',
+    x: -40, side: 1, width: 12, height: 14, brick: '#8a604b', sign: 'CAVERN WALKS', subtitle: 'Shopping arcade', beatlesReason: 'Galería comercial peatonal del Cavern Quarter junto al Cavern Club; conecta Mathew Street y Harrington Street. Posición 3D aproximada [UNCERTAIN].'
   },
   {
     id: 'sgt-peppers', name: 'Sgt Peppers', shortName: 'SGT PEPPERS',
@@ -427,10 +431,11 @@ const venueData: Venue[] = [
     wikipedia: 'https://en.wikipedia.org/wiki/The_Cavern_Club',
     photosQuery: 'The Cavern Club Liverpool',
     landmarks: [
-      { name: 'Cavern original · sótano del almacén', kind: 'Cavern original', note: 'Sótano del almacén de frutas original, 1957; demolido 1973; reconstruido 1984 (David Backhouse). No afirmar 7 plantas sin fuente verificada.', source: 'https://www.cavernclub.com/history/1950s' },
+      { name: 'Cavern original · sótano del almacén', kind: 'Cavern original', note: 'Cavern original abrió en 1957 en el sótano de un almacén de frutas de siete plantas en Mathew Street (Wikipedia/Cavern Club history); cerrado 1973, rellenado y demolido; Cavern actual reconstruido 1984. El almacén original no está modelado.', source: 'https://en.wikipedia.org/wiki/The_Cavern_Club' },
       { name: 'Estatua de John Lennon', kind: 'statua', note: 'Reclinada contra el muro, manos en bolsillos; escultor David Webster; unveiling 1997; no Arthur Dooley, que es una estatua distinta.', source: 'https://www.openstreetmap.org/node/5612243074' },
       { name: 'Estatua de Cilla Black', kind: 'statua', note: 'Cerca del acceso original del Cavern; año no afirmado.', source: 'https://www.openstreetmap.org/node/5612243076' },
-      { name: 'Cavern Walks', kind: 'galería comercial', note: 'Centro comercial peatonal; el Cavern Club está dentro; [CONFLICTO] dirección hotel no verificada.', source: 'https://www.openstreetmap.org/way/208576098' }
+      { name: 'Cavern Walks', kind: 'galería comercial', note: 'Centro comercial peatonal asociado a 8 Mathew Street/Harrington Street; el Cavern Club está dentro del complejo. [UNCERTAIN] frente/kerb exacto en Mathew Street.', source: 'https://en.wikipedia.org/wiki/Cavern_Walks' },
+      { name: 'Hard Days Night Hotel / Central Buildings', kind: 'listed building / hotel', note: 'Edificio Central Buildings (Grade II listed, North John St, Liverpool) alberga el Hard Days Night Hotel; adyacente al Cavern Quarter. No modelado en este módulo de calle.', source: 'https://en.wikipedia.org/wiki/Hard_Days_Night_Hotel' }
     ],
     x: -31, side: 1, width: 13, height: 15, brick: '#874b3d', sign: 'THE CAVERN', subtitle: 'Live music · Since 1957', beatlesReason: 'El Cavern Club: club desde 1957 donde The Beatles tocaron cientos de veces en sus primeros años; lugar donde empezó su carrera mundial.', mapsQuery: 'The Cavern Club, 8-10 Mathew Street, Liverpool L2 6RE'
   },

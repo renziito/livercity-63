@@ -75,11 +75,14 @@ export function buildRainfordGardens(parent: THREE.Group, origin: THREE.Vector3)
   wsTrigger.userData.location = {
     id: 'white-star-pub', name: 'The White Star', shortName: 'WHITE STAR PUB',
     address: '2-4 Rainford Gardens, Liverpool L2 6PT, Reino Unido',
-    lat: 53.4059, lon: -2.9855,
-    description: 'Pub histórico en Rainford Gardens (rama peatonal de Mathew Street); no está en la acera de Mathew Street.',
-    historicalNote: 'En la realidad está en 2-4 Rainford Gardens, no en la acera de Mathew Street; no data de The Beatles.',
-    beatlesReason: 'Pub histórico en Rainford Gardens junto a Mathew Street; no data de Beatles, parte del ambiente del Cavern Quarter.',
+    lat: 53.40618, lon: -2.986255,
+    description: 'Pub histórico en Rainford Gardens (rama peatonal junto a Mathew Street); no está en la acera de Mathew Street.',
+    historicalNote: 'Dirección verificada: 2-4 Rainford Gardens, L2 6PT (CAMRA). Pub histórico con memorabilia marítima/Beatles; no data de actuaciones de The Beatles.',
+    beatlesReason: 'Pub histórico en Rainford Gardens junto a Mathew Street; frecuentado en el ambiente del Cavern Quarter, pero no data de actuaciones de The Beatles.',
     category: 'Pub',
+    openingHours: 'Lun-Mié 11:30-22:30; Jue-Vie 11:30-23:00; Sáb 11:30-00:00; Dom 11:30-22:30 (CAMRA, verificado 27/03/2026; verificar)',
+    website: 'https://camra.org.uk/pubs/white-star-liverpool-165743',
+    photosQuery: 'The White Star pub Rainford Gardens Liverpool',
     prompt: 'EXPLORAR', color: BRICK, streetViewHeading: 270, streetViewPitch: 0, gallery: [],
     world: { x: origin.x + width / 2 + 4.5, z: origin.z + len - 4 }
   };
