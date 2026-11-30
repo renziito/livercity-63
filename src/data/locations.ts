@@ -24,8 +24,11 @@ export type LocationInfo = {
   website?: string;
 };
 
+// Same convention as venueLocation(): geoToWorld maps decreasing latitude to
+// increasing world z, so the sign is negative and the offset matches the 4.35 m
+// used by the 3D shopfronts.
 const mathewGeo = (x: number, side: number) => ({
-  lat: 53.40635 + (side * 8.6) / 111000,
+  lat: 53.40635 - (side * 4.35) / 111000,
   lon: -2.98725 + x / 66470
 });
 
@@ -41,8 +44,8 @@ const rawLocations = [
   },
   {
     id: 'sgt-peppers', name: "Sgt Peppers", shortName: "SGT PEPPERS",
-    address: "Mathew Street, Liverpool L2 6RE, Reino Unido",
-    ...mathewGeo(-36, -1),
+    address: "4-6 Mathew Street, Liverpool L2 6RE, Reino Unido",
+    ...mathewGeo(-46, 1),
     description: "Bar musical de temática Beatles, situado en el tramo de entrada de Mathew Street.",
     historicalNote: "Sgt Peppers aparece en los mapas de establecimientos del Cavern Quarter.",
     prompt: 'EXPLORAR', color: '#75473b', streetViewHeading: 90, streetViewPitch: 0,
@@ -51,7 +54,7 @@ const rawLocations = [
   {
     id: 'cavern', name: "The Cavern Club", shortName: "CAVERN CLUB",
     address: "10 Mathew Street, Liverpool L2 6RE, Reino Unido",
-    ...mathewGeo(-21, -1),
+    ...mathewGeo(-31, 1),
     description: "El legendario club donde The Beatles actuaron cientos de veces durante sus primeros años.",
     historicalNote: "El club actual fue reconstruido cerca del emplazamiento original, demolido en 1973.",
     prompt: 'EXPLORAR', color: '#874b3d', streetViewHeading: 90, streetViewPitch: 0,
@@ -60,7 +63,7 @@ const rawLocations = [
   {
     id: 'beatles-gift-shop-entry', name: "Beatles Gift Shop", shortName: "BEATLES GIFT SHOP",
     address: "Mathew Street, Liverpool L2 6RE, Reino Unido",
-    ...mathewGeo(-6, -1),
+    ...mathewGeo(-8, 1),
     description: "Tienda de recuerdos Beatles en el siguiente tramo de la acera.",
     historicalNote: "Representa los comercios de recuerdos del recorrido turístico de Mathew Street.",
     prompt: 'EXPLORAR', color: '#9a684d', streetViewHeading: 90, streetViewPitch: 0,
@@ -69,7 +72,7 @@ const rawLocations = [
   {
     id: 'flares', name: "Flares", shortName: "FLARES",
     address: "Mathew Street, Liverpool L2 6RE, Reino Unido",
-    ...mathewGeo(9, -1),
+    ...mathewGeo(-2, 1),
     description: "Pub y local nocturno del Cavern Quarter.",
     historicalNote: "Flares aparece junto al Cavern Club en los mapas de Mathew Street.",
     prompt: 'EXPLORAR', color: '#765047', streetViewHeading: 90, streetViewPitch: 0,
@@ -88,16 +91,25 @@ const rawLocations = [
   {
     id: 'cavern-pub', name: "The Cavern Pub", shortName: "CAVERN PUB",
     address: "5 Mathew Street, Liverpool L2 6RE, Reino Unido",
-    ...mathewGeo(-20, 1),
+    ...mathewGeo(-29, -1),
     description: "Pub hermano del Cavern Club, con música en directo y recuerdos de la escena musical de Liverpool.",
     historicalNote: "Está en la misma calle y forma parte del núcleo histórico del Cavern Quarter.",
     prompt: 'EXPLORAR', color: '#8b6048', streetViewHeading: 270, streetViewPitch: 0,
     gallery: []
   },
   {
+    id: 'erics', name: "Eric's", shortName: "ERIC'S",
+    address: "9 Mathew Street, Liverpool L2 6RE, Reino Unido",
+    ...mathewGeo(-5, -1),
+    description: "Club nocturno vinculado al nacimiento del punk en Liverpool.",
+    historicalNote: "Ocupaba el número 9, entre el Cavern Restaurant y el Beatles Museum.",
+    prompt: 'EXPLORAR', color: '#4a4a48', streetViewHeading: 90, streetViewPitch: 0,
+    gallery: []
+  },
+  {
     id: 'flanagans-apple', name: "Flanagan's Apple", shortName: "FLANAGAN'S APPLE",
     address: "18 Mathew Street, Liverpool L2 6RE, Reino Unido",
-    ...mathewGeo(-5, 1),
+    ...mathewGeo(20, 1),
     description: "Pub irlandés muy conocido del Cavern Quarter.",
     historicalNote: "El local ocupa uno de los números comerciales más reconocibles de Mathew Street.",
     prompt: 'EXPLORAR', color: '#81503d', streetViewHeading: 270, streetViewPitch: 0,
@@ -109,7 +121,7 @@ const rawLocations = [
   {
     id: 'grapes', name: "The Grapes", shortName: "THE GRAPES",
     address: "25 Mathew Street, Liverpool L2 6RE, Reino Unido",
-    ...mathewGeo(10, 1),
+    ...mathewGeo(24, -1),
     description: "Pub histórico frecuentado por The Beatles antes y después de sus actuaciones en el Cavern Club.",
     historicalNote: "The Grapes es uno de los pubs históricos más conocidos de Mathew Street.",
     prompt: 'EXPLORAR', color: '#87523d', streetViewHeading: 90, streetViewPitch: 0,
@@ -118,7 +130,7 @@ const rawLocations = [
   {
     id: 'remeniss', name: "Remeniss 90's Bar", shortName: "REMENISS 90'S",
     address: "Mathew Street, Liverpool L2 6RE, Reino Unido",
-    ...mathewGeo(25, 1),
+    ...mathewGeo(36, 1),
     description: "Pub de música y ambiente nocturno en Mathew Street.",
     historicalNote: "Remeniss 90's Bar aparece en el plano de establecimientos de Mathew Street.",
     prompt: 'EXPLORAR', color: '#315341', streetViewHeading: 270, streetViewPitch: 0,
@@ -127,7 +139,7 @@ const rawLocations = [
   {
     id: 'beatles-gift-shop-end', name: "Beatles Gift Shop", shortName: "BEATLES GIFT SHOP",
     address: "Mathew Street, Liverpool L2 6RE, Reino Unido",
-    ...mathewGeo(43, 1),
+    ...mathewGeo(42, -1),
     description: "Tienda de recuerdos que marca el tramo final del recorrido.",
     historicalNote: "Comercio temático representado en el layout de Mathew Street.",
     prompt: 'EXPLORAR', color: '#9a684d', streetViewHeading: 270, streetViewPitch: 0,
@@ -136,7 +148,7 @@ const rawLocations = [
   {
     id: 'beatles-museum', name: "Liverpool Beatles Museum", shortName: "BEATLES MUSEUM",
     address: "23 Mathew Street, Liverpool L2 6RE, Reino Unido",
-    ...mathewGeo(57, 1),
+    ...mathewGeo(10, -1),
     description: "Museo con la colección de memorabilia de The Beatles reunida por Roag Best, medio hermano de Pete Best.",
     historicalNote: "El museo se encuentra en el número 23 de Mathew Street y presenta instrumentos, fotografías y objetos de distintas etapas de la banda.",
     prompt: 'EXPLORAR', color: '#795044', streetViewHeading: 270, streetViewPitch: 0,

@@ -32,6 +32,29 @@ function labelTexture(title: string, subtitle: string, background: string, foreg
   return new THREE.MeshStandardMaterial({ map: texture, roughness: 0.68, metalness: 0.12 });
 }
 
+function chevronTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256; canvas.height = 256;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#171b1c'; ctx.fillRect(0, 0, 256, 256);
+  ctx.strokeStyle = '#2c3335'; ctx.lineWidth = 10;
+  for (let y = -32; y < 288; y += 46) {
+    ctx.beginPath();
+    ctx.moveTo(-20, y + 23);
+    ctx.lineTo(64, y - 23);
+    ctx.lineTo(148, y + 23);
+    ctx.lineTo(232, y - 23);
+    ctx.lineTo(316, y + 23);
+    ctx.stroke();
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(3, 1);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
 function faceSign(parent: THREE.Group, title: string, subtitle: string, x: number, y: number, z: number, w: number, h: number, side: number, bg: string, fg: string, accent?: string) {
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(w, h), labelTexture(title, subtitle, bg, fg, accent));
   sign.position.set(x, y, z);
@@ -416,13 +439,25 @@ function addGrapes(parent: THREE.Group, width: number, front: number, side: numb
 }
 
 function addCavernRestaurant(parent: THREE.Group, width: number, front: number, side: number) {
-  // Restaurant frontage: broad dark glazed bays, stone surrounds and a restrained sign.
+  // Photo-matched from Google Maps: dark chevron fascia above full-height glazing,
+  // cream "THE CAVERN RESTAURANT" lettering and hanging greenery at the bays.
   for (const x of [-width * 0.3, width * 0.3]) {
     addWindow(parent, x, 2.25, front - side * 1.0, width * 0.28, 3.2, side, true);
   }
-  panel(parent, 0, 4.42, front - side * 1.05, width - 0.5, 0.72, 0.25, '#5a2824');
-  faceSign(parent, 'CAVERN', 'RESTAURANT', 0, 4.42, front - side * 1.18, width - 0.7, 0.52, side, '#5a2824', '#f0dfbd', '#d0b27a');
+  const fascia = new THREE.MeshStandardMaterial({ map: chevronTexture(), roughness: 0.92 });
+  panel(parent, 0, 3.72, front - side * 1.04, width - 0.4, 1.35, 0.14, '#ffffff', fascia);
+  panel(parent, 0, 4.5, front - side * 1.12, width - 0.5, 0.66, 0.22, '#4a2320');
+  faceSign(parent, 'THE CAVERN', 'RESTAURANT', 0, 4.5, front - side * 1.22, width - 0.7, 0.5, side, '#4a2320', '#f0dfbd', '#d0b27a');
   panel(parent, 0, 1.65, front - side * 1.22, 1.35, 2.55, 0.16, '#171b1b');
+  for (const x of [-width * 0.3, 0, width * 0.3]) {
+    const basket = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.18, 0.3), material('#2b2c28'));
+    basket.position.set(x, 3.1, front - side * 1.18);
+    parent.add(basket);
+    const leaves = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 6), material('#506345', 1));
+    leaves.scale.set(1.2, 0.7, 0.6);
+    leaves.position.set(x, 3.32, front - side * 1.2);
+    parent.add(leaves);
+  }
 }
 
 export function applyReferenceFacade(parent: THREE.Group, spec: FacadeSpec, front: number) {

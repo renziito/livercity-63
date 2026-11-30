@@ -238,16 +238,67 @@ type Venue = {
   subtitle: string;
 };
 
+function addPavementCafe(parent: THREE.Group, origin: THREE.Vector3, venue: Venue) {
+  const group = new THREE.Group();
+  group.name = 'Pavement cafe · ' + venue.name;
+  const count = venue.id === 'flanagans-apple' ? 2 : 3;
+  const z = origin.z - venue.side * 2.25;
+  const spacing = Math.min(2.6, venue.width / (count + 0.6));
+  const wood = new THREE.MeshStandardMaterial({ color: '#8a6b4a', roughness: 0.78 });
+  const metal = new THREE.MeshStandardMaterial({ color: '#25292a', roughness: 0.55, metalness: 0.35 });
+
+  for (let i = 0; i < count; i++) {
+    const x = origin.x + venue.x + (i - (count - 1) / 2) * spacing;
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.06, 12), wood);
+    top.position.set(x, 0.72, z);
+    top.castShadow = true;
+    group.add(top);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.66, 8), metal);
+    stem.position.set(x, 0.37, z);
+    group.add(stem);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.04, 12), metal);
+    base.position.set(x, 0.04, z);
+    group.add(base);
+
+    for (const side of [-1, 1]) {
+      const chairX = x + side * 0.62;
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.05, 0.4), wood);
+      seat.position.set(chairX, 0.46, z);
+      seat.castShadow = true;
+      group.add(seat);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.42, 0.4), wood);
+      back.position.set(chairX + side * 0.19, 0.7, z);
+      group.add(back);
+      const pedestal = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 0.32), metal);
+      pedestal.position.set(chairX, 0.23, z);
+      group.add(pedestal);
+    }
+  }
+
+  for (const side of [-1, 1]) {
+    const planterX = origin.x + venue.x + side * (venue.width * 0.46);
+    const planter = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.36, 0.42), new THREE.MeshStandardMaterial({ color: '#3b3a36', roughness: 0.92 }));
+    planter.position.set(planterX, 0.18, z);
+    group.add(planter);
+    const shrub = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), new THREE.MeshStandardMaterial({ color: '#4c6046', roughness: 1 }));
+    shrub.position.set(planterX, 0.52, z);
+    shrub.castShadow = true;
+    group.add(shrub);
+  }
+
+  parent.add(group);
+}
+
 const venueData: Venue[] = [
   // Order follows the attached Cavern Quarter visitor map, entering from North John Street.
-  // North-side frontage: Hard Days Night Shop -> Wall of Fame -> Cavern Pub ->
-  // Cavern Restaurant -> Liverpool Beatles Museum -> Cavern Walks.
+  // Odd numbers (side -1, north): 1 Hard Days Night -> 5 Cavern Pub ->
+  // 7 Cavern Restaurant -> 9 Eric's -> 23 Beatles Museum -> 25 Grapes -> 31 Gifts.
   {
     id: 'hard-days-night-shop', name: 'Hard Days Night Shop', shortName: 'HARD DAYS NIGHT SHOP',
     address: '1 Mathew Street, Liverpool L2 6RR, Reino Unido',
     description: 'Tienda oficial de recuerdos Beatles junto a la entrada desde North John Street.',
     historicalNote: 'El mapa del Cavern Quarter sitúa la tienda al comienzo de Mathew Street, junto al Hard Days Night Hotel.',
-    x: -58, side: 1, width: 11, height: 15, brick: '#8b6048', sign: 'HARD DAYS NIGHT', subtitle: 'Beatles gift shop'
+    x: -58, side: -1, width: 11, height: 15, brick: '#8b6048', sign: 'HARD DAYS NIGHT', subtitle: 'Beatles gift shop'
   },
   {
     id: 'wall-of-fame', name: "Liverpool Wall of Fame", shortName: 'LIVERPOOL WALL OF FAME',
@@ -271,21 +322,36 @@ const venueData: Venue[] = [
     x: -15, side: -1, width: 11, height: 13, brick: '#765047', sign: 'CAVERN', subtitle: 'RESTAURANT'
   },
   {
+    id: 'erics', name: "Eric's", shortName: "ERIC'S",
+    address: '9 Mathew Street, Liverpool L2 6RE, Reino Unido',
+    description: 'Club nocturno de los años 70 vinculado al nacimiento del punk en Liverpool.',
+    historicalNote: 'Situado en el número 9, entre el Cavern Restaurant y el Beatles Museum.',
+    x: -5, side: -1, width: 9, height: 13, brick: '#4a4a48', sign: "ERIC'S", subtitle: 'Club · 9 Mathew Street'
+  },
+  {
     id: 'beatles-museum', name: 'Liverpool Beatles Museum', shortName: 'BEATLES MUSEUM',
     address: '23 Mathew Street, Liverpool L2 6RE, Reino Unido',
     description: 'Museo con la colección de memorabilia de The Beatles reunida por Roag Best, medio hermano de Pete Best.',
     historicalNote: 'El museo se encuentra en el número 23 de Mathew Street y presenta instrumentos, fotografías y objetos de distintas etapas de la banda.',
     website: 'https://www.liverpoolbeatlesmuseum.com/',
-    x: -1, side: -1, width: 12, height: 15, brick: '#795044', sign: 'BEATLES MUSEUM', subtitle: 'The Roag Best collection'
+    x: 10, side: -1, width: 12, height: 15, brick: '#795044', sign: 'BEATLES MUSEUM', subtitle: 'The Roag Best collection'
   },
   {
     id: 'cavern-walks', name: 'Cavern Walks', shortName: 'CAVERN WALKS',
     address: 'Mathew Street, Liverpool L2 6RE, Reino Unido',
     description: 'Galería comercial peatonal del Cavern Quarter.',
     historicalNote: 'El plano turístico la ubica al final del lado norte de la manzana.',
-    x: 14, side: -1, width: 12, height: 14, brick: '#8a604b', sign: 'CAVERN WALKS', subtitle: 'Shopping arcade'
+    x: -40, side: 1, width: 12, height: 14, brick: '#8a604b', sign: 'CAVERN WALKS', subtitle: 'Shopping arcade'
   },
-  // South-side frontage follows the map's opposite row from west to east.
+  {
+    id: 'sgt-peppers', name: 'Sgt Peppers', shortName: 'SGT PEPPERS',
+    address: '4-6 Mathew Street, Liverpool L2 6RE, Reino Unido',
+    description: 'Bar musical de temática Beatles, frente al Cavern Restaurant.',
+    historicalNote: 'Ocupa los números pares 4-6, enfrente del Cavern Club y del Cavern Restaurant.',
+    x: -46, side: 1, width: 10, height: 14, brick: '#765047', sign: 'SGT PEPPERS', subtitle: 'Live music · 7 days'
+  },
+  // Even numbers (side 1, south): 4-6 Sgt Peppers -> 8 Cavern Walks -> 10 Cavern ->
+  // 18 Flanagan's -> 20 Remeniss; White Star sits off the street in Rainford Gardens.
   {
     id: 'cavern', name: 'The Cavern Club', shortName: 'CAVERN CLUB',
     address: '10 Mathew Street, Liverpool L2 6RE, Reino Unido',
@@ -299,35 +365,35 @@ const venueData: Venue[] = [
     address: '25 Mathew Street, Liverpool L2 6RE, Reino Unido',
     description: 'Pub histórico frecuentado por The Beatles antes y después de sus actuaciones en el Cavern Club.',
     historicalNote: 'El plano turístico lo sitúa enfrente del tramo del Cavern Club.',
-    x: -13, side: 1, width: 11, height: 13, brick: '#87523d', sign: 'THE GRAPES', subtitle: 'A Liverpool pub'
+    x: 24, side: -1, width: 11, height: 13, brick: '#87523d', sign: 'THE GRAPES', subtitle: 'A Liverpool pub'
   },
   {
     id: 'beatles-gift-shop-end', name: 'Beatles Gift Shop', shortName: 'BEATLES GIFT SHOP',
     address: 'Mathew Street, Liverpool L2 6RE, Reino Unido',
     description: 'Tienda de recuerdos Beatles en la acera opuesta al Cavern Club.',
     historicalNote: 'El mapa la sitúa después del pub The Grapes y de la estatua de Eleanor Rigby.',
-    x: 5, side: 1, width: 11, height: 12, brick: '#9a684d', sign: 'BEATLES GIFTS', subtitle: 'Souvenirs · Liverpool'
+    x: 42, side: -1, width: 11, height: 12, brick: '#9a684d', sign: 'BEATLES GIFTS', subtitle: 'Souvenirs · Liverpool'
   },
   {
     id: 'white-star-pub', name: 'The White Star Pub', shortName: 'WHITE STAR PUB',
     address: 'Mathew Street, Liverpool L2 6RE, Reino Unido',
     description: 'Pub histórico del Cavern Quarter, al este de la Beatles Gift Shop.',
     historicalNote: 'El plano turístico lo ubica después de la Beatles Gift Shop.',
-    x: 22, side: 1, width: 12, height: 14, brick: '#765047', sign: 'WHITE STAR', subtitle: 'PUB · LIVERPOOL'
+    x: 56, side: 1, width: 12, height: 14, brick: '#765047', sign: 'WHITE STAR', subtitle: 'PUB · LIVERPOOL (Rainford Gardens)'
   },
   {
     id: 'flanagans-apple', name: "Flanagan's Apple", shortName: "FLANAGAN'S APPLE",
     address: '18 Mathew Street, Liverpool L2 6RE, Reino Unido',
     description: 'Pub irlandés muy conocido del Cavern Quarter, con fachada gris, contraventanas oscuras y ventanales.',
     historicalNote: 'La fachada de referencia muestra el rótulo FLANAGAN’S sobre la planta baja gris y ventanas altas.',
-    x: 40, side: -1, width: 13, height: 15, brick: '#81503d', sign: "FLANAGAN'S APPLE", subtitle: 'Irish bar · Liverpool'
+    x: 20, side: 1, width: 13, height: 15, brick: '#81503d', sign: "FLANAGAN'S APPLE", subtitle: 'Irish bar · Liverpool'
   },
   {
     id: 'remeniss', name: "Remeniss 90's Bar", shortName: "REMENISS 90'S",
     address: '20 Mathew Street, Liverpool L2 6RE, Reino Unido',
     description: "Bar de música de los años 90 en una amplia fachada victoriana de ladrillo en Mathew Street.",
     historicalNote: "La fachada de referencia muestra un edificio de ladrillo de varias plantas, ventanales repetidos y entrada central.",
-    x: 57, side: 1, width: 16, height: 16, brick: '#754b3c', sign: "REMENISS", subtitle: "90'S BAR"
+    x: 36, side: 1, width: 16, height: 16, brick: '#754b3c', sign: "REMENISS", subtitle: "90'S BAR"
   }
 ];
 
@@ -844,6 +910,9 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
   const venueColliders: THREE.Box3[] = [];
   for (const venue of venueData) {
     interactables.push(buildFacade(area, venue, venueColliders, origin));
+    if (venue.id === 'cavern-restaurant' || venue.id === 'flanagans-apple') {
+      addPavementCafe(area, origin, venue);
+    }
   }
   colliders.push(...venueColliders);
 
