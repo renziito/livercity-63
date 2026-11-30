@@ -78,7 +78,7 @@ if (street === 'mathew-street') {
   ok('Lennon statue interactive and toward start', has(ms, "id: 'lennon-statue'") && has(ms, 'origin.x - 50'));
   ok('Cilla Black statue interactive', has(ms, "id: 'cilla-black-statue'") && has(ms, 'addCillaBlackStatue'));
   ok('ring added for makeLandmark', has(city, 'addInteractionRing(marker'));
-  ok('no in-street makeLandmark boxes (flares/gift-shop excluded)', has(city, "'flares', 'hard-days-night-shop'") && has(city, "'beatles-gift-shop-entry', 'beatles-gift-shop-corner', 'beatles-gift-shop-end'"));
+  ok('no in-street makeLandmark boxes (flares/gift-shop excluded)', has(city, "'flares', 'hard-days-night-shop'") && has(city, "'beatles-gift-shop-entry', 'beatles-gift-shop-corner', 'beatles-gift-shop-end', 'beatles-gift-shop-wall'"));
   ok('beatlesReason top message', has(ui, 'location-beatles') && has(indexHtml, 'location-beatles'));
   ok('photos priority own→curated→commons', has(venueMedia, 'own approved') || has(venueMedia, 'own') && has(venueMedia, 'searchCommonsPhotos'));
   ok('no empty photo block', has(ui, 'section.hidden = true') && notHas(indexHtml, 'gallery-empty'));

@@ -470,7 +470,8 @@ export function applyReferenceFacade(parent: THREE.Group, spec: FacadeSpec, fron
     case 'sgt-peppers': addSgtPeppers(parent, spec.width, front, spec.side); break;
     case 'beatles-gift-shop-entry':
     case 'beatles-gift-shop-corner':
-    case 'beatles-gift-shop-end': addBeatlesShop(parent, spec.width, front, spec.side); break;
+    case 'beatles-gift-shop-end':
+    case 'beatles-gift-shop-wall': addBeatlesShop(parent, spec.width, front, spec.side); break;
     case 'cavern-pub': addCavernPub(parent, front, spec.side); break;
     case 'flares': addFlaresWall(parent, spec.width, front, spec.side); break;
     case 'flanagans-apple': addFlanagansApple(parent, spec.width, front, spec.side); break;

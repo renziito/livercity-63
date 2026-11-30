@@ -339,6 +339,16 @@ const venueData: Venue[] = [
     x: -42, side: -1, width: 9, height: 14, brick: '#805744', sign: 'WALL OF FAME', subtitle: 'Liverpool music legends', beatlesReason: 'Liverpool Wall of Fame rinde homenaje a músicos locales; junto a él, la escena del Cavern Wall of Fame con la estatua de John Lennon.'
   },
   {
+    id: 'beatles-gift-shop-wall', name: 'Beatles Gift Shop', shortName: 'BEATLES GIFT SHOP',
+    address: 'Mathew Street, Liverpool L2 6RE, Reino Unido [UNCERTAIN]',
+    description: 'Tienda de recuerdos Beatles junto al Wall of Fame (ubicación/identidad comercial [UNCERTAIN]).',
+    historicalNote: '[UNCERTAIN] Tienda de recuerdos en el tramo norte de Mathew Street, junto al Wall of Fame; número exacto/nombre comercial canónico no verificado. Añadida por hueco visible reportado; mantener datos cautelosos.',
+    category: 'Gift shop',
+    famousFor: 'Recuerdos Beatles en el Cavern Quarter (identidad comercial [UNCERTAIN])',
+    photosQuery: 'Beatles gift shop Mathew Street Liverpool',
+    x: -34, side: -1, width: 5, height: 13, brick: '#9a684d', sign: 'BEATLES SHOP', subtitle: 'Souvenirs · Liverpool', beatlesReason: 'Tienda de recuerdos Beatles en Mathew Street junto al Wall of Fame; identidad comercial exacta [UNCERTAIN].'
+  },
+  {
     id: 'cavern-pub', name: 'The Cavern Pub', shortName: 'CAVERN PUB',
     address: '5 Mathew Street, Liverpool L2 6RE, Reino Unido',
     description: 'Pub hermano del Cavern Club, en la acera opuesta, con música en directo y memorabilia del rock. Entrada gratuita.',
@@ -350,7 +360,7 @@ const venueData: Venue[] = [
     openingHours: '11:00-00:00 diario (CAMRA, verificado 06/02/2026; verificar eventos)',
     phone: '+44 151 236 4041',
     famousFor: 'Pub hermano del Cavern Club; música en directo; memorabilia del rock; entrada gratuita',
-    x: -29, side: -1, width: 11, height: 14, brick: '#8b6048', sign: 'CAVERN PUB', subtitle: 'Food · Drinks · Live music', beatlesReason: 'Pub hermano enfrente del Cavern Club en el nº 5; entrada gratuita, música en directo y memorabilia del Cavern Quarter en la órbita de The Beatles.'
+    x: -25, side: -1, width: 11, height: 14, brick: '#8b6048', sign: 'CAVERN PUB', subtitle: 'Food · Drinks · Live music', beatlesReason: 'Pub hermano enfrente del Cavern Club en el nº 5; entrada gratuita, música en directo y memorabilia del Cavern Quarter en la órbita de The Beatles.'
   },
   {
     id: 'cavern-restaurant', name: 'The Cavern Restaurant', shortName: 'CAVERN RESTAURANT',
