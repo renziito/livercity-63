@@ -3,6 +3,8 @@ import { LIVERPOOL_LOCATIONS, type LocationInfo } from '../data/locations';
 import { LIVERPOOL_TRAVEL_DESTINATIONS } from '../data/travel';
 import { LIVERPOOL_SATELLITE_URL, worldToMapPercent } from '../data/geography';
 import type { MissionManager } from '../missions/MissionManager';
+import { resolveLocationPhotos } from '../data/venueMedia';
+import type { EmbeddedPhoto, SocialLink } from '../data/locations';
 
 type MapTarget = { x: number; z: number; label: string } | null;
 
@@ -217,11 +219,28 @@ export class UI {
     window.dispatchEvent(new Event('livercity-location-close'));
   }
 
+  private photoRequest = 0;
+  private photoAbort: AbortController | null = null;
+
   openLocation(locationOrId: string | LocationInfo) {
-    const location = typeof locationOrId === 'string'
+    const base = typeof locationOrId === 'string'
       ? LIVERPOOL_LOCATIONS.find((place) => place.id === locationOrId)
       : locationOrId;
-    if (!location) return;
+    if (!base) return;
+
+    // Merge curated data (e.g. approved photos, socials) with scene-built data.
+    const curated = LIVERPOOL_LOCATIONS.find((place) => place.id === base.id);
+    const location: LocationInfo = {
+      ...(curated ?? {} as LocationInfo),
+      ...base,
+      gallery: base.gallery?.length ? base.gallery : (curated?.gallery ?? []),
+      photos: base.photos ?? curated?.photos,
+      socials: base.socials ?? curated?.socials,
+      website: base.website ?? curated?.website,
+      beatlesReason: base.beatlesReason ?? curated?.beatlesReason,
+      mapsQuery: base.mapsQuery ?? curated?.mapsQuery,
+      photosQuery: base.photosQuery ?? curated?.photosQuery
+    };
 
     this.toggleMap(false);
     const panel = document.getElementById('location-panel')!;
@@ -230,13 +249,21 @@ export class UI {
     document.getElementById('location-description')!.textContent = location.description;
     document.getElementById('location-history')!.textContent = location.historicalNote;
 
+    // Small top message: why this venue matters to Beatles fans.
+    const beatles = document.getElementById('location-beatles')!;
+    const beatlesText = (location.beatlesReason ?? '').trim() || (location.historicalNote ?? '').trim();
+    beatles.textContent = beatlesText;
+    beatles.hidden = !beatlesText;
+
+    // Street View / Google Maps embed.
     const mapsKey = document.querySelector<HTMLMetaElement>('meta[name="google-maps-embed-key"]')?.content.trim() ?? '';
     const streetView = document.getElementById('street-view-frame') as HTMLIFrameElement;
-    const streetViewPlaceholder = document.getElementById('street-view-placeholder')!;
+    const streetViewPlaceholder = document.getElementById('street-view-placeholder');
     const streetViewLink = document.getElementById('street-view-link') as HTMLAnchorElement;
     const googleMapsUrl = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${location.lat},${location.lon}`;
     streetViewLink.href = googleMapsUrl;
 
+    const mapsQuery = (location.mapsQuery ?? `${location.name}, ${location.address}`).trim();
     if (mapsKey && !mapsKey.includes('%VITE_')) {
       const embedUrl = new URL('https://www.google.com/maps/embed/v1/streetview');
       embedUrl.searchParams.set('key', mapsKey);
@@ -245,47 +272,198 @@ export class UI {
       embedUrl.searchParams.set('pitch', String(location.streetViewPitch));
       embedUrl.searchParams.set('fov', '80');
       streetView.src = embedUrl.toString();
-      streetView.hidden = false;
-      streetViewPlaceholder.hidden = true;
     } else {
-      streetView.removeAttribute('src');
-      streetView.hidden = true;
-      streetViewPlaceholder.hidden = false;
+      // Official keyless Google Maps embed; Google-hosted photos stay inside Google's widget.
+      streetView.src = `https://www.google.com/maps?q=${encodeURIComponent(mapsQuery)}&output=embed`;
     }
+    streetView.hidden = false;
+    if (streetViewPlaceholder) streetViewPlaceholder.hidden = true;
 
-    const gallery = document.getElementById('location-gallery')!;
-    gallery.replaceChildren();
-    if (location.gallery.length) {
-      for (const photo of location.gallery) {
-        const figure = document.createElement('figure');
+    this.renderFacts(location);
+    this.renderLandmarks(location);
+    this.renderPhotos(location);
+    this.renderLinks(location);
+
+    panel.hidden = false;
+    window.dispatchEvent(new Event('livercity-location-open'));
+    this.setInteraction('');
+  }
+
+  // Verified facts about the venue. Only renders fields that exist; no empty block.
+  private renderFacts(location: LocationInfo) {
+    const container = document.getElementById('location-facts')!;
+    container.replaceChildren();
+    const facts: Array<[string, string]> = [];
+    if (location.category) facts.push(['Tipo', location.category]);
+    if (location.status) facts.push(['Estado', location.status]);
+    if (location.openingHours) facts.push(['Horario', location.openingHours]);
+    if (location.wheelchair) facts.push(['Acceso', location.wheelchair]);
+    if (location.floorLocation) facts.push(['Ubicación', location.floorLocation]);
+    if (location.listed) facts.push(['Protección', location.listed]);
+    if (location.originalName) facts.push(['Nombre original', location.originalName]);
+    if (location.yearOpened) facts.push(['Año', location.yearOpened]);
+    if (location.famousFor) facts.push(['Por qué es icónico', location.famousFor]);
+    if (location.phone) facts.push(['Teléfono', location.phone]);
+    if (location.email) facts.push(['Email', location.email]);
+    for (const [label, value] of facts) {
+      const row = document.createElement('div');
+      row.className = 'location-fact';
+      const key = document.createElement('span');
+      key.className = 'location-fact-label';
+      key.textContent = label;
+      const val = document.createElement('span');
+      val.className = 'location-fact-value';
+      val.textContent = value;
+      row.append(key, val);
+      container.appendChild(row);
+    }
+    if (location.wikipedia) {
+      const link = document.createElement('a');
+      link.className = 'location-wikipedia';
+      link.href = location.wikipedia;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Leer en Wikipedia ↗';
+      container.appendChild(link);
+    }
+    container.hidden = !container.children.length;
+  }
+
+  // Nearby landmarks / iconic points. Optional iconic photo with attribution.
+  private renderLandmarks(location: LocationInfo) {
+    const section = document.getElementById('location-landmarks-section')!;
+    const list = document.getElementById('location-landmarks')!;
+    list.replaceChildren();
+    const landmarks = location.landmarks ?? [];
+    for (const landmark of landmarks) {
+      const item = document.createElement('figure');
+      item.className = 'location-landmark';
+      if (landmark.photo?.src) {
         const image = document.createElement('img');
-        image.src = new URL(photo.src, document.baseURI).toString();
-        image.alt = photo.caption;
+        image.src = /^https?:\/\//i.test(landmark.photo.src) ? landmark.photo.src : new URL(landmark.photo.src, document.baseURI).toString();
+        image.alt = landmark.photo.caption || landmark.name;
         image.loading = 'lazy';
-        const caption = document.createElement('figcaption');
-        caption.textContent = photo.caption;
-        const credit = document.createElement('small');
-        credit.textContent = photo.credit;
-        figure.append(image, caption, credit);
-        gallery.appendChild(figure);
+        image.referrerPolicy = 'no-referrer';
+        image.addEventListener('error', () => image.remove());
+        item.appendChild(image);
       }
-    } else {
-      const empty = document.createElement('p');
-      empty.className = 'gallery-empty';
-      empty.textContent = 'Aún no hay fotografías publicadas aquí. Esta galería se completará con imágenes propias o seleccionadas y verificadas por el equipo de LiverCity.';
-      gallery.appendChild(empty);
+      const caption = document.createElement('figcaption');
+      const name = document.createElement('strong');
+      name.textContent = landmark.kind ? `${landmark.name} · ${landmark.kind}` : landmark.name;
+      caption.appendChild(name);
+      if (landmark.note) {
+        const note = document.createElement('span');
+        note.textContent = landmark.note;
+        caption.appendChild(note);
+      }
+      if (landmark.photo?.credit || landmark.source) {
+        const credit = document.createElement('small');
+        if (landmark.photo?.credit) credit.textContent = landmark.photo.credit;
+        if (landmark.source) {
+          const src = document.createElement('a');
+          src.href = landmark.source;
+          src.target = '_blank';
+          src.rel = 'noopener noreferrer';
+          src.textContent = 'Fuente';
+          if (landmark.photo?.credit) credit.append(' · ');
+          credit.appendChild(src);
+        }
+        caption.appendChild(credit);
+      }
+      item.appendChild(caption);
+      list.appendChild(item);
     }
+    section.hidden = !landmarks.length;
+  }
 
+  // Embedded photos. Priority: user-approved own photos -> curated internet
+  // photos -> free-licensed Wikimedia Commons. Never renders an empty block.
+  private renderPhotos(location: LocationInfo) {
+    const section = document.getElementById('location-gallery-section')!;
+    const gallery = document.getElementById('location-gallery')!;
+    const requestId = ++this.photoRequest;
+    this.photoAbort?.abort();
+    const controller = new AbortController();
+    this.photoAbort = controller;
+
+    gallery.replaceChildren();
+    section.hidden = true; // stay hidden until we actually have photos
+
+    void (async () => {
+      let photos: EmbeddedPhoto[] = [];
+      try {
+        photos = await resolveLocationPhotos(location, controller.signal);
+      } catch {
+        photos = [];
+      }
+      if (requestId !== this.photoRequest || controller.signal.aborted) return;
+      gallery.replaceChildren();
+      if (!photos.length) {
+        section.hidden = true; // no empty photo block
+        return;
+      }
+      for (const photo of photos) this.appendPhoto(gallery, photo, location);
+      section.hidden = false;
+    })();
+  }
+
+  private appendPhoto(gallery: HTMLElement, photo: EmbeddedPhoto, location: LocationInfo) {
+    const figure = document.createElement('figure');
+    const image = document.createElement('img');
+    const rawSrc = photo.src;
+    image.src = /^https?:\/\//i.test(rawSrc) ? rawSrc : new URL(rawSrc, document.baseURI).toString();
+    image.alt = photo.caption || location.name;
+    image.loading = 'lazy';
+    image.referrerPolicy = 'no-referrer';
+    image.addEventListener('error', () => { figure.remove(); this.maybeHideGallery(gallery); });
+    const caption = document.createElement('figcaption');
+    caption.textContent = photo.caption || '';
+    const credit = document.createElement('small');
+    const parts: string[] = [];
+    if (photo.credit) parts.push(photo.credit);
+    if (photo.license) parts.push(photo.license);
+    credit.textContent = parts.join(' · ');
+    if (photo.source) {
+      const source = document.createElement('a');
+      source.href = photo.source;
+      source.target = '_blank';
+      source.rel = 'noopener noreferrer';
+      source.textContent = 'Fuente';
+      source.className = 'photo-source';
+      credit.append(' · ', source);
+    }
+    figure.append(image, caption, credit);
+    gallery.appendChild(figure);
+  }
+
+  private maybeHideGallery(gallery: HTMLElement) {
+    const section = document.getElementById('location-gallery-section');
+    if (section && !gallery.querySelector('figure')) section.hidden = true;
+  }
+
+  private renderLinks(location: LocationInfo) {
     const website = document.getElementById('location-website') as HTMLAnchorElement;
+    const socials = document.getElementById('location-socials')!;
+    socials.replaceChildren();
+
     if (location.website) {
       website.href = location.website;
       website.hidden = false;
     } else {
       website.hidden = true;
     }
-    panel.hidden = false;
-    window.dispatchEvent(new Event('livercity-location-open'));
-    this.setInteraction('');
+
+    const links: SocialLink[] = [...(location.socials ?? [])];
+    for (const social of links) {
+      const anchor = document.createElement('a');
+      anchor.href = social.url;
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
+      anchor.className = 'location-social';
+      anchor.textContent = social.label;
+      socials.appendChild(anchor);
+    }
+    socials.hidden = !links.length;
   }
 
   closeLocation() {
@@ -293,6 +471,10 @@ export class UI {
     panel.hidden = true;
     const frame = document.getElementById('street-view-frame') as HTMLIFrameElement;
     frame.removeAttribute('src');
+    this.photoAbort?.abort();
+    this.photoRequest++;
+    const gallerySection = document.getElementById('location-gallery-section');
+    if (gallerySection) gallerySection.hidden = true;
     window.dispatchEvent(new Event('livercity-location-close'));
   }
 

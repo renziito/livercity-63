@@ -8,7 +8,9 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc --noEmit",
-    "convert:osm": "node scripts/convert-liverpool-osm.mjs"
+    "convert:osm": "node scripts/convert-liverpool-osm.mjs",
+    "verify:street": "npm run typecheck && npm run build && node scripts/verify-street.mjs",
+    "convert:street": "node scripts/convert-street-osm.mjs"
   },
   "dependencies": {
     "three": "^0.181.0"

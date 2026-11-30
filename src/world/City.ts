@@ -6,6 +6,8 @@ import { LIVERPOOL_SATELLITE_URL, WORLD_SIZE, geoToWorld } from '../data/geograp
 import type { WalkableSegment } from './navigation';
 import { LIVERPOOL_TRAVEL_DESTINATIONS, travelDestinationWorld } from '../data/travel';
 import { buildMathewStreet } from './MathewStreet';
+import { addInteractionRing } from './InteractionRing';
+import { buildRainfordGardens } from './RainfordGardens';
 
 type OSMWay = {
   id: number;
@@ -658,13 +660,8 @@ function makeLandmark(parent: THREE.Group, location: typeof LIVERPOOL_LOCATIONS[
   marker.userData.locationId = location.id;
   marker.userData.prompt = `EXPLORAR ${location.name.toUpperCase()}`;
   marker.userData.lookAt = new THREE.Vector3(x, 2.5, z);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.82, 0.075, 8, 32), new THREE.MeshBasicMaterial({ color: '#e6b45e' }));
-  ring.rotation.x = Math.PI / 2;
-  ring.position.y = 0.08;
-  marker.add(ring);
-  const beam = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.58, 8), new THREE.MeshBasicMaterial({ color: '#e6b45e' }));
-  beam.position.y = 0.78;
-  marker.add(beam);
+  // Unified glowing interaction ring (same component as Mathew Street).
+  addInteractionRing(marker, { color: '#e6b45e' });
   parent.add(marker);
   return marker;
 }
@@ -696,8 +693,8 @@ export function buildCity() {
 
   const mathewVenueIds = new Set([
     'cavern', 'cavern-pub', 'erics', 'flanagans-apple', 'beatles-museum',
-    'beatles-shop', 'grapes', 'flares', 'hard-days-night-shop', 'sgt-peppers',
-    'beatles-gift-shop-entry', 'beatles-gift-shop-corner', 'beatles-gift-shop-end',
+    'beatles-shop', 'grapes', 'hard-days-night-shop', 'sgt-peppers',
+    'beatles-gift-shop-end',
     'remeniss', 'wall-of-fame', 'cavern-restaurant', 'cavern-walks', 'white-star-pub'
   ]);
   LIVERPOOL_LOCATIONS.forEach((location, index) => {
@@ -707,6 +704,13 @@ export function buildCity() {
 
   const mathewStreet = buildMathewStreet(group, colliders);
   interactables.push(...mathewStreet.interactables);
+
+  // Second street module: Rainford Gardens spur (schematic; real OSM way 4887075).
+  const mathewOrigin = geoToWorld({ lat: 53.40635, lon: -2.98725 });
+  const rainford = buildRainfordGardens(group, new THREE.Vector3(mathewOrigin.x + 50, 0, mathewOrigin.z + 3));
+  interactables.push(...rainford.interactables);
+  colliders.push(...rainford.colliders);
+  walkableSegments.push(...rainford.walkableSegments);
 
   const church = LIVERPOOL_LOCATIONS.find(place => place.id === 'st-peters')!;
   const jack = new THREE.Group();

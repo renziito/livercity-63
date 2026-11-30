@@ -6,6 +6,33 @@ export type CuratedPhoto = {
   credit: string;
 };
 
+export type SocialLink = {
+  label: string;
+  url: string;
+  network?: string;
+};
+
+// Photo embedded from the internet (not uploaded by the user).
+// `credit` + `source` + `license` are required for honest attribution;
+// we never hotlink without verifying free/non-commercial reuse rights.
+export type EmbeddedPhoto = CuratedPhoto & {
+  origin?: 'curated' | 'commons' | 'google' | 'web';
+  source?: string;
+  license?: string;
+  licenseUrl?: string;
+};
+
+/** A nearby landmark / point of interest attached to a venue (verified, sourced). */
+export type Landmark = {
+  name: string;
+  note?: string;
+  /** e.g. statue, listed building, shopping arcade, wall, museum... */
+  kind?: string;
+  source?: string;
+  /** Optional iconic photo (free-licensed + attribution). */
+  photo?: EmbeddedPhoto;
+};
+
 export type LocationInfo = {
   id: string;
   name: string;
@@ -22,6 +49,44 @@ export type LocationInfo = {
   gallery: readonly CuratedPhoto[];
   world: { x: number; z: number };
   website?: string;
+  /** Short line at the top of the panel: why this venue matters to Beatles fans. */
+  beatlesReason?: string;
+  /** Curated internet photos with verified free/non-commercial reuse + attribution. */
+  photos?: readonly EmbeddedPhoto[];
+  /** Official social profiles, shown as links when there are no embeddable photos. */
+  socials?: readonly SocialLink[];
+  /** Override query for the Google Maps embed when name+address are ambiguous. */
+  mapsQuery?: string;
+  /** Override query for free-licensed photo search (default `name + Liverpool`). */
+  photosQuery?: string;
+  /** Short category, e.g. 'Live music venue', 'Irish bar', 'Beatles shop'. */
+  category?: string;
+  /** Verified current opening hours text; event-dependent venues say so. */
+  openingHours?: string;
+  /** Accessibility, e.g. 'Wheelchair accessible entrance' / 'No wheelchair accessible entrance'. */
+  wheelchair?: string;
+  /** Inside/at, e.g. 'Floor 0 · Cavern Walks - Shopping Centre'. */
+  floorLocation?: string;
+  /** Current status note, e.g. 'Open', 'Reopened', 'Closed', 'Renovated 2024'. */
+  status?: string;
+  /** Phone number (verified). */
+  phone?: string;
+  /** Email (verified). */
+  email?: string;
+  /** Wikipedia article URL. */
+  wikipedia?: string;
+  /** Listed/heritage status, e.g. 'Grade II listed', 'Cavern original site'. */
+  listed?: string;
+  /** Original/historic name. */
+  originalName?: string;
+  /** Year opened / historical range. */
+  yearOpened?: string;
+  /** What it's famous for (songs, albums, events, people). */
+  famousFor?: string;
+  /** Nearby landmarks / iconic points (verified). */
+  landmarks?: readonly Landmark[];
+  /** Extra iconic internet photos (free-licensed + attribution); shown with photos. */
+  iconicPhotos?: readonly EmbeddedPhoto[];
 };
 
 // Same convention as venueLocation(): geoToWorld maps decreasing latitude to
@@ -53,12 +118,25 @@ const rawLocations = [
   },
   {
     id: 'cavern', name: "The Cavern Club", shortName: "CAVERN CLUB",
-    address: "10 Mathew Street, Liverpool L2 6RE, Reino Unido",
+    address: "8-10 Mathew Street, Liverpool L2 6RE, Reino Unido",
     ...mathewGeo(-31, 1),
     description: "El legendario club donde The Beatles actuaron cientos de veces durante sus primeros años.",
     historicalNote: "El club actual fue reconstruido cerca del emplazamiento original, demolido en 1973.",
     prompt: 'EXPLORAR', color: '#874b3d', streetViewHeading: 90, streetViewPitch: 0,
-    gallery: []
+    gallery: [],
+    category: "Live music venue",
+    openingHours: "Abierto 7 días; música en directo desde 11:15; dom-due→00:00; jue→01:00; vie/sáb→02:00; sin efectivo (verificar evento)",
+    wheelchair: "Wheelchair accessible entrance (ascensor)",
+    floorLocation: "Dentro de Cavern Walks - Shopping Centre",
+    status: "Open; reconstruido 1984",
+    yearOpened: "1957",
+    famousFor: "The Beatles (cientos de actuaciones en sus primeros años); Merseybeat; música en directo",
+    wikipedia: "https://en.wikipedia.org/wiki/The_Cavern_Club",
+    landmarks: [
+      { name: "Estatua de John Lennon", kind: "statua", note: "Reclinada contra el muro, manos en bolsillos; escultor David Webster; unveiling 1997; no Arthur Dooley, que es una estatua distinta.", source: "https://www.openstreetmap.org/node/5612243074" },
+      { name: "Estatua de Cilla Black", kind: "statua", note: "Cerca del acceso original del Cavern; año no afirmado.", source: "https://www.openstreetmap.org/node/5612243076" },
+      { name: "Cavern Walks", kind: "galería comercial", note: "Centro comercial peatonal; el Cavern Club está dentro; dirección hotel no verificada.", source: "https://www.openstreetmap.org/way/208576098" }
+    ]
   },
   {
     id: 'beatles-gift-shop-entry', name: "Beatles Gift Shop", shortName: "BEATLES GIFT SHOP",
@@ -95,7 +173,7 @@ const rawLocations = [
     description: "Pub hermano del Cavern Club, con música en directo y recuerdos de la escena musical de Liverpool.",
     historicalNote: "Está en la misma calle y forma parte del núcleo histórico del Cavern Quarter.",
     prompt: 'EXPLORAR', color: '#8b6048', streetViewHeading: 270, streetViewPitch: 0,
-    gallery: []
+    gallery: [], website: "https://www.cavernclub.org/"
   },
   {
     id: 'erics', name: "Eric's", shortName: "ERIC'S",

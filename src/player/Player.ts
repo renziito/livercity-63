@@ -265,7 +265,11 @@ export class Player {
 
   update(dt: number, pedestrianCollisions: Array<{ x: number; z: number; radius: number }> = []) {
     this.pedestrianCollisions = pedestrianCollisions;
-    if (!this.enabled) return;
+    if (!this.enabled) {
+      // Keep framing the interacted model while a panel is open; no movement.
+      this.updateCamera(dt);
+      return;
+    }
 
     const forward = this.keys.has('w') || this.keys.has('arrowup') || this.moveTouch.has('forward');
     const back = this.keys.has('s') || this.keys.has('arrowdown') || this.moveTouch.has('back');

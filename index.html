@@ -2,21 +2,21 @@
 <html lang="es-PE">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#182329" />
     <meta name="description" content="LiverCity: una aventura musical inspirada en hechos reales de la historia de los Beatles." />
     <meta name="google-maps-embed-key" content="" />
     <title>LiverCity</title>
   </head>
   <body>
-    <div id="app">
+    <div id="app" role="main">
       <canvas id="game" aria-label="LiverCity game world"></canvas>
       <div id="loading" class="loading"><div class="loading-mark">L<span>✦</span>C</div><p>PREPARANDO LA CIUDAD...</p></div>
-      <header class="topbar">
+      <div class="topbar">
         <div class="brand">LiverCity</div>
         <div class="chapter">CAPÍTULO 01 <span>·</span> LA PRIMERA NOTA</div>
-        <div class="topbar-actions"><button id="station-button" class="icon-button" aria-label="Volver a Lime Street Station">ESTACIÓN</button><button id="map-button" class="icon-button" aria-label="Abrir mapa">MAPA · M</button></div>
-      </header>
+        <div class="topbar-actions"><button id="station-button" class="icon-button" aria-label="ESTACIÓN · Volver a Lime Street Station">ESTACIÓN</button><button id="map-button" class="icon-button" aria-label="Abrir mapa">MAPA · M</button></div>
+      </div>
       
       <div class="interaction" id="interaction" hidden><span class="keycap">E</span><span id="interaction-copy">Interactuar</span></div>
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -49,22 +49,28 @@
       </div>
       <section id="travel-panel" class="travel-panel" hidden aria-modal="true" role="dialog" aria-labelledby="travel-title">
         <div class="travel-panel-inner">
-          <header class="travel-header">
+          <div class="travel-header">
             <div><div class="eyebrow">TAQUILLA · LIME STREET STATION</div><h2 id="travel-title">Compra tu ticket</h2><p>Selecciona tu destino en la taquilla. Al llegar, encontrarás otra taquilla para continuar tu viaje.</p></div>
-            <button id="travel-close" class="icon-button" aria-label="Cerrar puertas de viaje">CERRAR ×</button>
-          </header>
+            <button id="travel-close" class="icon-button">CERRAR ×</button>
+          </div>
           <div id="travel-destinations" class="travel-destinations"></div>
           <p class="travel-footnote">Servicio de billetes entre estaciones y zonas de Liverpool.</p>
         </div>
       </section>
       <section id="location-panel" class="location-panel" hidden aria-modal="true" role="dialog" aria-labelledby="location-name">
         <div class="location-panel-inner">
-          <header class="location-header">
+          <div class="location-header">
             <div><div class="eyebrow">LUGAR HISTÓRICO · LIVERCITY</div><h2 id="location-name"></h2><p id="location-address"></p></div>
-            <button id="location-close" class="icon-button" aria-label="Cerrar ficha">CERRAR ×</button>
-          </header>
+            <button id="location-close" class="icon-button">CERRAR ×</button>
+          </div>
+          <p id="location-beatles" class="location-beatles" hidden></p>
           <p id="location-description" class="location-description"></p>
           <p id="location-history" class="location-history"></p>
+          <div id="location-facts" class="location-facts" hidden></div>
+          <section class="location-section" id="location-landmarks-section" hidden>
+            <div class="location-section-heading"><h3>HITOS Y PUNTOS ICÓNICOS</h3><span>FOTOS CON ATRIBUCIÓN · SOLO VERIFICADO</span></div>
+            <div id="location-landmarks" class="location-landmarks"></div>
+          </section>
           <section class="location-section">
             <div class="location-section-heading"><h3>VISTA DEL LUGAR</h3><a id="street-view-link" href="#" target="_blank" rel="noopener noreferrer">ABRIR EN GOOGLE MAPS ↗</a></div>
             <div id="street-view-placeholder" class="street-view-placeholder">
@@ -73,11 +79,14 @@
             </div>
             <iframe id="street-view-frame" title="Vista Street View del lugar" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
           </section>
-          <section class="location-section">
-            <div class="location-section-heading"><h3>GALERÍA CURADA</h3><span>FOTOS PROPIAS O SELECCIONADAS POR LIVERCITY</span></div>
+          <section class="location-section" id="location-gallery-section" hidden>
+            <div class="location-section-heading"><h3>FOTOS</h3><span>PROPIAS Y APROBADAS · GOOGLE MAPS · INTERNET · WEB · REDES</span></div>
             <div id="location-gallery" class="location-gallery"></div>
           </section>
-          <a id="location-website" class="location-website" href="#" target="_blank" rel="noopener noreferrer" hidden>VISITAR SITIO OFICIAL ↗</a>
+          <div class="location-links">
+            <a id="location-website" class="location-website" href="#" target="_blank" rel="noopener noreferrer" hidden>VISITAR SITIO OFICIAL ↗</a>
+            <span id="location-socials" class="location-socials" hidden></span>
+          </div>
         </div>
       </section>
       <div class="mobile-controls" id="mobile-controls">
