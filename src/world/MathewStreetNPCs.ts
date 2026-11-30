@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { geoToWorld } from '../data/geography';
 import { addCharacterDetails } from './characterDetails';
 
-type Activity = 'walking' | 'photo' | 'approaching' | 'inside' | 'leaving';
+type Activity = 'walking' | 'idle' | 'photo' | 'approaching' | 'inside' | 'leaving';
 
 type CrowdGroup = {
   x: number;
@@ -34,6 +34,16 @@ type Walker = {
   cooldown: number;
   photoDone: boolean;
   isFemale: boolean;
+  preferredSpeed: number;
+  pace: number;
+  heading: number;
+  idleTimer: number;
+  wanderTimer: number;
+  wanderX: number;
+  wanderZ: number;
+  sideBias: number;
+  avoiding: boolean;
+  phoneIdle: boolean;
 };
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
@@ -96,6 +106,7 @@ export class MathewStreetNPCs {
         walker.x = crowd.x + walker.groupOffsetX;
         walker.z = crowd.z + walker.groupOffsetZ;
         walker.group.position.set(this.originX + walker.x, 0, this.originZ + walker.z);
+        walker.heading = Math.atan2(-walker.vx, -walker.vz);
         this.walkers.push(walker);
         crowd.members.push(walker);
         this.group.add(walker.group);
@@ -113,6 +124,7 @@ export class MathewStreetNPCs {
       walker.vx = Math.random() < 0.2 ? -0.25 : 0.8;
       walker.vz = randomBetween(-0.3, 0.3);
       walker.group.position.set(this.originX + walker.x, 0, this.originZ + walker.z);
+      walker.heading = Math.atan2(-walker.vx, -walker.vz);
       this.walkers.push(walker);
       this.group.add(walker.group);
     }
@@ -223,7 +235,11 @@ export class MathewStreetNPCs {
       group: root, arms, legs, phone, x: 0, z: 0, vx: 1, vz: 0,
       phase: index * 1.7, groupOffsetX: 0, groupOffsetZ: 0,
       activity: 'walking', activityTimer: 0, targetX: 0, targetZ: 0,
-      venueSide: 1, cooldown: randomBetween(2, 12), photoDone: false, isFemale
+      venueSide: 1, cooldown: randomBetween(2, 12), photoDone: false, isFemale,
+      preferredSpeed: randomBetween(0.78, 1.16), pace: 1, heading: 0,
+      idleTimer: randomBetween(5, 30), wanderTimer: randomBetween(1, 3),
+      wanderX: 0, wanderZ: 0, sideBias: randomBetween(-0.7, 0.7),
+      avoiding: false, phoneIdle: index % 3 === 0
     };
   }
 
@@ -241,15 +257,30 @@ export class MathewStreetNPCs {
     walker.cooldown = Math.max(0, walker.cooldown - dt);
 
     if (walker.activity === 'walking') {
+      walker.idleTimer -= dt;
       // Visitors occasionally stop around the Lennon statue / Wall of Fame for a photo.
-      if (!walker.photoDone && walker.cooldown <= 0 && Math.abs(walker.x + 49) < 5 && Math.random() < 0.0015) {
+      if (!walker.photoDone && walker.cooldown <= 0 && Math.abs(walker.x + 49) < 5 && Math.random() < 0.09 * dt) {
         walker.activity = 'photo';
         walker.activityTimer = randomBetween(2.2, 4.8);
         walker.targetX = walker.x;
         walker.targetZ = walker.z > 0 ? -1.8 : 1.8;
         walker.phone.visible = true;
-      } else if (walker.cooldown <= 0 && Math.random() < 0.00005) {
+      } else if (walker.idleTimer <= 0 && Math.random() < 0.03 * dt) {
+        // Real streets have people who pause to look in a window or check a phone.
+        walker.activity = 'idle';
+        walker.activityTimer = randomBetween(1.4, 4.2);
+        walker.phone.visible = walker.phoneIdle;
+      } else if (walker.cooldown <= 0 && Math.random() < 0.004 * dt) {
         this.beginVisit(walker);
+      }
+    } else if (walker.activity === 'idle') {
+      walker.activityTimer -= dt;
+      walker.vx *= Math.max(0, 1 - dt * 6);
+      walker.vz *= Math.max(0, 1 - dt * 6);
+      if (walker.activityTimer <= 0) {
+        walker.activity = 'walking';
+        walker.phone.visible = false;
+        walker.idleTimer = randomBetween(12, 35);
       }
     } else if (walker.activity === 'photo') {
       walker.activityTimer -= dt;
@@ -306,35 +337,46 @@ export class MathewStreetNPCs {
   }
 
   update(dt: number) {
+    for (const walker of this.walkers) walker.avoiding = false;
     for (const crowd of this.crowds) {
       crowd.turnIn -= dt;
       if (crowd.turnIn <= 0) {
         // Long shallow turns, rather than abrupt random spins, keep the group moving down the street.
-        crowd.vz = clamp(crowd.vz + randomBetween(-0.28, 0.28), -0.5, 0.5);
-        crowd.vx = clamp(crowd.vx + randomBetween(-0.12, 0.12), 0.58, 1.0);
+        crowd.vz = clamp(crowd.vz + randomBetween(-0.18, 0.18), -0.35, 0.35);
+        const direction = Math.sign(crowd.vx) || 1;
+        crowd.vx = direction * clamp(Math.abs(crowd.vx) + randomBetween(-0.08, 0.08), 0.6, 1.0);
         const length = Math.hypot(crowd.vx, crowd.vz) || 1;
         crowd.vx /= length;
         crowd.vz /= length;
-        crowd.turnIn = randomBetween(1.8, 4.8);
+        crowd.turnIn = randomBetween(2.5, 6.5);
       }
 
       crowd.x += crowd.vx * crowd.speed * dt;
       crowd.z = clamp(crowd.z + crowd.vz * crowd.speed * dt, -1.65, 1.65);
-      // Wrap crowds at the far end to keep the street populated from end to end.
-      if (crowd.x > this.streetMaxX + 4) {
-        crowd.x = this.streetMinX - randomBetween(3, 14);
-        crowd.z = randomBetween(-1.8, 1.8);
+      // Turn around at the ends instead of teleporting across the visible street.
+      if (crowd.x > this.streetMaxX) {
+        crowd.x = this.streetMaxX;
+        crowd.vx = -Math.abs(crowd.vx);
+      } else if (crowd.x < this.streetMinX) {
+        crowd.x = this.streetMinX;
+        crowd.vx = Math.abs(crowd.vx);
       }
 
       for (const walker of crowd.members) {
         this.updateWalkerActivity(walker, dt);
+        this.updateWander(walker, dt);
         if (walker.activity === 'walking') {
-          const desiredX = crowd.x + walker.groupOffsetX;
-          const desiredZ = crowd.z + walker.groupOffsetZ + Math.sin(crowd.x * 0.18 + walker.phase) * 0.34;
+          const desiredX = crowd.x + walker.groupOffsetX + walker.wanderX;
+          const desiredZ = clamp(
+            crowd.z + walker.groupOffsetZ + walker.sideBias * 0.45 + Math.sin(crowd.x * 0.18 + walker.phase) * 0.28 + walker.wanderZ,
+            -2.2, 2.2
+          );
           const dx = desiredX - walker.x;
           const dz = desiredZ - walker.z;
-          walker.vx = crowd.vx * crowd.speed + dx * 0.65;
-          walker.vz = crowd.vz * crowd.speed + dz * 0.75 + Math.sin(crowd.x * 0.11 + walker.phase) * 0.12;
+          // Follow the crowd loosely; individual steering makes the group breathe
+          // instead of looking like one rigid block sliding down the street.
+          walker.vx = crowd.vx * crowd.speed * 0.55 + dx * 0.85;
+          walker.vz = crowd.vz * crowd.speed * 0.55 + dz * 0.95;
         }
         this.moveWalker(walker, dt);
       }
@@ -342,16 +384,56 @@ export class MathewStreetNPCs {
 
     for (const walker of this.walkers.slice(this.crowds.reduce((sum, crowd) => sum + crowd.members.length, 0))) {
       this.updateWalkerActivity(walker, dt);
+      this.updateWander(walker, dt);
       if (walker.activity === 'walking') {
-        walker.vx += 0.18 * dt;
-        walker.vz += Math.sin(performance.now() * 0.00045 + walker.phase) * 0.12 * dt;
+        const direction = Math.sign(walker.vx) || 1;
+        walker.vx += (direction * 0.85 - walker.vx) * dt * 0.6;
+        walker.vz += (walker.wanderZ - walker.vz) * dt * 0.8;
       }
       this.moveWalker(walker, dt);
     }
 
-    // Pedestrians have physical personal space: resolve pairwise overlaps after
-    // movement, then keep every body inside the six-unit carriageway.
+    // Anticipate crowding before moving, then resolve any remaining overlap.
+    this.applyAvoidance();
     this.resolvePedestrianCollisions();
+  }
+
+  private updateWander(walker: Walker, dt: number) {
+    walker.wanderTimer -= dt;
+    if (walker.wanderTimer > 0) return;
+    walker.wanderX = randomBetween(-0.45, 0.45);
+    walker.wanderZ = randomBetween(-0.35, 0.35);
+    walker.wanderTimer = randomBetween(1.6, 3.8);
+  }
+
+  private applyAvoidance() {
+    const awareness = 1.5;
+    for (let i = 0; i < this.walkers.length; i++) {
+      const a = this.walkers[i];
+      if (a.activity === 'inside' || a.activity === 'idle') continue;
+      for (let j = i + 1; j < this.walkers.length; j++) {
+        const b = this.walkers[j];
+        if (b.activity === 'inside' || b.activity === 'idle') continue;
+        const dx = b.x - a.x;
+        const dz = b.z - a.z;
+        const distance = Math.hypot(dx, dz);
+        if (distance < 0.001 || distance > awareness) continue;
+
+        const slowDown = (follower: Walker, leader: Walker, toLeaderX: number, toLeaderZ: number) => {
+          const speed = Math.hypot(follower.vx, follower.vz);
+          if (speed < 0.05) return;
+          if ((toLeaderX * follower.vx + toLeaderZ * follower.vz) / (distance * speed) > 0.35) {
+            follower.avoiding = true;
+            follower.vx *= 0.7;
+            follower.vz *= 0.7;
+            // Step aside instead of walking into the person in front.
+            follower.vz += (toLeaderZ > 0 ? -1 : 1) * 0.35;
+          }
+        };
+        slowDown(a, b, dx, dz);
+        slowDown(b, a, -dx, -dz);
+      }
+    }
   }
 
   getCollisionCircles() {
@@ -391,13 +473,18 @@ export class MathewStreetNPCs {
   private moveWalker(walker: Walker, dt: number) {
     const speed = walker.activity === 'photo' ? 0.75
       : walker.activity === 'approaching' || walker.activity === 'leaving' ? 1.0
-      : walker.activity === 'inside' ? 0 : 1.0;
+      : walker.activity === 'inside' || walker.activity === 'idle' ? 0
+      : walker.preferredSpeed;
+    // Ease pace changes so people slow down and speed up like humans, not robots.
+    const targetPace = walker.avoiding ? 0.5 : 1;
+    walker.pace += (targetPace - walker.pace) * Math.min(1, dt * 2.5);
     const magnitude = Math.hypot(walker.vx, walker.vz);
     if (magnitude > 0.001 && speed > 0) {
       walker.vx /= magnitude;
       walker.vz /= magnitude;
-      walker.x += walker.vx * speed * dt;
-      walker.z += walker.vz * speed * dt;
+      const actualSpeed = speed * walker.pace;
+      walker.x += walker.vx * actualSpeed * dt;
+      walker.z += walker.vz * actualSpeed * dt;
     }
 
     // Keep pedestrians on the shared street surface while allowing them to cross it.
@@ -409,19 +496,29 @@ export class MathewStreetNPCs {
       walker.z = -this.streetHalfWidth + this.pedestrianRadius;
       walker.vz = Math.abs(walker.vz);
     }
-    if (walker.x > this.streetMaxX + 5) walker.x = this.streetMinX - randomBetween(3, 14);
-    if (walker.x < this.streetMinX - 16) walker.x = this.streetMaxX + 2;
+    if (walker.x > this.streetMaxX) {
+      walker.x = this.streetMaxX;
+      walker.vx = -Math.abs(walker.vx);
+    } else if (walker.x < this.streetMinX) {
+      walker.x = this.streetMinX;
+      walker.vx = Math.abs(walker.vx);
+    }
 
     walker.group.position.set(this.originX + walker.x, 0, this.originZ + walker.z);
     const moving = Math.hypot(walker.vx, walker.vz) > 0.08 && walker.activity !== 'inside';
     if (moving) {
-      // Three.js character forward is local -Z. This rotation aligns the face with velocity.
-      walker.group.rotation.y = Math.atan2(-walker.vx, -walker.vz);
+      // Turn the body smoothly toward the direction of travel.
+      const desired = Math.atan2(-walker.vx, -walker.vz);
+      let delta = desired - walker.heading;
+      while (delta > Math.PI) delta -= Math.PI * 2;
+      while (delta < -Math.PI) delta += Math.PI * 2;
+      walker.heading += delta * Math.min(1, dt * 6);
+      walker.group.rotation.y = walker.heading;
     }
 
     walker.arms[0].rotation.z = 0;
     walker.arms[1].rotation.z = 0;
-    if (walker.activity === 'photo') {
+    if (walker.activity === 'photo' || (walker.activity === 'idle' && walker.phoneIdle)) {
       walker.phone.visible = true;
       walker.arms[1].rotation.x = -1.25;
       walker.arms[1].rotation.z = -0.42;
@@ -431,8 +528,8 @@ export class MathewStreetNPCs {
     } else {
       walker.phone.visible = false;
       const isMoving = walker.activity === 'walking' || walker.activity === 'approaching' || walker.activity === 'leaving';
-      walker.phase += dt * (isMoving ? 6.0 : 2.8);
-      const stride = isMoving ? Math.sin(walker.phase) * 0.42 : 0;
+      walker.phase += dt * (isMoving ? 5.4 * Math.max(0.55, walker.pace) : 1.8);
+      const stride = isMoving ? Math.sin(walker.phase) * 0.4 * Math.max(0.55, walker.pace) : 0;
       walker.legs[0].rotation.x = stride;
       walker.legs[1].rotation.x = -stride;
       walker.arms[0].rotation.x = -stride * 0.72;
