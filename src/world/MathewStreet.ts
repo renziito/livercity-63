@@ -3,7 +3,10 @@ import { geoToWorld } from '../data/geography';
 import type { LocationInfo } from '../data/locations';
 import type { WalkableSegment } from './navigation';
 import { applyReferenceFacade } from './MathewStreetFacades';
-import { brickMaterial as pbrBrickMaterial, pavingMaterial } from './pbrTextures';
+import {
+  brickMaterial as pbrBrickMaterial, pavingMaterial,
+  plasterMaterial, roofMaterial, woodMaterial, stoneMaterial
+} from './pbrTextures';
 
 const mat = (color: string, roughness = 0.82, metalness = 0) =>
   new THREE.MeshStandardMaterial({ color, roughness, metalness });
@@ -667,8 +670,8 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
       : venue.id === 'beatles-museum' ? 15.8
       : venue.height;
 
-    const addMass = (y: number, h: number, color: string, useBrick = true) => {
-      const wallMaterial = useBrick ? brickMaterial(color) : mat(color, 0.94);
+    const addMass = (y: number, h: number, color: string, useBrick = true, override?: THREE.Material) => {
+      const wallMaterial = override ?? (useBrick ? brickMaterial(color) : mat(color, 0.94));
       const hiddenStreetFace = new THREE.MeshStandardMaterial({ transparent: true, opacity: 0, depthWrite: false });
       const faces = [wallMaterial, wallMaterial, wallMaterial, wallMaterial, wallMaterial, wallMaterial];
       faces[venue.side > 0 ? 5 : 4] = hiddenStreetFace;
@@ -682,8 +685,8 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
     if (venue.id === 'flanagans-apple') {
       // The real pub has a grey painted ground floor, a white upper shop-floor
       // band and red brick above; these are structural storeys, not face stickers.
-      addMass(0, 5.9, '#777873', false);
-      addMass(5.9, 5.0, '#e3dfd2', false);
+      addMass(0, 5.9, '#777873', false, plasterMaterial('#b7b8b3'));
+      addMass(5.9, 5.0, '#e3dfd2', false, plasterMaterial('#e6e2d6'));
       addMass(10.9, height - 10.9, '#81503d');
     } else {
       addMass(0, height, venue.brick);
@@ -760,13 +763,41 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
     });
 
     // Individual cornices and roof edges create a readable skyline between properties.
-    const cornice = new THREE.Mesh(new THREE.BoxGeometry(width + 0.5, 0.34, depth + 0.45), mat('#493b32'));
+    const cornice = new THREE.Mesh(new THREE.BoxGeometry(width + 0.5, 0.34, depth + 0.45), stoneMaterial('#8b8377'));
     cornice.position.set(0, height + 0.17, 0);
     cornice.castShadow = true;
     property.add(cornice);
     const parapet = new THREE.Mesh(new THREE.BoxGeometry(width + 0.15, 0.5, depth + 0.12), brickMaterial(venue.brick));
     parapet.position.set(0, height + 0.55, 0);
     property.add(parapet);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(width - 0.2, 0.12, depth - 0.2), roofMaterial());
+    roof.position.set(0, height + 0.08, 0);
+    roof.receiveShadow = true;
+    property.add(roof);
+
+    // Small architectural details read as craftsmanship at walking distance.
+    const stone = stoneMaterial('#b6ab99');
+    const metal = new THREE.MeshStandardMaterial({ color: '#3b3b38', roughness: 0.5, metalness: 0.55 });
+    for (const x of [-width * 0.32, width * 0.32]) {
+      const stack = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.85, 0.52), brickMaterial(venue.brick));
+      stack.position.set(x, height + 1.0, 0);
+      stack.castShadow = true;
+      property.add(stack);
+      for (const dx of [-0.13, 0.13]) {
+        const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.3, 8), stone);
+        pot.position.set(x + dx, height + 1.55, 0);
+        property.add(pot);
+      }
+    }
+    const downpipeX = width * 0.47;
+    const downpipe = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, height, 8), metal);
+    downpipe.position.set(downpipeX, height / 2, streetFace - venue.side * 0.16);
+    property.add(downpipe);
+    for (let i = 0; i < 5; i++) {
+      const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.1, 0.08), stone);
+      bracket.position.set(-width * 0.4 + i * (width * 0.2), height + 0.02, streetFace - venue.side * 0.22);
+      property.add(bracket);
+    }
 
     // Remeniss is the broad multi-storey corner block visible in the reference,
     // with a softened corner rather than the same flat roofline as every shop.
@@ -870,7 +901,7 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
 
         if (rawWidth >= 2.7) {
           const doorWidth = Math.min(0.82, openingWidth * 0.34);
-          const door = new THREE.Mesh(new THREE.BoxGeometry(doorWidth, 2.55, 0.08), mat('#34302b'));
+          const door = new THREE.Mesh(new THREE.BoxGeometry(doorWidth, 2.55, 0.08), woodMaterial('#7a563c'));
           door.position.set(-openingWidth * 0.28, 1.38, frontZ - side * 0.205);
           infill.add(door);
           const knob = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), mat('#b99b61', 0.35, 0.65));

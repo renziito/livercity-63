@@ -97,7 +97,7 @@ export class Player {
       this.group.add(leg);
     }
 
-    addCharacterDetails(this.group, { skin, coat: jacket, hair, flatCap: true });
+    addCharacterDetails(this.group, { skin, coat: jacket, hair, flatCap: true, scarf: true });
 
     this.group.position.set(0, 0, 0);
     this.group.rotation.y = 0;

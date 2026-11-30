@@ -2,7 +2,7 @@
 
 Este proyecto es un estudio no comercial para la comunidad beatlera peruana. Todos los assets added son gratuitos.
 
-- **Texturas PBR de ladrillo y adoquines**: Poly Haven (`brick_wall_001`, `cobblestone_floor_01`), licencia CC0. https://polyhaven.com/
+- **Texturas PBR**: Poly Haven (`brick_wall_001`, `cobblestone_floor_01`, `grey_plaster_02`, `clay_roof_tiles_02`, `brown_planks_04`, `old_stone_wall`), licencia CC0. https://polyhaven.com/
 - **HDRI exterior nublado**: Poly Haven (`kloofendal_overcast`, 1K), licencia CC0. https://polyhaven.com/
 - **Motor y postprocesado**: three.js, licencia MIT. https://threejs.org/
 

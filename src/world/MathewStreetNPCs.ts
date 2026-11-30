@@ -212,7 +212,10 @@ export class MathewStreetNPCs {
     }
 
     addCharacterDetails(root, {
-      skin, coat, hair, flatCap: index % 3 === 0 && !isFemale
+      skin, coat, hair,
+      flatCap: index % 3 === 0 && !isFemale,
+      scarf: index % 4 === 1,
+      bag: isFemale && index % 2 === 1
     });
 
     const phone = new THREE.Group();

@@ -74,3 +74,64 @@ export function pavingMaterial() {
     aoMapIntensity: 0.8
   });
 }
+
+const extraCache = new Map<string, PbrMaps>();
+function getExtraMaps(prefix: string, repeatX: number, repeatY: number) {
+  const key = `${prefix}:${repeatX}:${repeatY}`;
+  let maps = extraCache.get(key);
+  if (!maps) {
+    maps = {
+      map: loadMap(`${prefix}_diff.jpg`, true),
+      normalMap: loadMap(`${prefix}_nor.jpg`),
+      roughnessMap: loadMap(`${prefix}_rough.jpg`),
+      aoMap: loadMap(`${prefix}_ao.jpg`)
+    };
+    Object.values(maps).forEach((texture) => texture.repeat.set(repeatX, repeatY));
+    extraCache.set(key, maps);
+  }
+  return maps;
+}
+
+export function plasterMaterial(color = '#ffffff') {
+  return new THREE.MeshStandardMaterial({
+    color,
+    ...getExtraMaps('plaster', 1.8, 2.4),
+    normalScale: new THREE.Vector2(0.55, 0.55),
+    roughness: 0.94,
+    metalness: 0,
+    aoMapIntensity: 0.7
+  });
+}
+
+export function roofMaterial() {
+  return new THREE.MeshStandardMaterial({
+    color: '#b8aca2',
+    ...getExtraMaps('roof', 3, 2),
+    normalScale: new THREE.Vector2(0.9, 0.9),
+    roughness: 0.88,
+    metalness: 0,
+    aoMapIntensity: 0.8
+  });
+}
+
+export function woodMaterial(color = '#ffffff') {
+  return new THREE.MeshStandardMaterial({
+    color,
+    ...getExtraMaps('wood', 1.2, 1.4),
+    normalScale: new THREE.Vector2(0.7, 0.7),
+    roughness: 0.82,
+    metalness: 0,
+    aoMapIntensity: 0.7
+  });
+}
+
+export function stoneMaterial(color = '#ffffff') {
+  return new THREE.MeshStandardMaterial({
+    color,
+    ...getExtraMaps('stone', 1.5, 1.2),
+    normalScale: new THREE.Vector2(0.8, 0.8),
+    roughness: 0.92,
+    metalness: 0,
+    aoMapIntensity: 0.75
+  });
+}
