@@ -1146,6 +1146,47 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
     ));
   }
 
+  // The Lennon sightline crosses the north-side terrace at an oblique angle.
+  // Keep a continuous visual back-wall behind the verified frontages so the
+  // camera cannot see the world background through the seam between the
+  // post-booth building and Cavern Pub. This is visual-only infill: no venue,
+  // sign, trigger or generic interaction prompt is created here.
+  {
+    const infill = new THREE.Group();
+    infill.name = 'Lennon sightline infill · visual only';
+    const width = 9.4;
+    const height = 8.2;
+    const depth = 8.8;
+    infill.position.set(origin.x - 33.8, 0, origin.z - 7.95);
+
+    const shell = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), brickMaterial('#805744'));
+    shell.position.y = height / 2;
+    shell.castShadow = true;
+    shell.receiveShadow = true;
+    infill.add(shell);
+
+    const cornice = new THREE.Mesh(new THREE.BoxGeometry(width + 0.35, 0.3, depth + 0.2), stoneMaterial('#8b8377'));
+    cornice.position.y = height + 0.15;
+    cornice.castShadow = true;
+    infill.add(cornice);
+
+    const streetFace = depth / 2;
+    for (const x of [-2.55, 0, 2.55]) {
+      const window = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.45, 0.12), mat('#53686a', 0.32, 0.08));
+      window.position.set(x, 6.0, streetFace + 0.04);
+      infill.add(window);
+      const lintel = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.18, 0.22), stoneMaterial('#b6ab99'));
+      lintel.position.set(x, 6.82, streetFace + 0.08);
+      infill.add(lintel);
+    }
+
+    area.add(infill);
+    colliders.push(new THREE.Box3(
+      new THREE.Vector3(infill.position.x - width / 2, 0, infill.position.z - depth / 2),
+      new THREE.Vector3(infill.position.x + width / 2, height + 0.3, infill.position.z + depth / 2)
+    ));
+  }
+
   const interactables: THREE.Object3D[] = [];
   const venueColliders: THREE.Box3[] = [];
   for (const venue of venueData) {

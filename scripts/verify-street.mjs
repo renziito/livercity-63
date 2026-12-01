@@ -78,6 +78,10 @@ if (street === 'mathew-street') {
   ok('Lennon statue interactive and toward start', has(ms, "id: 'lennon-statue'") && has(ms, 'origin.x - 50'));
   ok('Cilla Black statue interactive', has(ms, "id: 'cilla-black-statue'") && has(ms, 'addCillaBlackStatue'));
   ok('entrance dressing is visual only', has(ms, 'entrance dressing') && has(ms, 'visual only'));
+  ok('Lennon sightline gap has bounded visual-only infill',
+    has(ms, 'Lennon sightline infill') && has(ms, 'visual only') &&
+    has(ms, 'const width = 9.4') && has(ms, 'origin.x - 33.8') &&
+    has(ms, 'const depth = 8.8') && has(ms, 'colliders.push(new THREE.Box3('));
   ok('Mathew Street exposes travel ends', has(ms, 'endAnchors') && has(city, 'mathewStreet.endAnchors'));
   ok('two Mathew travel booths', (city.match(/createTicketBooth\(/g) ?? []).length >= 3 && has(city, 'mathewStreet.endAnchors'));
   ok('Cilla raised-arm reference facts', has(ms, 'Emma Rodgers') && has(ms, 'Andy Edwards') && has(ms, '16 de enero de 2017') && has(ms, 'brazos extendidos'));
