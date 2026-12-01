@@ -836,6 +836,41 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
   paving.name = 'Mathew Street · full-width pedestrian cobbles';
   area.add(paving);
 
+  // The real street is enclosed by deep building plots. Paint the unseen
+  // outside of both terraces black so oblique views behind Lennon cannot open
+  // onto the light-grey world background. These are backdrop walls only: they
+  // sit beyond the building backs and outside the walkable carriageway.
+  const voidBackdropMaterial = new THREE.MeshBasicMaterial({ color: '#050505' });
+  const voidFloor = new THREE.Mesh(new THREE.PlaneGeometry(140, 40), voidBackdropMaterial);
+  voidFloor.rotation.x = -Math.PI / 2;
+  voidFloor.position.set(origin.x, -0.105, origin.z);
+  voidFloor.name = 'Mathew Street void floor · black';
+  area.add(voidFloor);
+
+  for (const side of [-1, 1] as const) {
+    const backdrop = new THREE.Mesh(new THREE.BoxGeometry(140, 20, 0.2), voidBackdropMaterial);
+    backdrop.position.set(origin.x, 10, origin.z + side * 13);
+    backdrop.name = 'Mathew Street void backdrop · black';
+    area.add(backdrop);
+
+    const apron = new THREE.Mesh(new THREE.PlaneGeometry(140, 20), voidBackdropMaterial);
+    apron.rotation.x = -Math.PI / 2;
+    apron.position.set(origin.x, -0.105, origin.z + side * 13);
+    apron.name = 'Mathew Street void apron · black';
+    area.add(apron);
+  }
+
+  // The north-side entrance frontage starts later than the first statue. This
+  // front mask closes that open stretch behind Lennon before its rear backdrop
+  // can be seen. It is deliberately black and non-interactive.
+  const lennonVoidMask = new THREE.Mesh(
+    new THREE.BoxGeometry(19, 16, 0.12),
+    voidBackdropMaterial
+  );
+  lennonVoidMask.position.set(origin.x - 55.5, 8, origin.z - 3.12);
+  lennonVoidMask.name = 'Lennon rear void mask · visual only';
+  area.add(lennonVoidMask);
+
   // Build separate Victorian properties instead of one enormous wall. Each venue
   // owns its own masonry volume, roofline, upper windows and street frontage.
   venueData.forEach((venue) => {
@@ -851,7 +886,7 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
 
     const addMass = (y: number, h: number, color: string, useBrick = true, override?: THREE.Material) => {
       const wallMaterial = override ?? (useBrick ? brickMaterial(color) : mat(color, 0.94));
-      const hiddenStreetFace = new THREE.MeshStandardMaterial({ transparent: true, opacity: 0, depthWrite: false });
+      const hiddenStreetFace = new THREE.MeshBasicMaterial({ color: '#050505' });
       const faces = [wallMaterial, wallMaterial, wallMaterial, wallMaterial, wallMaterial, wallMaterial];
       faces[venue.side > 0 ? 5 : 4] = hiddenStreetFace;
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, h, depth), faces);

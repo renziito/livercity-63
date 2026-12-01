@@ -82,6 +82,20 @@ if (street === 'mathew-street') {
     has(ms, 'Lennon sightline infill') && has(ms, 'visual only') &&
     has(ms, 'const width = 9.4') && has(ms, 'origin.x - 33.8') &&
     has(ms, 'const depth = 8.8') && has(ms, 'colliders.push(new THREE.Box3('));
+  ok('Mathew void is painted black behind both frontages',
+    has(ms, 'Mathew Street void backdrop') && has(ms, "color: '#050505'") &&
+    has(ms, 'origin.z + side * 13'));
+  ok('Lennon rear opening has a black front mask',
+    has(ms, 'Lennon rear void mask') && has(ms, 'origin.x - 55.5') &&
+    has(ms, 'new THREE.BoxGeometry(19, 16, 0.12)'));
+  ok('external void aprons are black',
+    has(ms, 'Mathew Street void apron · black') &&
+    has(ms, 'new THREE.PlaneGeometry(140, 20)'));
+  ok('Mathew void floor covers the whole module',
+    has(ms, 'Mathew Street void floor · black') &&
+    has(ms, 'new THREE.PlaneGeometry(140, 40)'));
+  ok('frontage shell backs are opaque black',
+    has(ms, "const hiddenStreetFace = new THREE.MeshBasicMaterial({ color: '#050505' })"));
   ok('Mathew Street exposes travel ends', has(ms, 'endAnchors') && has(city, 'mathewStreet.endAnchors'));
   ok('two Mathew travel booths', (city.match(/createTicketBooth\(/g) ?? []).length >= 3 && has(city, 'mathewStreet.endAnchors'));
   ok('Cilla raised-arm reference facts', has(ms, 'Emma Rodgers') && has(ms, 'Andy Edwards') && has(ms, '16 de enero de 2017') && has(ms, 'brazos extendidos'));
