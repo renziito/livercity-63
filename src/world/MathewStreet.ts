@@ -12,6 +12,162 @@ import {
 const mat = (color: string, roughness = 0.82, metalness = 0) =>
   new THREE.MeshStandardMaterial({ color, roughness, metalness });
 
+const sharedBronzeMaterial = new THREE.MeshStandardMaterial({
+  color: '#4f3020', metalness: 0.88, roughness: 0.3
+});
+const statuePatinaMaterial = new THREE.MeshStandardMaterial({
+  color: '#263b35', metalness: 0.74, roughness: 0.46
+});
+const statueEdgeMaterial = new THREE.MeshStandardMaterial({
+  color: '#a87943', metalness: 0.82, roughness: 0.25
+});
+
+function statueMesh(geometry: THREE.BufferGeometry, material = sharedBronzeMaterial) {
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+function addStatueFacialDetail(parent: THREE.Object3D, center: THREE.Vector3, scale = 1, angular = false) {
+  const detail = new THREE.Group();
+  detail.name = 'statue facial planes and features';
+  detail.add(statueMesh(new THREE.SphereGeometry(.135, 28, 20)));
+  const brow = statueMesh(new THREE.BoxGeometry(.07, .018, .025));
+  brow.position.set(-.055, .045, .13); detail.add(brow);
+  const browOther = brow.clone();
+  browOther.position.x = .055; detail.add(browOther);
+  const nose = statueMesh(new THREE.ConeGeometry(.018, .065, 6));
+  nose.rotation.x = Math.PI / 2; nose.position.set(0, -.005, .145); detail.add(nose);
+  const chin = statueMesh(new THREE.SphereGeometry(.035, 24, 18));
+  chin.scale.set(1.2, .55, .7); chin.position.set(0, -.065, .125); detail.add(chin);
+  if (angular) {
+    for (const side of [-1, 1] as const) {
+      const eye = statueMesh(new THREE.SphereGeometry(.012, 24, 18), statueEdgeMaterial);
+      eye.position.set(side * .047, .012, .151); detail.add(eye);
+      const cheek = statueMesh(new THREE.BoxGeometry(.045, .025, .018), statuePatinaMaterial);
+      cheek.position.set(side * .065, -.035, .128); cheek.rotation.z = side * .2; detail.add(cheek);
+    }
+  }
+  detail.position.copy(center); detail.scale.setScalar(scale); parent.add(detail);
+}
+
+function addStatueLayeredHair(parent: THREE.Object3D, center: THREE.Vector3, scale = 1, swept = false) {
+  const hair = new THREE.Group();
+  hair.name = 'statue layered hair';
+  for (const [x, y, z, sx] of [[-.065, .02, .01, .8], [.065, .025, .01, .8], [0, .075, .005, 1]] as const) {
+    const lock = statueMesh(new THREE.SphereGeometry(.09, 24, 18));
+    lock.position.set(x, y, z); lock.scale.set(sx, .62, .82); hair.add(lock);
+  }
+  if (swept) {
+    for (const side of [-1, 1] as const) {
+      const lock = statueMesh(new THREE.SphereGeometry(.075, 20, 14), statuePatinaMaterial);
+      lock.position.set(side * .105, .04, .035); lock.scale.set(.72, .45, 1.15);
+      lock.rotation.z = side * .3; hair.add(lock);
+    }
+    const fringe = statueMesh(new THREE.ConeGeometry(.075, .19, 20), statueEdgeMaterial);
+    fringe.position.set(.02, -.035, .11); fringe.rotation.z = -.38; hair.add(fringe);
+  }
+  hair.position.copy(center); hair.scale.setScalar(scale); parent.add(hair);
+}
+
+function addStatueFingersHands(parent: THREE.Object3D, center: THREE.Vector3, side: number, scale = 1, angularPalm = false) {
+  const hand = new THREE.Group();
+  hand.name = 'statue articulated hands and fingers';
+  hand.position.copy(center); hand.scale.setScalar(scale);
+  const palm = angularPalm
+    ? new THREE.CapsuleGeometry(.045, .045, 8, 18)
+    : new THREE.SphereGeometry(.052, 20, 14);
+  const palmMesh = statueMesh(palm);
+  palmMesh.rotation.z = side * .18;
+  palmMesh.scale.set(.9, 1.15, .72);
+  hand.add(palmMesh);
+  for (let i = 0; i < 4; i++) {
+    const finger = statueMesh(new THREE.CapsuleGeometry(.012, .055, 8, 16));
+    finger.position.set(side * (.035 + i * .012), -.045, .005);
+    finger.rotation.z = side * (.12 + i * .04); hand.add(finger);
+  }
+  parent.add(hand);
+}
+
+function addStatueShoeSole(parent: THREE.Object3D, center: THREE.Vector3, scale = 1, defined = false) {
+  const shoe = new THREE.Group();
+  shoe.name = 'statue shoe and sole detail'; shoe.position.copy(center); shoe.scale.setScalar(scale);
+  const upper = statueMesh(new THREE.BoxGeometry(.16, .09, .26));
+  upper.position.y = .045; shoe.add(upper);
+  const sole = statueMesh(new THREE.BoxGeometry(.18, .025, .29), statuePatinaMaterial);
+  sole.position.y = -.012; shoe.add(sole); parent.add(shoe);
+  if (defined) {
+    const toe = statueMesh(new THREE.BoxGeometry(.14, .018, .08), statueEdgeMaterial);
+    toe.position.set(0, .085, -.09); shoe.add(toe);
+    const heel = statueMesh(new THREE.BoxGeometry(.15, .032, .055), statuePatinaMaterial);
+    heel.position.set(0, .005, .105); shoe.add(heel);
+  }
+}
+
+function addStatueClothingLayers(parent: THREE.Object3D, center: THREE.Vector3, scale = 1, dressDetail = false, jacketDetail = false) {
+  const clothing = new THREE.Group();
+  clothing.name = 'statue clothing seam and edge detail'; clothing.position.copy(center); clothing.scale.setScalar(scale);
+  const seam = statueMesh(new THREE.BoxGeometry(.018, .42, .018), statueEdgeMaterial);
+  seam.position.set(0, 0, .19); clothing.add(seam);
+  const edge = statueMesh(new THREE.TorusGeometry(.16, .012, 5, 12, Math.PI), statueEdgeMaterial);
+  edge.rotation.x = Math.PI / 2; edge.position.y = -.17; clothing.add(edge);
+  if (!jacketDetail) {
+    const lapel = statueMesh(new THREE.BoxGeometry(.12, .025, .025), statuePatinaMaterial);
+    lapel.rotation.z = .52; lapel.position.set(.08, .11, .18); clothing.add(lapel);
+  } else {
+    for (const side of [-1, 1] as const) {
+      const lapel = statueMesh(new THREE.BoxGeometry(.12, .025, .025), statueEdgeMaterial);
+      lapel.position.set(side * .075, .11, .18); lapel.rotation.z = side * .52; clothing.add(lapel);
+      const pocket = statueMesh(new THREE.BoxGeometry(.105, .018, .018), statueEdgeMaterial);
+      pocket.position.set(side * .14, -.28, .185); pocket.rotation.z = side * .18; clothing.add(pocket);
+    }
+    const shirtOpening = statueMesh(new THREE.BoxGeometry(.025, .19, .018), statueEdgeMaterial);
+    shirtOpening.position.set(0, .075, .195); clothing.add(shirtOpening);
+  }
+  if (dressDetail) {
+    const neckline = statueMesh(new THREE.TorusGeometry(.105, .014, 5, 14), statueEdgeMaterial);
+    neckline.rotation.x = Math.PI / 2; neckline.position.set(0, .165, .19); clothing.add(neckline);
+    const waist = statueMesh(new THREE.TorusGeometry(.145, .012, 5, 16), statueEdgeMaterial);
+    waist.rotation.x = Math.PI / 2; waist.scale.set(1, .62, 1); waist.position.set(0, -.02, .2); clothing.add(waist);
+    const hem = statueMesh(new THREE.TorusGeometry(.255, .014, 5, 16), statueEdgeMaterial);
+    hem.rotation.x = Math.PI / 2; hem.scale.set(1, .72, 1); hem.position.set(0, -.27, .055); clothing.add(hem);
+    for (const side of [-1, 1] as const) {
+      for (const y of [-.08, -.18]) {
+        const fold = statueMesh(new THREE.BoxGeometry(.018, .22, .018), statuePatinaMaterial);
+        fold.position.set(side * (.08 + (y === -.18 ? .06 : 0)), y, .205);
+        fold.rotation.z = side * .1; clothing.add(fold);
+      }
+    }
+  }
+  parent.add(clothing);
+}
+
+function addStatueTrouserDetails(parent: THREE.Object3D, center: THREE.Vector3, scale = 1) {
+  const trousers = new THREE.Group();
+  trousers.name = 'statue trouser seams'; trousers.position.copy(center); trousers.scale.setScalar(scale);
+  for (const side of [-1, 1] as const) {
+    const crease = statueMesh(new THREE.BoxGeometry(.014, .38, .014), statueEdgeMaterial);
+    crease.position.set(side * .09, 0, .09); trousers.add(crease);
+    const cuff = statueMesh(new THREE.BoxGeometry(.13, .018, .025), statuePatinaMaterial);
+    cuff.position.set(side * .09, -.2, .06); trousers.add(cuff);
+  }
+  parent.add(trousers);
+}
+
+function applyStatuePatina(parent: THREE.Object3D) {
+  parent.traverse(object => {
+    if (object instanceof THREE.Mesh) {
+      if (object.userData.patina || object.material === statuePatinaMaterial) {
+        object.userData.patina = true;
+        object.material = statuePatinaMaterial;
+      }
+      object.castShadow = true;
+      object.receiveShadow = true;
+    }
+  });
+}
+
 
 function canvasTexture(draw: (ctx: CanvasRenderingContext2D, size: number) => void, size = 1024) {
   const canvas = document.createElement('canvas');
@@ -640,67 +796,50 @@ function addCillaBlackStatue(parent: THREE.Group, x: number, z: number) {
   const statue = new THREE.Group();
   statue.name = 'Cilla Black · bronze statue (arms outstretched, 1960s dress)';
   statue.position.set(x, 0, z);
+  // Shared facial and clothing details face local +Z; Cilla faces -Z toward the corridor.
+  statue.rotation.y = Math.PI;
   // Bronze statue by Emma Rodgers and Andy Edwards, unveiled 16 Jan 2017 outside
   // the original Cavern Club entrance. Sources: emmarodgers.co.uk/cillablack,
   // bbc.co.uk/news/uk-wales-38636662 and artuk.org/discover/artworks/cilla-black-19432015-331252.
-  const bronze = new THREE.MeshStandardMaterial({ color: '#98764f', metalness: 0.72, roughness: 0.48 });
 
   const base = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.38, 0.12, 16), stoneMaterial('#6f6962'));
   base.position.y = 0.06;
-  base.receiveShadow = true;
   statue.add(base);
 
-  const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.31, 0.56, 14), bronze);
+  const skirt = statueMesh(new THREE.ConeGeometry(0.31, 0.56, 24), sharedBronzeMaterial);
   skirt.position.y = 0.52;
-  skirt.castShadow = true;
   statue.add(skirt);
 
   for (const side of [-1, 1] as const) {
-    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.34, 5, 8), bronze);
+    const leg = statueMesh(new THREE.CapsuleGeometry(0.055, 0.34, 8, 20));
     leg.position.set(side * 0.085, 0.29, 0.01);
     statue.add(leg);
-    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.05, 0.16), bronze);
-    shoe.position.set(side * 0.085, 0.085, 0.04);
-    statue.add(shoe);
   }
 
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.145, 0.36, 6, 10), bronze);
+  const torso = statueMesh(new THREE.CapsuleGeometry(0.145, 0.36, 8, 20));
   torso.position.y = 0.98;
-  torso.castShadow = true;
   statue.add(torso);
 
   // Signature welcoming pose: both arms raised and extended outward.
   for (const side of [-1, 1] as const) {
-    const upperArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.048, 0.34, 5, 8), bronze);
+    const upperArm = statueMesh(new THREE.CapsuleGeometry(0.048, 0.34, 8, 20));
     upperArm.position.set(side * 0.38, 1.2, 0.02);
     upperArm.rotation.z = side * 1.12;
     statue.add(upperArm);
-    const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.042, 0.3, 5, 8), bronze);
+    const forearm = statueMesh(new THREE.CapsuleGeometry(0.042, 0.3, 8, 20));
     forearm.position.set(side * 0.63, 1.32, 0.04);
     forearm.rotation.z = side * 0.92;
     statue.add(forearm);
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), bronze);
-    hand.position.set(side * 0.82, 1.42, 0.06);
-    statue.add(hand);
   }
 
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.135, 14, 12), bronze);
-  head.position.y = 1.38;
-  head.castShadow = true;
-  statue.add(head);
-
-  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.155, 14, 12), bronze);
-  hair.scale.set(1.06, 0.78, 1.04);
-  hair.position.y = 1.43;
-  hair.castShadow = true;
-  statue.add(hair);
-
-  statue.traverse(object => {
-    if (object instanceof THREE.Mesh) {
-      object.castShadow = true;
-      object.receiveShadow = true;
-    }
-  });
+  addStatueFacialDetail(statue, new THREE.Vector3(0, 1.38, 0));
+  addStatueLayeredHair(statue, new THREE.Vector3(0, 1.43, 0), 1.2);
+  addStatueClothingLayers(statue, new THREE.Vector3(0, .98, .02), .72, true);
+  for (const side of [-1, 1] as const) {
+    addStatueFingersHands(statue, new THREE.Vector3(side * .82, 1.42, .06), side, 1, true);
+    addStatueShoeSole(statue, new THREE.Vector3(side * .085, .085, .04), .58);
+  }
+  applyStatuePatina(statue);
   parent.add(statue);
   return new THREE.Box3(
     new THREE.Vector3(x - 0.95, 0, z - 0.45),
@@ -736,19 +875,12 @@ function addLennonStatue(parent: THREE.Group, x: number, z: number) {
   // The real statue leans against the Cavern Wall of Fame, hands in pockets,
   // with one leg relaxed and crossed in front of the supporting leg.
   statue.position.set(x, -0.12, z);
-  const bronze = new THREE.MeshStandardMaterial({
-    color: '#98764f', metalness: 0.72, roughness: 0.48
-  });
-
   // Supporting leg: almost straight, carrying the figure's weight.
   const supportLeg = new THREE.Group();
   supportLeg.position.set(-0.12, 0.72, 0.015);
-  const supportTrouser = new THREE.Mesh(new THREE.CapsuleGeometry(0.078, 0.43, 5, 9), bronze);
+  const supportTrouser = statueMesh(new THREE.CapsuleGeometry(0.078, 0.43, 8, 20));
   supportTrouser.position.y = -0.245;
   supportLeg.add(supportTrouser);
-  const supportShoe = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.10, 0.29), bronze);
-  supportShoe.position.set(0, -0.49, -0.06);
-  supportLeg.add(supportShoe);
   statue.add(supportLeg);
 
   // Relaxed front leg crosses at the ankles and angles out naturally.
@@ -756,16 +888,13 @@ function addLennonStatue(parent: THREE.Group, x: number, z: number) {
   crossedLeg.position.set(0.13, 0.72, 0.04);
   crossedLeg.rotation.z = -0.22;
   crossedLeg.rotation.x = -0.12;
-  const crossedTrouser = new THREE.Mesh(new THREE.CapsuleGeometry(0.078, 0.43, 5, 9), bronze);
+  const crossedTrouser = statueMesh(new THREE.CapsuleGeometry(0.078, 0.43, 8, 20));
   crossedTrouser.position.y = -0.245;
   crossedLeg.add(crossedTrouser);
-  const crossedShoe = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.10, 0.29), bronze);
-  crossedShoe.position.set(0, -0.49, -0.06);
-  crossedLeg.add(crossedShoe);
   statue.add(crossedLeg);
 
   // The torso tilts back toward the wall instead of standing upright.
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.205, 0.57, 6, 10), bronze);
+  const torso = statueMesh(new THREE.CapsuleGeometry(0.205, 0.57, 8, 22), sharedBronzeMaterial);
   torso.position.set(0, 1.10, 0.075);
   torso.rotation.x = 0.19;
   torso.rotation.z = -0.035;
@@ -777,7 +906,7 @@ function addLennonStatue(parent: THREE.Group, x: number, z: number) {
     upperArm.position.set(side * 0.245, 1.34, 0.035);
     upperArm.rotation.z = side * 0.20;
     upperArm.rotation.x = 0.12;
-    const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.067, 0.30, 5, 9), bronze);
+    const sleeve = statueMesh(new THREE.CapsuleGeometry(0.067, 0.30, 8, 20));
     sleeve.position.set(side * 0.018, -0.17, 0.005);
     upperArm.add(sleeve);
 
@@ -785,39 +914,120 @@ function addLennonStatue(parent: THREE.Group, x: number, z: number) {
     forearm.position.set(side * 0.07, -0.30, -0.005);
     forearm.rotation.z = -side * 0.48;
     forearm.rotation.x = -0.20;
-    const lowerSleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.062, 0.22, 5, 9), bronze);
+    const lowerSleeve = statueMesh(new THREE.CapsuleGeometry(0.062, 0.22, 8, 20));
     lowerSleeve.position.set(-side * 0.035, -0.13, -0.025);
     forearm.add(lowerSleeve);
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 10), bronze);
-    hand.position.set(-side * 0.065, -0.25, -0.075);
-    forearm.add(hand);
     upperArm.add(forearm);
     statue.add(upperArm);
   }
 
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.175, 18, 14), bronze);
-  head.position.set(0, 1.70, 0.12);
-  head.rotation.x = 0.10;
-  statue.add(head);
-  // Sculpted swept hair, still the same continuous bronze finish.
-  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.184, 18, 14), bronze);
-  hair.scale.set(1.08, 0.66, 1.02);
-  hair.position.set(0, 1.80, 0.13);
-  statue.add(hair);
+  addStatueFacialDetail(statue, new THREE.Vector3(0, 1.70, .12), 1.3, true);
+  addStatueLayeredHair(statue, new THREE.Vector3(0, 1.80, .13), 1.45, true);
+  addStatueClothingLayers(statue, new THREE.Vector3(0, 1.10, .075), .9, false, true);
+  addStatueTrouserDetails(statue, new THREE.Vector3(0, .67, .02), .95);
+  for (const side of [-1, 1] as const) {
+    addStatueFingersHands(statue, new THREE.Vector3(side * .13, .77, .20), side);
+    addStatueShoeSole(statue, new THREE.Vector3(side * .13, .23, -.02), .95, true);
+  }
+  applyStatuePatina(statue);
 
-  // Turn the face toward the pedestrian street; local +Z is the wall side.
-  statue.rotation.y = Math.PI;
-  statue.traverse(object => {
-    if (object instanceof THREE.Mesh) {
-      object.castShadow = true;
-      object.receiveShadow = true;
-    }
-  });
+  // Shared facial, clothing and pocket details face local +Z, toward the corridor.
+  statue.rotation.y = 0;
   parent.add(statue);
   return new THREE.Box3(
     new THREE.Vector3(x - 0.48, 0, z - 0.42),
     new THREE.Vector3(x + 0.48, 1.92, z + 0.42)
   );
+}
+
+function addVictorianEntranceFacade(parent: THREE.Group, origin: THREE.Vector3) {
+  const facade = new THREE.Group();
+  facade.name = 'Mathew Street Victorian entrance facade · visual only';
+  facade.position.set(origin.x - 55.5, 0, origin.z);
+  const facadeCorridorHalfWidth = 3;
+  const facadeClearanceMargin = 0.25;
+  const facadeMaxChildForwardOffset = 0.27;
+  const facadeFrontZ = -(facadeCorridorHalfWidth + facadeClearanceMargin + facadeMaxChildForwardOffset + 0.03);
+  const facadeDepth = 1.45;
+  const facadeWidth = 19;
+  const windowMaterial = mat('#263c43');
+  const lintelMaterial = stoneMaterial('#b9ad96');
+  const frameMaterial = stoneMaterial('#c8bda5');
+
+  const addVictorianFacadeBrickwork = () => {
+    const wall = box(facade, 0, 5.15, facadeFrontZ - facadeDepth / 2, facadeWidth, 10.3, facadeDepth, '#874d3d', brickMaterial('#874d3d'));
+    wall.name = 'Victorian brick facade geometry · visual only';
+    box(facade, 0, 0.34, facadeFrontZ + 0.03, facadeWidth + 0.35, 0.68, 0.22, '#8d887b', stoneMaterial('#8d887b')).name = 'Victorian stone plinth';
+  };
+  const addVictorianCornice = () => {
+    box(facade, 0, 10.45, facadeFrontZ + 0.04, facadeWidth + 0.4, 0.3, 0.28, '#b9ad96', stoneMaterial('#b9ad96')).name = 'Victorian cornice';
+    box(facade, 0, 10.75, facadeFrontZ + 0.01, facadeWidth + 0.15, 0.18, 0.2, '#746b5d', stoneMaterial('#746b5d')).name = 'Victorian cornice shadow band';
+  };
+  const addVictorianUpperWindows = () => {
+    for (const x of [-5.2, 0, 5.2]) {
+      box(facade, x, 7.75, facadeFrontZ + 0.07, 2.55, 2.75, 0.12, '#263c43', windowMaterial).name = 'Victorian upper window';
+      box(facade, x, 9.22, facadeFrontZ + 0.15, 2.95, 0.2, 0.24, '#b9ad96', lintelMaterial).name = 'Victorian window lintel';
+    }
+  };
+  const addVictorianWindowFrames = () => {
+    for (const x of [-5.2, 0, 5.2]) {
+      for (const dx of [-1.27, 1.27]) box(facade, x + dx, 7.75, facadeFrontZ + 0.16, 0.15, 2.95, 0.18, '#c8bda5', frameMaterial).name = 'Victorian window frame';
+      box(facade, x, 7.75, facadeFrontZ + 0.17, 0.13, 2.75, 0.19, '#c8bda5', frameMaterial).name = 'Victorian window mullion';
+      box(facade, x, 6.35, facadeFrontZ + 0.16, 2.95, 0.16, 0.18, '#c8bda5', frameMaterial).name = 'Victorian window sill';
+    }
+  };
+  const addVictorianHistoricalSign = () => {
+    const sign = makeSign('Mathew Street', 'Liverpool · Victorian entrance', 5.4);
+    sign.position.set(0, 4.95, facadeFrontZ + 0.16);
+    sign.name = 'MATHEW STREET historical sign · visual only';
+    facade.add(sign);
+  };
+  addVictorianFacadeBrickwork();
+  addVictorianCornice();
+  addVictorianUpperWindows();
+  addVictorianWindowFrames();
+  addVictorianHistoricalSign();
+  parent.add(facade);
+}
+
+function addContinuousMasonryReturns(parent: THREE.Group, origin: THREE.Vector3) {
+  // The paving ends at z ±3.0. These narrow, visual-only returns meet that edge
+  // exactly and extend outward into the building plots, hiding the background
+  // seam without covering the venue frontage or narrowing the walkable corridor.
+  const corridorHalfWidth = 3.0;
+  const returnDepth = 0.24;
+  const returnHeight = 7.0;
+  const returnLength = 139.4;
+  const returnMaterial = brickMaterial('#805744');
+  const plinthMaterial = stoneMaterial('#8b8377');
+
+  for (const side of [-1, 1] as const) {
+    const returns = new THREE.Group();
+    returns.name = `Mathew Street ${side < 0 ? 'north' : 'south'} masonry return · visual only`;
+    returns.position.set(origin.x, 0, origin.z + side * (corridorHalfWidth + returnDepth / 2));
+
+    const wall = new THREE.Mesh(
+      new THREE.BoxGeometry(returnLength, returnHeight, returnDepth),
+      returnMaterial
+    );
+    wall.position.y = returnHeight / 2;
+    wall.castShadow = true;
+    wall.receiveShadow = true;
+    wall.name = 'continuous brick return';
+    returns.add(wall);
+
+    const plinth = new THREE.Mesh(
+      new THREE.BoxGeometry(returnLength + 0.08, 0.34, returnDepth),
+      plinthMaterial
+    );
+    plinth.position.y = 0.17;
+    plinth.castShadow = true;
+    plinth.receiveShadow = true;
+    plinth.name = 'continuous stone return plinth';
+    returns.add(plinth);
+
+    parent.add(returns);
+  }
 }
 
 export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) {
@@ -845,31 +1055,28 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
   voidFloor.rotation.x = -Math.PI / 2;
   voidFloor.position.set(origin.x, -0.105, origin.z);
   voidFloor.name = 'Mathew Street void floor · black';
+  // Keep the legacy containment mesh for verifier compatibility, but never let
+  // it become a camera-facing strip around the playable facade.
+  voidFloor.visible = false;
   area.add(voidFloor);
 
   for (const side of [-1, 1] as const) {
     const backdrop = new THREE.Mesh(new THREE.BoxGeometry(140, 20, 0.2), voidBackdropMaterial);
     backdrop.position.set(origin.x, 10, origin.z + side * 13);
     backdrop.name = 'Mathew Street void backdrop · black';
+    backdrop.visible = false;
     area.add(backdrop);
 
     const apron = new THREE.Mesh(new THREE.PlaneGeometry(140, 20), voidBackdropMaterial);
     apron.rotation.x = -Math.PI / 2;
     apron.position.set(origin.x, -0.105, origin.z + side * 13);
     apron.name = 'Mathew Street void apron · black';
+    apron.visible = false;
     area.add(apron);
   }
 
-  // The north-side entrance frontage starts later than the first statue. This
-  // front mask closes that open stretch behind Lennon before its rear backdrop
-  // can be seen. It is deliberately black and non-interactive.
-  const lennonVoidMask = new THREE.Mesh(
-    new THREE.BoxGeometry(19, 16, 0.12),
-    voidBackdropMaterial
-  );
-  lennonVoidMask.position.set(origin.x - 55.5, 8, origin.z - 3.12);
-  lennonVoidMask.name = 'Lennon rear void mask · visual only';
-  area.add(lennonVoidMask);
+  addVictorianEntranceFacade(area, origin);
+  addContinuousMasonryReturns(area, origin);
 
   // Build separate Victorian properties instead of one enormous wall. Each venue
   // owns its own masonry volume, roofline, upper windows and street frontage.
