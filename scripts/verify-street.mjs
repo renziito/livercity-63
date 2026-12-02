@@ -157,7 +157,6 @@ if (street === 'mathew-street') {
     return null;
   };
   const facade = functionSource('addVictorianEntranceFacade')?.source ?? '';
-  const masonryReturns = functionSource('addContinuousMasonryReturns')?.source ?? '';
   ok('Lennon rear opening is closed by the Victorian facade',
      has(facade, 'Mathew Street Victorian entrance facade') &&
      has(facade, 'const facadeWidth = 19') &&
@@ -197,12 +196,6 @@ if (street === 'mathew-street') {
     maxChildForwardOffset !== null &&
     facadeFrontZ + maxChildForwardOffset <= -(corridorHalfWidth + clearanceMargin),
     `outer=${facadeFrontZ + (maxChildForwardOffset ?? 0)} corridor=${corridorHalfWidth} margin=${clearanceMargin}`);
-  ok('continuous masonry returns close both street edges without gameplay',
-    has(masonryReturns, 'const corridorHalfWidth = 3.0') &&
-    has(masonryReturns, 'const returnDepth = 0.24') &&
-    has(masonryReturns, 'side * (corridorHalfWidth + returnDepth / 2)') &&
-    has(masonryReturns, 'continuous brick return') &&
-    !has(masonryReturns, 'colliders.push') && !has(masonryReturns, 'interactionId'));
   ok('named Mathew Street Victorian entrance facade', has(facade, 'Mathew Street Victorian entrance facade'));
   ok('Victorian facade has brick geometry', has(facade, 'addVictorianFacadeBrickwork'));
   ok('Victorian facade has cornice', has(facade, 'addVictorianCornice'));

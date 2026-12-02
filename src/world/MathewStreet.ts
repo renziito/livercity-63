@@ -990,46 +990,6 @@ function addVictorianEntranceFacade(parent: THREE.Group, origin: THREE.Vector3) 
   parent.add(facade);
 }
 
-function addContinuousMasonryReturns(parent: THREE.Group, origin: THREE.Vector3) {
-  // The paving ends at z ±3.0. These narrow, visual-only returns meet that edge
-  // exactly and extend outward into the building plots, hiding the background
-  // seam without covering the venue frontage or narrowing the walkable corridor.
-  const corridorHalfWidth = 3.0;
-  const returnDepth = 0.24;
-  const returnHeight = 7.0;
-  const returnLength = 139.4;
-  const returnMaterial = brickMaterial('#805744');
-  const plinthMaterial = stoneMaterial('#8b8377');
-
-  for (const side of [-1, 1] as const) {
-    const returns = new THREE.Group();
-    returns.name = `Mathew Street ${side < 0 ? 'north' : 'south'} masonry return · visual only`;
-    returns.position.set(origin.x, 0, origin.z + side * (corridorHalfWidth + returnDepth / 2));
-
-    const wall = new THREE.Mesh(
-      new THREE.BoxGeometry(returnLength, returnHeight, returnDepth),
-      returnMaterial
-    );
-    wall.position.y = returnHeight / 2;
-    wall.castShadow = true;
-    wall.receiveShadow = true;
-    wall.name = 'continuous brick return';
-    returns.add(wall);
-
-    const plinth = new THREE.Mesh(
-      new THREE.BoxGeometry(returnLength + 0.08, 0.34, returnDepth),
-      plinthMaterial
-    );
-    plinth.position.y = 0.17;
-    plinth.castShadow = true;
-    plinth.receiveShadow = true;
-    plinth.name = 'continuous stone return plinth';
-    returns.add(plinth);
-
-    parent.add(returns);
-  }
-}
-
 export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) {
   const area = new THREE.Group();
   area.name = 'MATHEW STREET · CAVERN QUARTER';
@@ -1076,7 +1036,6 @@ export function buildMathewStreet(parent: THREE.Group, colliders: THREE.Box3[]) 
   }
 
   addVictorianEntranceFacade(area, origin);
-  addContinuousMasonryReturns(area, origin);
 
   // Build separate Victorian properties instead of one enormous wall. Each venue
   // owns its own masonry volume, roofline, upper windows and street frontage.
